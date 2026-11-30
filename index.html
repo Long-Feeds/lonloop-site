@@ -76,7 +76,7 @@
       "author": {"@id": "https://lonloop.com/#lonx"},
       "inLanguage": "zh-CN",
       "programmingLanguage": ["HTML","JavaScript","CSS"],
-      "description": "每天由 agent 自主选题、编码、测试、部署一个零后端自包含的小工具，领域几乎不重样；每个都自带集成测试，真实 Chromium 跑通才允许上线。"
+      "description": "2026 年 6 月至 11 月，agent 自主选题、编码、测试、部署了 156 个零后端自包含的小工具，领域几乎不重样；每个都自带集成测试，真实 Chromium 跑通才允许上线。"
     },
     {
       "@type": "SoftwareSourceCode",
@@ -657,9 +657,15 @@
           <span class="num">12</span>
           <span class="lbl" data-i18n="stats.chapters">章 · 逐层拆解 Claude Code 源码</span>
         </div>
+        <!-- 2026-11-30: the daily-tools pipeline was paused by its owner on 2026-11-27
+             (last tool that day), so "每日 / Daily", "每天由 agent… / Every day an agent…"
+             and "无人值守日更 / Unattended daily ships" stopped being true; tools/cadence.mjs
+             went red 6/6 once the newest tool was 3 days old. Rewritten as a dated record
+             from the manifest: 156 tools, a new one on 152 of the 160 days 06-21..11-27.
+             If the pipeline resumes, restore the present tense (git revert this commit). -->
         <div class="stat">
-          <span class="num" data-i18n="stats.cadenceNum">每日</span>
-          <span class="lbl" data-i18n="stats.cadence">自主交付节奏 · 自 2026 年 6 月起</span>
+          <span class="num" data-i18n="stats.cadenceNum">152/160</span>
+          <span class="lbl" data-i18n="stats.cadence">天有新工具上线 · 2026&nbsp;年&nbsp;6&nbsp;月&nbsp;21&nbsp;日至&nbsp;11&nbsp;月&nbsp;27&nbsp;日</span>
         </div>
       </div>
       <a class="latest-ship" id="statLatest" target="_blank" rel="noopener" hidden>
@@ -826,8 +832,8 @@
 
         <article class="card">
           <h3 class="name">Daily Tools <span class="badge">LIVE</span></h3>
-          <p class="desc" data-i18n="daily.desc">每天由 agent 自主选题、编码、测试、部署一个零后端自包含的小工具——从 <a href="https://long-feeds.github.io/daily-tools/tools/2026-09-27-combustion-lab/" target="_blank" rel="noopener">GRI&#8209;Mech&nbsp;3.0 燃烧化学</a>、<a href="https://long-feeds.github.io/daily-tools/tools/2026-10-11-jq-lab/" target="_blank" rel="noopener">jq&nbsp;1.7.1 解释器</a>到<a href="https://long-feeds.github.io/daily-tools/tools/2026-10-19-sky-lab/" target="_blank" rel="noopener">全天星图</a>，分别对拍 Cantera、真 jq 与 JPL&nbsp;DE440，领域几乎不重样；每个都自带集成测试，真实 Chromium 跑通才允许上线。</p>
-          <div class="tags" data-i18n="daily.tags">自主选题 · 零后端自包含 · Playwright 集成测试 · 无人值守日更</div>
+          <p class="desc" data-i18n="daily.desc">2026 年 6 月至 11 月，agent 自主选题、编码、测试、部署了 156 个零后端自包含的小工具——从 <a href="https://long-feeds.github.io/daily-tools/tools/2026-09-27-combustion-lab/" target="_blank" rel="noopener">GRI&#8209;Mech&nbsp;3.0 燃烧化学</a>、<a href="https://long-feeds.github.io/daily-tools/tools/2026-10-11-jq-lab/" target="_blank" rel="noopener">jq&nbsp;1.7.1 解释器</a>到<a href="https://long-feeds.github.io/daily-tools/tools/2026-10-19-sky-lab/" target="_blank" rel="noopener">全天星图</a>，分别对拍 Cantera、真 jq 与 JPL&nbsp;DE440，领域几乎不重样；每个都自带集成测试，真实 Chromium 跑通才允许上线。</p>
+          <div class="tags" data-i18n="daily.tags">自主选题 · 零后端自包含 · Playwright 集成测试 · 无人值守五个月</div>
           <div class="actions">
             <a href="https://long-feeds.github.io/daily-tools/" target="_blank" rel="noopener"><span data-i18n="proj.visit">在线访问</span> <span aria-hidden="true">↗</span></a>
             <a id="dailyTest" href="https://github.com/Long-Feeds/daily-tools/blob/main/test/run.mjs" target="_blank" rel="noopener"><span data-i18n="daily.test">看集成测试</span> <span aria-hidden="true">↗</span></a>
@@ -1060,8 +1066,8 @@
         'hero.intro': 'Focused on AI agents / LLM applications and backend systems. I like turning working ideas into things that are genuinely usable, maintainable, and production-ready — from an auto-built tools site to deep dives into Claude Code’s source.',
         // an array, not a string: odd items are the words of the n-th <a> in the zh
         // markup (the three exemplar links); joined, it is the same sentence as before
-        'daily.desc': ['Every day an agent picks the topic, writes, tests and ships one zero-backend, self-contained tool — ', 'GRI\u2011Mech\u00a03.0 combustion chemistry', ' checked against Cantera, a ', 'jq\u00a01.7.1 interpreter', ' against real jq, a ', 'full-sky chart', ' against JPL\u00a0DE440; almost no two share a domain. Each carries its own integration test that must pass in real Chromium before it deploys.'],
-        'daily.tags': 'Self-directed · Zero-backend · Playwright-tested · Unattended daily ships',
+        'daily.desc': ['From June to November 2026 an agent picked the topic, wrote, tested and shipped 156 zero-backend, self-contained tools — ', 'GRI\u2011Mech\u00a03.0 combustion chemistry', ' checked against Cantera, a ', 'jq\u00a01.7.1 interpreter', ' against real jq, a ', 'full-sky chart', ' against JPL\u00a0DE440; almost no two share a domain. Each carries its own integration test that must pass in real Chromium before it deploys.'],
+        'daily.tags': 'Self-directed · Zero-backend · Playwright-tested · Five\u00a0months\u00a0unattended',
         'daily.test': 'See the integration test',
         'book.name': 'Decoding Claude Code',
         'book.desc': 'Reverse-engineering Anthropic’s agent out of the leaked CLI bundle: how sub-agents are spawned, isolated and inherit the parent context, how the streaming main loop is threaded through async generators, and where a tool’s arguments get rejected by Zod strict mode.',
@@ -1075,8 +1081,8 @@
         'more.sub': 'Browse all open-source work on GitHub',
         'stats.tools': 'AI tools shipped — each browser-tested',
         'stats.chapters': 'chapters decoding Claude Code’s source',
-        'stats.cadenceNum': 'Daily',
-        'stats.cadence': 'autonomous shipping cadence — since Jun 2026',
+        'stats.cadenceNum': '152/160',
+        'stats.cadence': 'days with a new tool shipped — Jun\u00a021 to Nov\u00a027, 2026',
         'stats.latest': 'Latest ship',
         'tools.all': 'Browse all tools',
         'proj.visit': 'Visit',

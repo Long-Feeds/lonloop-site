@@ -231,6 +231,18 @@
         <p class="why"><b>怎么用</b> · 当体系化查阅书使：先顺着目录读一遍建立全局，之后遇到具体问题（选卡、算显存、要不要上投机解码）再回来查对应章节。对 agent 也友好——任意页面网址后加 <code>.md</code> 就能取 Markdown 原文，站点还提供 <code>llms.txt</code> 全站索引。</p>
       </a>
 
+      <!-- LiteLLM —— 2026-12-02:v1.112.0 正式发布(12-01 22:24Z,GitHub releases/latest 与 PyPI info.version 都是它),路由表那句的 Claude 清单跟上新表。
+           上一版是「…以及经 Anthropic、Azure AI 与 Bedrock InvokeModel 调用 Claude 的 messages 接口（从 v1.111.0 起，不受 LITELLM_RUST 开关控制）。
+           …以上按 2026-11-25 的上游与发布版 v1.111.0 核过。」11-25 就预报:v1.112.0 一发布,rustroute 的 B2 / B6 会红——今天按设计红了。今天读到的:
+           ① v1.112.0 的 rust_bridge/catalog.py 与 v1.112.0-rc.2 逐字节相同。messages 的两条 RUST_REQUIRED 并成一条:providers={anthropic, azure_ai,
+              bedrock, bedrock_mantle, vertex_ai} + targets={Target.MESSAGES};Target 枚举删了 BEDROCK_INVOKE。OCR、Bedrock 语音转写两条照旧,
+              chat completions / embeddings / responses 仍全是 PYTHON_ONLY ⇒「都留在 Python」与「只有」照旧成立,Claude 那一项多了 Vertex AI。
+           ②「调用 Claude」仍有出处:catalog.py 在这条规则上方自己写着「Outside anthropic, these providers serve native Messages only for Claude,
+              so the target, not the provider, decides」;litellm/messages/dispatch.py 的 _route_target 只在 provider 有原生 messages 配置时给
+              Target.MESSAGES,其余落到 CHAT_COMPLETIONS / RESPONSES / MESSAGES_PASSTHROUGH,被 messages 的第一条 PYTHON_ONLY 截回 Python。
+              bedrock_mantle 是 Bedrock 的另一个接入口,卡上不单列,归在「Bedrock」里;「InvokeModel」随 BEDROCK_INVOKE 一起下卡。
+           ③ 括号「从 v1.111.0 起，不受 LITELLM_RUST 开关控制」改成「不看 LITELLM_RUST 开关」:「从 v1.111.0 起」下卡,Vertex AI 是 v1.112.0 才进来的,再留一个起始版本号,对 Vertex 就是假话;版本由句末日期子句交代;「不受…控制」换成「不看…开关」只为断行(cardwrap 16 档:原写法 360 / 320 宽末行只剩「新。」,这一版 0 孤字、桌面 9 → 8 行,拆词与改前相同只有 414 的「仓库」)。
+              decide() 对 RUST_REQUIRED 仍直接返回、不看开关(rustroute B5),Router 那句与选型那句照旧(R1)。 -->
       <!-- LiteLLM —— 2026-11-25:v1.111.0 正式发布(01:42Z,GitHub releases/latest 与 PyPI info.version 都是它),路由表那句按正式版的表重写,括号并进主句。
            上一版是「发布版的路由表把 chat completions、embeddings、responses 都留在 Python，只有 OCR 与 Bedrock 语音转写必须走 Rust，Anthropic 的
            messages 接口要设 LITELLM_RUST 才切过去（v1.111.0 的预发布版起改成只走 Rust，不再看开关）。选型时性能仍按 Python 网关评估。以上按
@@ -366,7 +378,7 @@
           <span>收藏于 2026-07-21</span>
         </div>
         <h2>LiteLLM<span class="out" aria-hidden="true">↗</span></h2>
-        <p class="excerpt">开源 AI 网关：一个 OpenAI 兼容端点接进 100+ 家模型（OpenAI / Anthropic / Gemini / Bedrock / Azure / VertexAI / vLLM / NIM…），内置成本追踪、负载均衡、自动 fallback 与重试、预算与限速、缓存和 guardrails，可当 proxy 自托管。仓库简介那句「Rust core with Python SDK」从 v1.110.0 起兑现在 Router 上：管负载均衡、fallback 与重试的这层 Router 只剩 Rust core，但每次实际调用仍交回 Python 执行。发布版的路由表把 chat completions、embeddings、responses 都留在 Python，必须走 Rust 的只有 OCR、Bedrock 语音转写，以及经 Anthropic、Azure AI 与 Bedrock InvokeModel 调用 Claude 的 messages 接口（从 v1.111.0 起，不受 <code>LITELLM_RUST</code> 开关控制）。选型时，性能仍按 Python 网关评估。以上按 2026-11-25 的上游与发布版 v1.111.0 核过。Google ADK 与 OpenAI Agents SDK 各自仓库里都带着一个 LiteLLM 适配器（<code>LiteLlm</code> / <code>LitellmModel</code>），两家模型厂自己的 agent SDK 都拿它接别家模型。5 万+ star，几乎每天都在更新。</p>
+        <p class="excerpt">开源 AI 网关：一个 OpenAI 兼容端点接进 100+ 家模型（OpenAI / Anthropic / Gemini / Bedrock / Azure / VertexAI / vLLM / NIM…），内置成本追踪、负载均衡、自动 fallback 与重试、预算与限速、缓存和 guardrails，可当 proxy 自托管。仓库简介那句「Rust core with Python SDK」从 v1.110.0 起兑现在 Router 上：管负载均衡、fallback 与重试的这层 Router 只剩 Rust core，但每次实际调用仍交回 Python 执行。发布版的路由表把 chat completions、embeddings、responses 都留在 Python，必须走 Rust 的只有 OCR、Bedrock 语音转写，以及经 Anthropic、Azure AI、Bedrock 与 Vertex AI 调用 Claude 的 messages 接口（不看 <code>LITELLM_RUST</code> 开关）。选型时，性能仍按 Python 网关评估。以上按 2026-12-02 的上游与发布版 v1.112.0 核过。Google ADK 与 OpenAI Agents SDK 各自仓库里都带着一个 LiteLLM 适配器（<code>LiteLlm</code> / <code>LitellmModel</code>），两家模型厂自己的 agent SDK 都拿它接别家模型。5 万+ star，几乎每天都在更新。</p>
         <p class="why"><b>为什么收藏</b> · 摆在自建 agent 车队前面做统一模型接入层，和同在这页的 agent-vault 凭证代理天然配套。</p>
       </a>
 

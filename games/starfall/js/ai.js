@@ -195,7 +195,7 @@
         if (h.level >= 6 && (helpers >= 2 || h.level >= 10) && h.hp / h.maxHp > 0.6) { ai.target = e; return; }
       }
       // gank a lane where an enemy hero is low
-      if (g.time > 90 && h.level >= 3 && (ai.roamT || 0) < g.time) {
+      if (g.time > 90 && h.level >= 3 && h.hp / h.maxHp > 0.6 && (ai.roamT || 0) < g.time) {
         const prey = g.heroes.find((e) => e.team !== h.team && g.alive(e) && g.visibleTo(e, h.team) && e.hp / e.maxHp < 0.55 && D(e, h) < 2400 && !this.enemyTowerThreat(g, h, e.x, e.y));
         if (prey) { ai.goal = { x: prey.x, y: prey.y }; ai.mode = 'gank'; if (D(prey, h) < 800) ai.target = prey; return; }
       }

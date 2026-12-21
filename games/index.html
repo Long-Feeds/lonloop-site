@@ -39,10 +39,12 @@
   .game{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
     transition:transform .15s ease,border-color .15s ease}
   .game:hover{transform:translateY(-3px);border-color:#3a4766}
-  .game img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;background:#000}
+  .game img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;background:#000}
   .game .body{padding:16px 18px 18px}
   .game h2{font-size:20px;font-weight:800}
   .game h2 span{color:#ff7a33;font-size:.62em;letter-spacing:.2em;margin-left:6px}
+  .game img.smooth{image-rendering:auto}
+  .game h2 span.sr{color:#7fb2ff}
   .game p{color:var(--muted);font-size:14.5px;margin-top:6px}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .tags span{font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
@@ -73,6 +75,15 @@
           <h2>锈火突击<span>RUSTFIRE</span></h2>
           <p>像素风横版射击：一路往右推进，扔手雷、砸铁笼救小螺丝、捡武器，最后打倒齿轮军团的巨型钻颚机。</p>
           <div class="tags"><span>横版射击</span><span>像素风</span><span>一关约 3–5 分钟</span><span>支持触屏</span></div>
+          <div class="play">开始玩 →</div>
+        </div>
+      </a>
+      <a class="game" href="/games/starfall/">
+        <img class="smooth" src="/games/starfall/cover.jpg" width="1280" height="720" alt="星陨峡谷游戏截图：剑客凌风在河道边，炽翼龙盘踞在龙坑里" loading="lazy" />
+        <div class="body">
+          <h2>星陨峡谷<span class="sr">STARFALL RIFT</span></h2>
+          <p>原创 5v5 MOBA：三路兵线、外塔内塔高塔、野区增益和河道巨兽。从六位英雄里选一个，和四个电脑队友推掉对面的水晶。</p>
+          <div class="tags"><span>MOBA</span><span>5v5 人机对战</span><span>一局约 15–20 分钟</span><span>手机横屏 / 键鼠</span></div>
           <div class="play">开始玩 →</div>
         </div>
       </a>

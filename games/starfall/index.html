@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>星陨峡谷 · 原创 5v5 MOBA · lonX</title>
+<meta name="description" content="星陨峡谷：在浏览器里玩的原创 5v5 MOBA。三路兵线、防御塔、野怪与河道巨兽，六位原创英雄，手机触屏与键鼠都能玩。" />
+<meta name="theme-color" content="#060a1a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="canonical" href="https://lonloop.com/games/starfall/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:title" content="星陨峡谷 · 原创 5v5 MOBA" />
+<meta property="og:description" content="浏览器里的原创 5v5 MOBA，手机横屏即可开一局。" />
+<meta property="og:url" content="https://lonloop.com/games/starfall/" />
+<meta property="og:image" content="https://lonloop.com/games/starfall/cover.jpg" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ============ title ============ -->
+<section id="title" class="screen show">
+  <canvas id="title-bg"></canvas>
+  <div class="title-inner">
+    <div class="logo"><span class="l1">星陨峡谷</span><span class="l2">STARFALL RIFT</span></div>
+    <p class="tagline">原创 5v5 MOBA · 三路推塔 · 六位英雄</p>
+    <div class="title-btns">
+      <button id="btn-start" class="btn primary" type="button">开始游戏</button>
+      <button id="btn-help" class="btn ghost" type="button">玩法说明</button>
+    </div>
+    <a class="back-link" href="/games/">← 返回游戏列表</a>
+  </div>
+</section>
+
+<section id="help" class="modal">
+  <div class="panel">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <h2>玩法说明</h2>
+    <p><b>目标</b>：摧毁敌方基地的水晶。每路外塔、内塔依次推倒，基地高塔倒下后水晶才能被攻击。</p>
+    <p><b>经济</b>：小兵最后一击给金币，击败英雄、推塔、打野怪都能赚钱。点左侧的<b>推荐装备</b>一键购买。</p>
+    <p><b>野区</b>：灵泉守卫给冷却缩减，炎核巨兽让普攻灼烧减速。河道里的炽翼龙给全队金币和攻击，岩甲巨像让三路出现先锋。</p>
+    <p><b>草丛</b>：站在草丛里，敌人看不见你（贴脸或你出手时除外）。</p>
+    <div class="help-cols">
+      <div><h3>手机（横屏）</h3><ul><li>左手：任意位置按下即出现摇杆</li><li>右手：长按普攻；技能<b>点按</b>自动瞄准，<b>拖动</b>手动瞄准，拖到「取消」放弃</li><li>3 号技能 4 级解锁</li></ul></div>
+      <div><h3>键盘鼠标</h3><ul><li>WASD / 方向键 移动，空格 普攻</li><li>Q / E / R 技能（按住瞄准鼠标位置，松开释放）</li><li>F 闪现 · G 恢复 · B 回城 · P 商店 · Tab 战绩</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ hero select ============ -->
+<section id="select" class="screen">
+  <div class="sel-top"><button id="btn-back" class="btn ghost sm" type="button">← 返回</button><h1>选择英雄</h1>
+    <div id="diff" class="seg"><span>难度</span><button type="button" data-d="easy">简单</button><button type="button" data-d="normal">普通</button><button type="button" data-d="hard">困难</button></div>
+  </div>
+  <div class="sel-body">
+    <div id="hero-grid"></div>
+    <div class="sel-detail">
+      <canvas id="hero-preview" width="300" height="360"></canvas>
+      <div id="hero-info"></div>
+    </div>
+  </div>
+  <div class="sel-bottom"><button id="btn-go" class="btn primary" type="button">确认出战</button></div>
+</section>
+
+<!-- ============ loading ============ -->
+<section id="loading" class="screen">
+  <div class="load-title">正在进入星陨峡谷…</div>
+  <div class="load-row blue" id="load-blue"></div>
+  <div class="vs">VS</div>
+  <div class="load-row red" id="load-red"></div>
+</section>
+
+<!-- ============ HUD ============ -->
+<div id="hud">
+  <div id="joy-zone"></div>
+  <div id="joy"><div class="knob"></div></div>
+
+  <div class="tl">
+    <canvas id="minimap" width="220" height="220"></canvas>
+    <div class="me-line"><span>⚔ <b id="kda">0 / 0 / 0</b></span><span>🗡 <b id="cs">0</b></span></div>
+  </div>
+  <div class="tc">
+    <div class="scoreboard"><b id="score-blue" class="sb-b">0</b><span id="timer">00:00</span><b id="score-red" class="sb-r">0</b></div>
+  </div>
+  <div class="tr">
+    <button id="btn-score" class="ib" type="button" aria-label="战绩">📊</button>
+    <button id="btn-mute" class="ib" type="button" aria-label="声音">🔊</button>
+    <button id="btn-full" class="ib" type="button" aria-label="全屏">⛶</button>
+    <button id="btn-pause" class="ib" type="button" aria-label="暂停">⏸</button>
+  </div>
+  <div id="feed"></div>
+  <div id="banner"></div>
+
+  <div class="left-mid">
+    <button id="btn-shop" class="shop-btn" type="button"><span class="coin"></span><b id="gold">300</b></button>
+    <button id="quick-buy" type="button" title="购买推荐装备"></button>
+  </div>
+
+  <div class="bl-panel">
+    <div id="me-lv">1</div>
+    <div class="bars"><div id="me-hp"><i></i><span></span></div><div id="me-xp"><i></i></div></div>
+    <div id="me-buffs"></div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-attack" class="attack" type="button" aria-label="普攻"><span>⚔</span></button>
+    <button id="sk0" class="skill s0" type="button"></button>
+    <button id="sk1" class="skill s1" type="button"></button>
+    <button id="sk2" class="skill s2" type="button"></button>
+    <button id="sp-flash" class="spell" type="button"><span class="sp-ic">闪</span><div class="cd-mask"></div><span class="cd-num"></span></button>
+    <button id="sp-heal" class="spell s-heal" type="button"><span class="sp-ic">愈</span><div class="cd-mask"></div><span class="cd-num"></span></button>
+    <button id="btn-recall" class="spell s-recall" type="button"><span class="sp-ic">归</span></button>
+    <div class="modes"><button class="mode-btn" data-m="minion" type="button">补刀</button><button class="mode-btn" data-m="tower" type="button">推塔</button></div>
+  </div>
+  <div id="cancel-zone">取消</div>
+  <div id="dead-overlay"><div>阵亡</div><div class="rs"><b id="respawn">0</b> 秒后复活</div></div>
+</div>
+
+<!-- ============ shop ============ -->
+<section id="shop" class="modal">
+  <div class="panel wide">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <div class="shop-head"><h2>商店</h2><span class="coin"></span><b id="shop-gold">0</b><small>点已购装备可出售（返还 60%）</small></div>
+    <div id="shop-owned"></div>
+    <div id="shop-list"></div>
+  </div>
+</section>
+
+<section id="score" class="modal">
+  <div class="panel wide">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <h2>战绩 <small id="sc-towers"></small></h2>
+    <div class="sc-cols"><div id="sc-ally" class="sc-col ally"></div><div id="sc-enemy" class="sc-col enemy"></div></div>
+  </div>
+</section>
+
+<section id="pause" class="modal">
+  <div class="panel">
+    <h2>已暂停</h2>
+    <div class="title-btns"><button class="btn primary resume" type="button">继续</button><button class="btn ghost quit" type="button">退出本局</button></div>
+  </div>
+</section>
+
+<!-- ============ result ============ -->
+<section id="result" class="screen">
+  <div class="res-rays"></div>
+  <div id="res-title">胜利</div>
+  <div id="res-sub"></div>
+  <div id="res-table"></div>
+  <div class="title-btns"><button id="btn-again" class="btn primary" type="button">再来一局</button><a class="btn ghost" href="/games/">游戏列表</a></div>
+</section>
+
+<div id="rotate">
+  <div class="phone"></div>
+  <p>横过手机玩效果最好</p>
+  <button type="button" class="btn ghost sm" onclick="this.parentNode.classList.add('dismiss')">竖屏继续</button>
+</div>
+
+<script src="./js/data.js"></script>
+<script src="./js/engine.js"></script>
+<script src="./js/heroes.js"></script>
+<script src="./js/ai.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/render.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>

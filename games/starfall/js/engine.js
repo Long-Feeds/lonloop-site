@@ -521,11 +521,11 @@
         for (const k in u.anim) if (k !== 'walk' && u.anim[k] > 0) u.anim[k] -= dt;
         // effects tick
         let changed = false;
-        for (let i = u.effects.length - 1; i >= 0; i--) {
-          const e = u.effects[i];
-          if (e.k === 'burn') { e.tick = (e.tick || 0) + dt; if (e.tick >= 0.5) { e.tick -= 0.5; this.dmg(e.src && e.src.kind ? e.src : null, u, e.dps * 0.5, 'magic', { lifesteal: false }); } }
-          if (this.time >= e.until) { u.effects.splice(i, 1); changed = true; }
+        // burn ticks can kill, and a kill clears the array, so tick a snapshot
+        for (const e of u.effects.slice()) {
+          if (e.k === 'burn' && this.alive(u)) { e.tick = (e.tick || 0) + dt; if (e.tick >= 0.5) { e.tick -= 0.5; this.dmg(e.src && e.src.kind ? e.src : null, u, e.dps * 0.5, 'magic', { lifesteal: false }); } }
         }
+        if (u.effects.some((e) => this.time >= e.until)) { u.effects = u.effects.filter((e) => this.time < e.until); changed = true; }
         if (changed && u.kind === 'hero') this.recalc(u);
         if (u.shield > 0 && this.time > u.shieldUntil) u.shield = 0;
         if (u.atkCd > 0) u.atkCd -= dt;

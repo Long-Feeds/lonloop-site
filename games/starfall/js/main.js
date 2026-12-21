@@ -20,12 +20,13 @@
       let dt = Math.min(0.1, (now - last) / 1000); last = now;
       if (!ui.paused) {
         ui.pollInput();
-        acc += dt * speed;
+        const ts = SR.timeScale ? SR.timeScale() : 1;
+        acc += dt * speed * ts;
         let n = 0;
         while (acc >= STEP && n < 40) { game.update(STEP); acc -= STEP; n++; }
         if (n >= 40) acc = 0;
       }
-      try { R.frame(ui.paused ? 0 : dt * speed, ui); ui.frame(); } catch (e) { console.error(e); }
+      try { R.frame(ui.paused ? 0 : dt * speed * (SR.timeScale ? SR.timeScale() : 1), ui); ui.frame(); } catch (e) { console.error(e); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

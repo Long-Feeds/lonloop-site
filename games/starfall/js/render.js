@@ -344,6 +344,7 @@
       if (!g.alive(pl) && ui && ui.deadCam) { tx = ui.deadCam.x; ty = ui.deadCam.y; }
       if (ui && ui.aim && ui.aim.active && ui.aim.pt) { tx += (ui.aim.pt.x - pl.x) * 0.25; ty += (ui.aim.pt.y - pl.y) * 0.25; }
       ty -= 40;
+      if (this.lead && g.alive(pl)) { tx += this.lead.x; ty += this.lead.y; }
       const k = 1 - Math.pow(0.0005, dt);
       this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
       let sx = 0, sy = 0;

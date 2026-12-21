@@ -9,7 +9,7 @@
   // ---------- portraits ----------
   const proto = SR.Renderer.prototype;
   const portraitCache = {};
-  function fakeHero(key, team = 0) { return { d: SR.HEROES[key], r: 36, face: 0, moving: false, anim: { walk: 0, atk: 0, hit: 0, cast: 0 }, id: 3, team }; }
+  function fakeHero(key, team = 0) { return { key, d: SR.HEROES[key], r: 36, face: 0, moving: false, anim: { walk: 0, atk: 0, hit: 0, cast: 0 }, id: 3, team }; }
   function drawPortrait(cv, key, team, t = 0, full) {
     const c = cv.getContext('2d'); const w = cv.width, h = cv.height;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
@@ -24,6 +24,16 @@
     proto.drawHeroBody.call(ctx, c, fh, 0, 0, false);
     c.restore();
   }
+  const LOAD_TIPS = [
+    '站在草丛里，敌人就看不见你——蹲草是埋伏的好办法。',
+    '防御塔会优先攻击打它英雄的敌人，越塔要小心。',
+    '最后一击小兵才拿得到金币，补刀是发育的关键。',
+    '击败河道的炽翼龙，全队都能获得攻击加成。',
+    '血量偏低时按「归」回城，泉水能快速回满状态。',
+    '4 级解锁大招，团战前先看看它转好了没有。',
+    '闪现可以穿过墙壁和障碍，用来逃生或者追击都行。',
+    '野区的红蓝增益分别强化伤害和技能冷却。',
+  ];
   function avatar(key, team, size = 40) {
     const id = key + team + size; if (portraitCache[id]) return portraitCache[id].cloneNode ? cloneCanvas(portraitCache[id]) : null;
     const cv = document.createElement('canvas'); cv.width = cv.height = size * 2; drawPortrait(cv, key, team, 0);
@@ -125,6 +135,7 @@
       this.show('loading');
       const g = this.pendingGame = new SR.Game({ hero: this.selected, difficulty: this.settings.difficulty, autoplay: this.autoplay });
       const rows = [$('#load-blue'), $('#load-red')]; rows.forEach((r) => (r.innerHTML = ''));
+      const tip = $('#load-tip'); if (tip) tip.textContent = '小贴士 · ' + LOAD_TIPS[(Math.random() * LOAD_TIPS.length) | 0];
       for (const h of g.heroes) {
         const card = el('div', 'load-card' + (h.isPlayer ? ' me' : ''));
         const cv = document.createElement('canvas'); cv.width = 120; cv.height = 150; drawPortrait(cv, h.key, h.team, 0, true); card.appendChild(cv);
@@ -160,7 +171,12 @@
       game.on('towerDown', (e) => this.onTower(e));
       game.on('announce', (e) => this.banner(e.text, e.sub, e.team === game.player.team ? 'ally' : 'enemy', e.big));
       game.on('gameOver', (e) => setTimeout(() => this.gameOver(e.winner), 2600));
-      game.on('levelup', ({ u }) => { if (u.isPlayer) SR.Audio.play('levelup'); });
+      game.on('levelup', ({ u }) => { if (u.isPlayer) { SR.Audio.play('levelup'); if (u.level === 4) this.banner('大招已解锁', `「${SR.SKILLS[u.key][2].name}」现在可以使用了`, 'ally'); } });
+      game.on('damage', ({ src, t }) => {
+        const p = game.player;
+        if (src === p && t !== p && (t.kind === 'hero' || t.kind === 'monster' || t.kind === 'tower' || t.kind === 'crystal')) this.lastTgt = { u: t, at: game.time };
+        else if (t === p && src && src.kind === 'hero' && (!this.lastTgt || game.time - this.lastTgt.at > 1.5)) this.lastTgt = { u: src, at: game.time };
+      });
       game.on('buy', ({ u }) => { if (u.isPlayer) { SR.Audio.play('buy'); this.renderShop(); } });
       game.on('attack', ({ u }) => { if (u.isPlayer) SR.Audio.play(u.range > 300 ? 'shoot' : 'swish', u); });
       game.on('hit', ({ u, t }) => { if (u.isPlayer || t.isPlayer) SR.Audio.play('hit', t); });
@@ -347,8 +363,10 @@
         b.classList.toggle('locked', locked);
         b.classList.toggle('cooling', cd > 0);
         b.style.setProperty('--cd', cd > 0 ? (cd / full) * 360 + 'deg' : '0deg');
-        b.querySelector('.cd-num').textContent = cd > 0 ? (cd > 1 ? Math.ceil(cd) : cd.toFixed(1)) : '';
+        b.querySelector('.cd-num').textContent = cd > 0 ? (cd > 1 ? Math.ceil(cd) : cd.toFixed(1)) : '';        if (b._wasCd && cd <= 0 && !locked) { b.classList.remove('ready'); void b.offsetWidth; b.classList.add('ready'); clearTimeout(b._rt); b._rt = setTimeout(() => b.classList.remove('ready'), 700); }
+        b._wasCd = cd > 0;
       }
+      this.updateTarget();
       for (const [id, k, full] of [['#sp-flash', 'flash', 90], ['#sp-heal', 'heal', 75]]) {
         const b = $(id), cd = pl.spellCd[k]; b.classList.toggle('cooling', cd > 0); b.style.setProperty('--cd', cd > 0 ? (cd / full) * 360 + 'deg' : '0deg'); b.querySelector('.cd-num').textContent = cd > 0 ? Math.ceil(cd) : '';
       }
@@ -410,6 +428,26 @@
         }
       }
       $('#sc-towers').textContent = `防御塔 ${g.towersDown[1 - pl.team]} : ${g.towersDown[pl.team]}`;
+    }
+    updateTarget() {
+      const g = this.g, pl = g.player, box = $('#tgt'); if (!box) return;
+      let u = pl.attackTarget && g.alive(pl.attackTarget) && pl.attackTarget.kind !== 'minion' ? pl.attackTarget : null;
+      if (!u && this.lastTgt && g.time - this.lastTgt.at < 4 && g.alive(this.lastTgt.u)) u = this.lastTgt.u;
+      if (u && u.kind === 'hero' && !g.visibleTo(u, pl.team)) u = null;
+      box.classList.toggle('show', !!u);
+      if (!u) return;
+      box.classList.toggle('enemy', u.team !== pl.team);
+      if (box._u !== u) {
+        box._u = u;
+        const av = box.querySelector('.tg-av'); av.innerHTML = '';
+        if (u.kind === 'hero') av.appendChild(avatar(u.key, u.team, 28));
+        else av.textContent = u.kind === 'tower' ? '塔' : u.kind === 'crystal' ? '晶' : '兽';
+        av.classList.toggle('txt', u.kind !== 'hero');
+      }
+      const name = u.kind === 'hero' ? `${u.d.name} <small>Lv.${u.level}</small>` : u.kind === 'tower' ? `防御塔 <small>${u.tier} 级</small>` : u.kind === 'crystal' ? '水晶' : (u.name || '野怪');
+      const nm = box.querySelector('.tg-name'); if (nm._v !== name) { nm.innerHTML = name; nm._v = name; }
+      box.querySelector('.tg-hp i').style.width = Math.max(0, (u.hp / u.maxHp) * 100) + '%';
+      box.querySelector('.tg-hp span').textContent = `${Math.ceil(u.hp)} / ${u.maxHp}`;
     }
     togglePause(v) { const p = $('#pause'); const on = v === undefined ? !p.classList.contains('show') : v; p.classList.toggle('show', on); this.paused = on; }
 

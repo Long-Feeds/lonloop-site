@@ -4,9 +4,9 @@
 (() => {
 'use strict';
 
-const W = 384, H = 216, GRAV = 0.22, GROUND = 184;
+const W = 384, H = 216, SC = 2, GRAV = 0.22, GROUND = 184;
 const canvas = document.getElementById('screen');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ utils */
@@ -22,10 +22,13 @@ function lerpColor(a, b, t) {
   return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
 }
 function R(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
-function disc(cx, cy, r, c) {
-  ctx.fillStyle = c; cx = Math.round(cx); cy = Math.round(cy); r = Math.max(0, Math.round(r));
-  for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy + 0.5)); ctx.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
+// Filled circle at half-unit (= one device pixel) precision, using the current fillStyle.
+function discF(cx, cy, r) {
+  cx = Math.round(cx * 2) / 2; cy = Math.round(cy * 2) / 2; r = Math.max(0, Math.round(r * 2) / 2);
+  const st = r > 6 ? 1 : 0.5;   // big explosion blobs don't need device-pixel rows
+  for (let dy = -r; dy <= r; dy += st) { const w = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)) * 2 + 0.5) / 2; ctx.fillRect(cx - w, cy + dy, w * 2 + 0.5, st); }
 }
+function disc(cx, cy, r, c) { ctx.fillStyle = c; discF(cx, cy, r); }
 
 /* --------------------------------------------------------- 3x5 bitmap font */
 const GL = {
@@ -223,7 +226,9 @@ const C = {
   suit: '#3fb6a8', suitDk: '#24786f', suitHi: '#86e6d8', pants: '#2d3e5c', boot: '#3b2a20', skin: '#f1c39a', hair: '#3a2622',
   band: '#262222', lens: '#ffd84a', scarf: '#ff7a33', scarfDk: '#c4521c', gun: '#59606b', gunHi: '#a6afba', pack: '#8a5a34',
   st: '#7f82b8', stDk: '#4a4c78', stHi: '#b8bbe6', eye: '#ff4d5e', joint: '#2b2c45', haz: '#f0b429', hazDk: '#2a2a2a',
-  npc: '#ffd23f', npcDk: '#c48f0e', visor: '#4fc3ff'
+  npc: '#ffd23f', npcDk: '#c48f0e', visor: '#4fc3ff',
+  skinDk: '#d4936c', hairHi: '#6b4a3c', glove: '#4a3426', pantsDk: '#1f2b42', pantsHi: '#46608c', bootHi: '#5e4434',
+  belt: '#5b3a22', buckle: '#e0b24a', packDk: '#5e3b20', packHi: '#b9824e', metal: '#c9d0d8'
 };
 const WEAPONS = {
   P: { name: 'RIVET', cd: 10, ammo: Infinity },
@@ -344,7 +349,7 @@ function updatePlayer() {
   if (p.onGround && Math.abs(p.vx) > 0.1) p.anim += Math.abs(p.vx) * 0.16; else if (p.onGround) p.anim = 0;
 }
 function muzzlePos(p) {
-  if (p.aim === 'u') return [p.x + p.w / 2 + p.face * 2, p.y - 6, 0, -1];
+  if (p.aim === 'u') return [p.x + p.w / 2 + p.face * 5, p.y - 6, 0, -1];
   if (p.aim === 'd') return [p.x + p.w / 2, p.y + p.h + 2, 0, 1];
   return [p.x + p.w / 2 + p.face * 12, p.y + (p.crouch ? 5 : 7), p.face, 0];
 }
@@ -765,39 +770,251 @@ function drawTerrain() {
   const sx = Math.round(60 - camX);
   if (sx > -60) { R(sx + 10, 150, 2, 34, '#5a3b26'); R(sx, 140, 46, 12, '#c77447'); text('RUSTFIRE', sx + 3, 143, '#2a160c'); }
 }
+/* ---- character sprites -------------------------------------------------------------
+ * The backing store is SC x the logical 384x216, so characters are built from pieces at
+ * half-unit precision. Each sprite is collected into SP, then drawn in two passes: a
+ * one-device-pixel dark outline around every outlined piece, then the fills in order. */
+const SP = [];
+const sn = (v) => Math.round(v * 2) / 2;
+function O(x, y, w, h, c) { SP.push(1, x, y, w, h, c); }
+function D(x, y, w, h, c) { SP.push(0, x, y, w, h, c); }
+function OC(x, y, r, c) { SP.push(2, x, y, r, 0, c); }
+function DC(x, y, r, c) { SP.push(3, x, y, r, 0, c); }
+function LN(x1, y1, x2, y2, t, c, outline = true) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 2));
+  for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; SP.push(outline ? 1 : 0, sn(x - t / 2), sn(y - t / 2), t, t, c); }
+}
+function flushSP(flash, ol = '#150c12') {
+  ctx.fillStyle = ol;
+  for (let i = 0; i < SP.length; i += 6) {
+    const k = SP[i];
+    if (k === 1) ctx.fillRect(SP[i + 1] - 0.5, SP[i + 2] - 0.5, SP[i + 3] + 1, SP[i + 4] + 1);
+    else if (k === 2) discF(SP[i + 1], SP[i + 2], SP[i + 3] + 0.5);
+  }
+  for (let i = 0; i < SP.length; i += 6) {
+    const k = SP[i]; ctx.fillStyle = flash ? '#ffffff' : SP[i + 5];
+    if (k < 2) ctx.fillRect(SP[i + 1], SP[i + 2], SP[i + 3], SP[i + 4]); else discF(SP[i + 1], SP[i + 2], SP[i + 3]);
+  }
+  SP.length = 0;
+}
+function shadow(cx, by, w) { ctx.fillStyle = 'rgba(10,4,12,.28)'; ctx.fillRect(cx - w / 2, by - 0.5, w, 1); ctx.fillRect(cx - w / 2 + 1, by + 0.5, w - 2, 0.5); }
+
+// Gun pieces in barrel-local coords (+x = muzzle direction, grip at the origin): [outlined, x, y, w, h, colour]
+function gunPieces(wp) {
+  if (wp === 'H') return [[1, -1.5, -2.5, 8, 3, '#4c525c'], [0, -1.5, -2.5, 8, 0.5, '#8e98a4'], [1, 6.5, -2, 3.5, 2, '#2f343c'], [0, 9.5, -2, 0.5, 2, '#0d0d10'],
+    [0, 7, -2, 0.5, 2, '#5d6472'], [0, 8.5, -2, 0.5, 2, '#5d6472'], [1, 1, 0.5, 3, 2.5, '#ff9a4a'], [0, 1.5, 1, 2, 0.5, '#ffd0a0'], [0, 1, 2.5, 3, 0.5, '#b8601e'], [1, -0.5, 0.5, 1.5, 2, '#3a2a22']];
+  if (wp === 'S') return [[1, -1.5, -2, 6, 2.5, '#7a2d2d'], [0, -1.5, -2, 6, 0.5, '#c86a6a'], [1, 4.5, -2, 4.5, 1, '#454a52'], [1, 4.5, -1, 4.5, 1, '#5a6068'],
+    [0, 8.5, -2, 0.5, 2, '#0d0d10'], [1, -3.5, -1.5, 2.5, 2, '#6b4a2e'], [0, -3.5, -1.5, 2.5, 0.5, '#9a7048'], [1, 0, 0.5, 1.5, 2, '#3a2a22']];
+  if (wp === 'R') return [[1, -2.5, -3, 10.5, 3, '#4d7a43'], [0, -2.5, -3, 10.5, 0.5, '#8fd07f'], [0, -2.5, -0.5, 10.5, 0.5, '#2f4a2a'], [1, 8, -3.5, 1.5, 4, '#2f4a2a'],
+    [0, 2, -3, 0.5, 3, '#2f4a2a'], [1, -0.5, -4.5, 2, 1.5, '#3a3f47'], [0, 0, -4.5, 1, 0.5, '#7ee06a'], [1, 1, 0, 1.5, 2.5, '#3a2a22']];
+  return [[1, -1, -2, 6.5, 2.5, C.gun], [0, -1, -2, 6.5, 0.5, C.gunHi], [0, 3, -1.5, 0.5, 2, '#3a3f47'], [1, 5.5, -1.5, 3, 1.5, '#3a3f47'], [0, 8, -1.5, 0.5, 1.5, '#0d0d10'],
+    [1, 0.5, -3.5, 2.5, 1.5, C.scarf], [0, 1, -3.5, 1, 0.5, '#ffc08a'], [1, 0, 0.5, 1.5, 2, '#3a2a22'], [0, 1.5, 0.5, 1, 1, '#3a3f47']];
+}
+function placeGun(wp, gx, gy, dir) {
+  for (const [o, x, y, w, h, c] of gunPieces(wp)) {
+    let r;
+    if (dir === 'u') r = [gx + y, gy - x - w, h, w];        // rotate -90°: barrel points up
+    else if (dir === 'd') r = [gx - y - h, gy + x, h, w];   // rotate +90°: barrel points down
+    else r = [gx + x, gy + y, w, h];
+    SP.push(o, r[0], r[1], r[2], r[3], c);
+  }
+}
+
+// 阿铆 (Rivet). Origin = bottom-centre of the hitbox, facing right.
+function heroSprite(p, t) {
+  const run = p.onGround && Math.abs(p.vx) > 0.1, air = !p.onGround, cr = p.crouch, ph = p.anim;
+  let bob = 0;
+  if (run) bob = -Math.abs(Math.sin(ph)); else if (!air && !cr) bob = Math.sin(t * 0.05) > 0.4 ? -0.5 : 0;
+  const hipY = sn((cr ? -5 : -9.5) + bob);
+  const hx = run ? 1 : cr ? 0.5 : 0;                       // forward lean
+  const shY = hipY - (cr ? 6.5 : 8), hy = shY - 1;          // shoulder line, chin line
+  // legs: [hipX, footX, footY, kneeX, kneeY]
+  let legs;
+  if (cr) legs = [[-1, -4.5, 0, -3, -1.5], [1, 3, 0, 4.5, -3.5]];
+  else if (air) legs = [[-1, -3.5, -0.5, -1, -5], [1, 3, -3, 4, -6.5]];
+  else if (run) legs = [0, Math.PI].map((o, i) => {
+    const s = Math.sin(ph + o), c = Math.cos(ph + o), lift = Math.max(0, c) * 2.5, fx = s * 3.8;
+    return [i ? 1 : -1, fx, -lift, fx * 0.45 + 1.2 + lift * 0.5, hipY / 2 - 0.5 - lift * 0.7];
+  });
+  else legs = [[-1, -2, 0, -1.5, -5], [1, 2.5, 0, 2, -5]];
+  // aim pose: grip point, then [elbow, hand] for the back and front arms
+  let gx, gy, back, front;
+  if (p.aim === 'u') { gx = hx + 5.5; gy = shY - 1.5; back = [hx + 2.5, shY + 0.5, hx + 5.5, shY - 4.5]; front = [hx + 3.5, shY + 1.5, hx + 5.5, shY - 1]; }
+  else if (p.aim === 'd') { gx = hx + 0.5; gy = -7; back = [hx + 1, shY + 4, hx + 0.5, -4.5]; front = [hx + 2, shY + 3.5, hx + 0.5, -7]; }
+  else { gx = hx + 3.5; gy = shY + 3; back = [hx + 1.5, shY + 4.5, hx + 7, shY + 3.2]; front = [hx + 2, shY + 4, hx + 3.5, shY + 3]; }
+
+  // scarf tails (behind everything)
+  const trail = run ? 1.8 : 1.3; let px = hx - 2.5, py = shY - 0.5;
+  for (let k = 1; k <= 4; k++) {
+    const nx = hx - 2.5 - k * trail, ny = shY - 0.5 + Math.sin(t * 0.22 - k * 0.9) * (0.3 + k * 0.3) + (run ? -k * 0.15 : k * 0.45);
+    LN(px, py, nx, ny, k < 3 ? 1.5 : 1, k % 2 ? C.scarf : C.scarfDk); px = nx; py = ny;
+  }
+  // tool pack with a wrench poking out
+  const bx = hx - 6.5, byy = shY + 0.5;
+  LN(bx + 1.5, byy, bx, byy - 3, 1, C.metal); D(bx - 1, byy - 4, 2, 1, C.metal); D(bx - 0.5, byy - 3.5, 1, 0.5, '#5d6472');
+  O(bx, byy, 3.5, 6.5, C.pack); D(bx, byy, 3.5, 1.5, C.packHi); D(bx, byy + 5, 3.5, 1.5, C.packDk); D(bx + 1.5, byy + 1.5, 0.5, 4, C.packDk); D(bx + 0.5, byy + 2.5, 1, 1, C.buckle);
+  // back arm (behind the torso)
+  LN(hx - 1, shY + 1.5, back[0], back[1], 2, C.suitDk); LN(back[0], back[1], back[2], back[3], 1.5, C.suitDk); O(sn(back[2] - 0.75), sn(back[3] - 0.75), 1.5, 1.5, '#3a271c');
+  // legs (back leg darker)
+  legs.forEach(([lx, fx, fy, kx, ky], i) => {
+    const bk = i === 0, P = bk ? C.pantsDk : C.pants, B = bk ? '#2c1f17' : C.boot;
+    LN(lx + hx * 0.3, hipY + 0.5, kx, ky, 2.5, P); LN(kx, ky, fx, fy - 1.5, 2.5, P);
+    D(sn(kx - 0.5), sn(ky - 0.5), 1.5, 1, bk ? C.pants : C.pantsHi);
+    O(sn(fx - 1.5), sn(fy - 2), 4, 2, B); D(sn(fx - 1.5), sn(fy - 0.5), 4, 0.5, bk ? '#160f0a' : '#8a6a52'); if (!bk) D(sn(fx - 1), sn(fy - 2), 1.5, 0.5, C.bootHi);
+  });
+  // torso
+  const tx = hx - 3.5, th = hipY - shY + 1;
+  O(tx, shY, 7, th, C.suit);
+  D(tx, shY, 1.5, th, C.suitDk); D(tx + 5.5, shY + 1, 1, th - 2.5, C.suitHi); D(tx + 3.5, shY + 1, 0.5, th - 2.5, C.suitDk);
+  D(tx + 4.5, shY + 2, 2, 1.5, C.suitDk); D(tx + 4.5, shY + 2, 2, 0.5, C.suitHi);
+  D(tx + 1, shY + 0.5, 1.5, 1.5, C.scarf); D(tx + 1.5, shY + 1, 0.5, 0.5, '#fff3d0');
+  D(tx, hipY - 1.5, 7, 1.5, C.belt); D(tx + 3, hipY - 1.5, 1.5, 1.5, C.buckle); D(tx + 3.5, hipY - 1, 0.5, 0.5, C.belt);
+  O(tx - 0.5, hipY - 2, 2, 2.5, C.packDk); D(tx - 0.5, hipY - 2, 2, 0.5, C.pack);
+  // scarf collar
+  O(hx - 3, shY - 1.5, 6, 2, C.scarf); D(hx - 3, shY - 0.5, 6, 0.5, C.scarfDk); D(hx + 1.5, shY - 1, 1, 1, C.scarfDk);
+  // head
+  O(hx - 2.5, hy - 6, 6, 6, C.skin); O(hx - 2, hy - 6.5, 5, 7, C.skin);
+  D(hx - 2, hy - 0.5, 4.5, 0.5, C.skinDk); D(hx - 2.5, hy - 1.5, 1.5, 1, C.skinDk); D(hx - 1.5, hy - 3.5, 1, 1.5, C.skinDk);
+  O(hx - 3, hy - 7.5, 6.5, 2.5, C.hair); O(hx - 3.5, hy - 6, 2, 4.5, C.hair);
+  O(hx - 1.5, hy - 8.5, 1.5, 1.5, C.hair); O(hx + 1, hy - 8, 1.5, 1, C.hair); O(hx - 4.5, hy - 7, 1.5, 1, C.hair); O(hx - 4.5, hy - 4.5, 1.5, 1.5, C.hair);
+  D(hx + 2, hy - 5.5, 1.5, 1, C.hair); D(hx - 2, hy - 7.5, 2.5, 0.5, C.hairHi); D(hx - 3, hy - 5.5, 0.5, 2, C.hairHi);
+  D(hx - 3.5, hy - 6, 6, 0.5, C.band);
+  O(hx + 0.5, hy - 7, 2.5, 1.5, '#3a3030'); D(hx + 1, hy - 7, 1.5, 1, C.lens); D(hx + 1, hy - 7, 0.5, 0.5, '#ffffff');
+  if ((t + 37) % 190 < 7) D(hx + 1.5, hy - 3.5, 1.5, 0.5, '#2a1a1a');
+  else { D(hx + 1.5, hy - 4.5, 1.5, 1.5, '#ffffff'); D(hx + 2, hy - 4.5, 1, 1.5, '#1d1a2e'); D(hx + 2, hy - 4.5, 0.5, 0.5, '#ffffff'); }
+  D(hx + 1.5, hy - 5, 1.5, 0.5, C.hair);
+  D(hx + 0.5, hy - 2.5, 1, 0.5, '#f29a8a');
+  D(hx + 2.5, hy - 1.5, 1, 0.5, '#9a4a3a');
+  // gun, then the front arm gripping it
+  placeGun(p.weapon, gx, gy, p.aim === 'u' ? 'u' : p.aim === 'd' ? 'd' : 'f');
+  LN(hx + 1, shY + 1.5, front[0], front[1], 2, C.suit); LN(front[0], front[1], front[2], front[3], 1.5, C.suit);
+  D(sn(front[0] - 0.5), sn(front[1] - 0.5), 1, 1, C.suitHi);
+  O(sn(front[2] - 0.75), sn(front[3] - 0.75), 1.5, 1.5, C.glove);
+}
+
+// 扳手兵 (walker) and 盾牌兵 (shield). Origin = bottom-centre, facing right.
+function walkerSprite(e, t) {
+  const sh = e.type === 'shield';
+  const body = sh ? '#6f72a8' : C.st, bodyDk = sh ? '#44466f' : C.stDk, bodyHi = sh ? '#a3a6d8' : C.stHi, backCol = '#33355a';
+  const walking = e.onGround && Math.abs(e.vx) > 0.05, ph = e.anim;
+  const hipY = sn(-8 + (walking ? -Math.abs(Math.sin(ph)) * 0.5 : 0));
+  // reverse-knee legs
+  [[0, Math.PI], [1, 0]].forEach(([i, o]) => {
+    const s = walking ? Math.sin(ph + o) : (i ? 0.35 : -0.35), c = walking ? Math.cos(ph + o) : 0;
+    const fx = s * 3 + (i ? 0.5 : -0.5), lift = Math.max(0, c) * 1.5, kx = fx * 0.5 - 1.5, ky = hipY + 4 - lift * 0.5;
+    LN(i ? 1 : -1, hipY, kx, ky, 2, i ? bodyDk : backCol);
+    LN(kx, ky, fx, -1.5 - lift, 1.5, i ? C.joint : '#1f2033');
+    D(sn(kx - 0.5), sn(ky - 0.5), 1, 1, i ? '#9a9cc8' : '#5a5c80');
+    O(sn(fx - 1.5), sn(-1.5 - lift), 4.5, 1.5, i ? bodyDk : backCol); if (i) D(sn(fx - 1.5), sn(-1.5 - lift), 4.5, 0.5, body);
+  });
+  // back arm (holds the shield handle when there is one)
+  if (sh && e.sh > 0) { LN(-1.5, hipY - 6.5, 2, hipY - 4, 1.5, backCol); }
+  else { LN(-1.5, hipY - 6.5, -2.5, hipY - 3.5, 1.5, backCol); O(-3.5, hipY - 3.5, 2, 1.5, backCol); }
+  // pelvis + torso
+  O(-3, hipY - 1.5, 6, 2, C.joint);
+  O(-4.5, hipY - 8.5, 9, 7, body);
+  D(-4.5, hipY - 8.5, 9, 1, bodyHi); D(-4.5, hipY - 7.5, 1.5, 6, bodyDk); D(-4.5, hipY - 2, 9, 0.5, bodyDk);
+  DC(0.5, hipY - 4.5, 1.5, bodyDk);
+  D(0, hipY - 6.5, 1, 0.5, bodyDk); D(0, hipY - 2.5, 1, 0.5, bodyDk); D(-1.5, hipY - 5, 0.5, 1, bodyDk); D(2.5, hipY - 5, 0.5, 1, bodyDk);
+  DC(0.5, hipY - 4.5, 0.5, (t >> 3) % 2 ? C.eye : '#ff9aa4');
+  D(3, hipY - 6.5, 1, 0.5, bodyDk); D(3, hipY - 5.5, 1, 0.5, bodyDk); D(3, hipY - 4.5, 1, 0.5, bodyDk);
+  D(-3, hipY - 7.5, 0.5, 0.5, bodyHi); D(3.5, hipY - 7.5, 0.5, 0.5, bodyHi); D(-3, hipY - 3, 0.5, 0.5, bodyHi);
+  O(-5.5, hipY - 9, 3, 3, bodyDk); D(-5.5, hipY - 9, 3, 0.5, body);
+  // head: helmet, scanning visor eye, antenna
+  const hy = hipY - 9;
+  LN(-1.5, hy - 5, -2.5, hy - 8, 0.5, C.joint);
+  DC(-2.5, hy - 8.5, 0.5, (t + e.id * 7) % 40 < 20 ? C.eye : '#5a2a30');
+  O(-3, hy - 5, 6.5, 5, bodyDk); O(-2.5, hy - 5.5, 5.5, 0.5, bodyDk);
+  D(-3, hy - 5, 6.5, 1, body); D(-3, hy - 1, 6.5, 0.5, C.joint); D(-2.5, hy - 3.5, 1, 1, C.joint);
+  if (sh) { O(-2, hy - 7, 3, 1.5, '#c4372f'); D(-2, hy - 7, 3, 0.5, '#ff7a6a'); }
+  O(0, hy - 3.5, 3.5, 1.5, '#1a1020');
+  const ex = sn(((Math.sin(t * 0.08 + e.id) + 1) / 2) * 2);
+  D(ex, hy - 3.5, 1.5, 1.5, C.eye); D(ex + 0.5, hy - 3.5, 0.5, 0.5, '#ffd0d6');
+  // front arm + cannon
+  const aiming = e.st === 'aim', cl = aiming ? 6.5 : 5;
+  LN(1.5, hipY - 7, 3, hipY - 4.5, 2, bodyDk);
+  O(3, hipY - 6.5, cl, 2.5, C.gun); D(3, hipY - 6.5, cl, 0.5, C.gunHi); D(5, hipY - 6.5, 0.5, 2.5, '#3a3f47'); D(3 + cl - 0.5, hipY - 6, 0.5, 1.5, '#0d0d10');
+  if (aiming && e.t < 12 && (t >> 1) % 2) DC(3 + cl + 0.5, hipY - 5.25, 1, '#ffef8a');
+  // riot shield with hazard stripes, rim and bolts; cracks once it has taken a beating
+  if (sh && e.sh > 0) {
+    O(6, -21, 4.5, 20, C.haz);
+    for (let i = 0; i < 6; i++) LN(6.75, -20.5 + i * 3.4, 9.75, -18.5 + i * 3.4, 1.5, C.hazDk, false);
+    D(9.5, -21, 1, 20, 'rgba(255,240,180,.45)'); D(6, -21, 4.5, 0.5, '#ffe08a');
+    D(6.5, -20.5, 0.5, 0.5, '#8a8f99'); D(9.5, -20.5, 0.5, 0.5, '#8a8f99'); D(6.5, -2, 0.5, 0.5, '#8a8f99'); D(9.5, -2, 0.5, 0.5, '#8a8f99');
+    if (e.sh < 7) { LN(7, -14, 8.5, -11.5, 0.5, '#3a2a10', false); LN(8.5, -11.5, 7.5, -9, 0.5, '#3a2a10', false); }
+  }
+}
+
+// 嗡嗡 (drone). Origin = centre.
+function droneSprite(e, t) {
+  const lx = clamp((player.x - e.x - 8) / 60, -1, 1);
+  for (const [rx, off] of [[-4.5, 0], [4.5, 1]]) {
+    LN(rx, -2.5, rx, -4.5, 0.5, C.joint);
+    const f = (t + off) % 3, bw = f === 0 ? 8 : f === 1 ? 5 : 2;
+    D(sn(rx - bw / 2), -5, bw, 0.5, 'rgba(230,235,255,.85)'); D(rx - 0.5, -5, 1, 0.5, C.joint);
+  }
+  O(-5, -3, 10, 1, C.st); O(-6.5, -2, 13, 4, C.st); O(-4, 2, 8, 1.5, C.stDk);
+  D(-5, -3, 10, 0.5, C.stHi); D(-6.5, -2, 13, 0.5, C.stHi); D(-6.5, 1.5, 13, 0.5, C.stDk); D(-1, 3, 2, 0.5, '#24243a');
+  D(-6.5, -1, 0.5, 1, (t >> 4) % 2 ? '#5af07a' : '#1f5a2a'); D(6, -1, 0.5, 1, (t >> 4) % 2 ? '#1f1f1f' : '#ff5a5a');
+  OC(sn(lx * 1.5), 0, 2, '#1a1020'); DC(sn(lx * 2), 0, 1, C.eye); D(sn(lx * 2) - 0.5, -0.5, 0.5, 0.5, '#ffd0d6');
+  LN(-4, 3.5, -5, 5, 0.5, C.joint); LN(4, 3.5, 5, 5, 0.5, C.joint); D(-6.5, 5, 3, 0.5, C.joint); D(3.5, 5, 3, 0.5, C.joint);
+}
+
+// 跳跳雷 (hopper). Origin = bottom-centre.
+function hopperSprite(e, t) {
+  const sq = e.onGround ? 1.5 : 0, top = -4 + sq;
+  O(-2.5, -1, 5, 1, C.joint);
+  const n = 4; let px = 0, py = -1;
+  for (let i = 1; i <= n; i++) { const nx = i === n ? 0 : (i % 2 ? 2 : -2), ny = -1 + (top + 1) * i / n; LN(px, py, nx, ny, 0.5, '#9aa2b0'); px = nx; py = ny; }
+  const cy = top - 3.5;
+  OC(0, cy, 3.5, '#c4372f');
+  D(-3.5, cy, 7, 0.5, '#7a1e18'); D(-3, cy + 1.5, 6, 0.5, '#8e2520');
+  DC(-1.5, cy - 1.5, 1, '#ff8a7a'); D(-2, cy - 2, 0.5, 0.5, '#ffd0c8');
+  D(0, cy - 1, 1, 1, '#ffffff'); D(2, cy - 1, 1, 1, '#ffffff'); D(0.5, cy - 0.5, 0.5, 0.5, '#1a1020'); D(2.5, cy - 0.5, 0.5, 0.5, '#1a1020');
+  D(0, cy - 1.5, 1.5, 0.5, '#3a0a0a'); D(2, cy - 2, 1, 0.5, '#3a0a0a');
+  LN(0.5, cy - 3.5, 1.5, cy - 5.5, 0.5, '#3a3a3a');
+  const fl = (t >> 1) % 3;
+  DC(1.5, cy - 6, fl === 0 ? 1 : 0.5, fl === 2 ? '#ff9a4a' : '#fff36a');
+}
+
+// 小螺丝 (Bolt-bot captive). Origin = bottom-centre. mood: 'sad' | 'happy' | 'calm'
+function npcSprite(t, mood, salute, walking) {
+  const st = walking ? Math.sin(t * 0.35) : 0;
+  O(-3, -1.5 - Math.max(0, st), 2, 1.5, C.npcDk); O(1, -1.5 - Math.max(0, -st), 2, 1.5, C.npcDk);
+  // arms
+  if (mood === 'sad') { LN(-3.5, -5, -4.5, -7, 1, C.npcDk); LN(3.5, -5, 4.5, -7, 1, C.npcDk); }
+  else { LN(-3.5, -5, -5, -3.5 + st, 1, C.npcDk); }
+  // body
+  OC(0, -5.5, 4, C.npc);
+  D(-3, -3, 6, 1, C.npcDk); D(-2, -2, 4, 0.5, C.npcDk); D(-2.5, -8, 1, 1, '#fff6c0'); D(-3.5, -6, 0.5, 1, '#fff6c0');
+  // nut on top, antenna with bulb
+  O(-1.5, -10, 3, 1, '#9aa2b0'); D(-1.5, -10, 3, 0.5, '#d0d6de');
+  LN(0, -10.5, 0, -12, 0.5, '#555a66');
+  DC(0, -12.5, 1, mood === 'sad' ? '#7a7f8a' : (t >> 4) % 2 ? '#ff7a33' : '#ffd84a');
+  // face screen
+  O(-1, -7.5, 4.5, 3, '#1b2a3a');
+  const cy = '#7fe8ff';
+  if (mood === 'sad') { D(0, -7, 0.5, 1, cy); D(2, -7, 0.5, 1, cy); if ((t >> 4) % 2) D(0, -5.5, 0.5, 0.5, '#4fc3ff'); D(0.5, -5.5, 1.5, 0.5, cy); }
+  else if (mood === 'happy') { D(-0.5, -6, 0.5, 0.5, cy); D(0, -6.5, 0.5, 0.5, cy); D(0.5, -6, 0.5, 0.5, cy); D(1.5, -6, 0.5, 0.5, cy); D(2, -6.5, 0.5, 0.5, cy); D(2.5, -6, 0.5, 0.5, cy); D(2.5, -5, 0.5, 0.5, '#ff9ab0'); }
+  else { if ((t + 11) % 150 < 6) { D(0, -6, 1, 0.5, cy); D(2, -6, 1, 0.5, cy); } else { D(0, -6.5, 1, 1, cy); D(2, -6.5, 1, 1, cy); } }
+  // front arm: salute, cling to bars, or swing
+  if (salute) LN(3.5, -6, 4, -9.5, 1, C.npcDk);
+  else if (mood !== 'sad') LN(3.5, -5, 5, -3.5 - st, 1, C.npcDk);
+}
+
 function drawHero(p) {
   if (p.dead) return;
   if (p.inv > 0 && (frame >> 2) % 2 === 0) return;
   const cx = Math.round(p.x + p.w / 2 - camX), by = Math.round(p.y + p.h);
+  if (p.onGround) shadow(cx, by, 11);
   ctx.save(); ctx.translate(cx, by); if (p.face < 0) ctx.scale(-1, 1);
-  const run = p.onGround && Math.abs(p.vx) > 0.1, air = !p.onGround;
-  const wave = Math.round(Math.sin(frame * 0.25) * 1);
-  if (p.crouch) {
-    R(-6, -4, 5, 3, C.pants); R(1, -4, 5, 3, C.pants); R(-7, -2, 5, 2, C.boot); R(2, -2, 5, 2, C.boot);
-    R(-8, -12, 3, 7, C.pack); R(-5, -12, 9, 8, C.suit); R(-5, -12, 9, 1, C.suitHi); R(-1, -11, 1, 6, C.suitDk); R(-5, -6, 9, 1, '#5b3a22');
-    R(-6, -13, 9, 2, C.scarf); R(-9, -13 + wave, 3, 2, C.scarf); R(-11, -12 - wave, 2, 1, C.scarfDk);
-    R(-3, -19, 7, 6, C.skin); R(-4, -20, 8, 3, C.hair); R(-4, -18, 2, 3, C.hair); R(-4, -17, 8, 1, C.band); R(1, -18, 3, 2, C.lens);
-    if (p.aim === 'u') { R(1, -22, 2, 8, C.gun); R(0, -26, 3, 5, C.gun); R(1, -27, 1, 2, C.gunHi); }
-    else { R(0, -10, 5, 2, C.suitDk); R(4, -11, 7, 3, C.gun); R(11, -10, 2, 1, C.gunHi); R(5, -9, 2, 2, C.gun); }
-  } else {
-    let l1 = 0, l2 = 0, k1 = 0, k2 = 0;
-    if (run) { l1 = Math.round(Math.sin(p.anim) * 3); l2 = -l1; k1 = Math.sin(p.anim) > 0 ? 1 : 0; k2 = 1 - k1; }
-    if (air) { l1 = -2; l2 = 2; k1 = 2; }
-    R(-4 + l1, -9 + k1, 3, 7 - k1, C.pants); R(-5 + l1, -2, 4, 2, C.boot);
-    R(1 + l2, -9 + k2, 3, 7 - k2, C.pants); R(1 + l2, -2, 4, 2, C.boot);
-    const bob = run && Math.sin(p.anim * 2) > 0 ? -1 : 0;
-    ctx.translate(0, bob);
-    R(-8, -17, 3, 8, C.pack); R(-8, -17, 3, 1, '#b07a4a');
-    R(-5, -17, 9, 9, C.suit); R(-5, -17, 9, 1, C.suitHi); R(-1, -16, 1, 7, C.suitDk); R(-5, -10, 9, 1, '#5b3a22'); R(2, -10, 2, 1, C.lens);
-    R(-6, -18, 9, 2, C.scarf); R(-9, -18 + wave, 3, 2, C.scarf); R(-11, -17 - wave, 2, 1, C.scarfDk); if (run) R(-13, -17 + wave, 2, 1, C.scarfDk);
-    R(-3, -24, 7, 6, C.skin); R(-4, -25, 8, 3, C.hair); R(-4, -23, 2, 4, C.hair); R(-4, -22, 8, 1, C.band); R(1, -23, 3, 2, C.lens); R(2, -23, 1, 1, '#fff');
-    if (p.aim === 'u') { R(0, -22, 3, 5, C.suitDk); R(0, -30, 3, 8, C.gun); R(1, -31, 1, 2, C.gunHi); R(-1, -24, 2, 3, C.skin); }
-    else if (p.aim === 'd') { R(0, -13, 3, 4, C.suitDk); R(0, -9, 3, 9, C.gun); R(1, 0, 1, 2, C.gunHi); }
-    else { R(0, -15, 5, 2, C.suitDk); R(4, -16, 8, 3, C.gun); R(12, -15, 2, 1, C.gunHi); R(5, -14, 2, 3, C.gun); R(3, -15, 2, 2, C.skin);
-      if (p.weapon === 'H') R(6, -17, 4, 1, '#ff9a4a'); else if (p.weapon === 'S') R(6, -17, 4, 1, '#ff6b6b'); else if (p.weapon === 'R') { R(4, -18, 8, 2, '#4d7a43'); } }
-  }
+  heroSprite(p, frame); flushSP(false);
   ctx.restore();
-  if (p.muzzle > 0) { const [mx, my] = muzzlePos(p); disc(mx - camX, my, p.muzzle === 3 ? 3 : 2, '#fff3b0'); disc(mx - camX, my, 1, '#ffffff'); }
+  if (p.muzzle > 0) {
+    const [mx, my] = muzzlePos(p), x = mx - camX, big = p.muzzle === 3;
+    disc(x, my, big ? 3 : 2, '#ffb347'); disc(x, my, big ? 2 : 1.5, '#fff3b0'); disc(x, my, 1, '#ffffff');
+    if (big) { ctx.fillStyle = '#fff3b0'; if (p.aim === 'f') ctx.fillRect(x + p.face * 2.5 - 1.5, my - 0.25, 3, 0.5); else ctx.fillRect(x - 0.25, my - 1.5 + (p.aim === 'd' ? 2.5 : -2.5), 0.5, 3); }
+  }
 }
 const fc = (e, c) => (e.flash > 0 ? '#ffffff' : c);
 function drawEnemy(e) {
@@ -805,7 +1022,10 @@ function drawEnemy(e) {
   if (x > W + 140 || x + e.w < -140) return;
   ctx.save();
   if (e.type === 'walker' || e.type === 'shield') {
+    if (e.onGround) shadow(x + e.w / 2, y + e.h, 11);
     ctx.translate(x + e.w / 2, y + e.h); if (e.face < 0) ctx.scale(-1, 1);
+    walkerSprite(e, frame); flushSP(e.flash > 0);
+  } else if (false) {
     const l = e.onGround ? Math.round(Math.sin(e.anim) * 2) : 1;
     R(-4 + l, -7, 2, 7, fc(e, C.joint)); R(2 - l, -7, 2, 7, fc(e, C.joint)); R(-5 + l, -1, 4, 1, fc(e, C.stDk)); R(1 - l, -1, 4, 1, fc(e, C.stDk));
     R(-5, -15, 10, 8, fc(e, C.st)); R(-5, -15, 10, 1, fc(e, C.stHi)); R(-5, -8, 10, 1, fc(e, C.stDk)); R(-3, -12, 4, 2, fc(e, C.stDk));
@@ -814,16 +1034,19 @@ function drawEnemy(e) {
     R(3, -13, 4, 3, fc(e, C.joint)); R(6, -14, aiming ? 6 : 4, 3, fc(e, C.gun)); if (aiming && e.t < 10 && (frame >> 1) % 2) R(12, -13, 2, 1, '#ffef8a');
     if (e.type === 'shield' && e.sh > 0) { R(6, -21, 4, 20, fc(e, C.haz)); for (let i = 0; i < 5; i++) R(6, -20 + i * 4, 4, 2, fc(e, C.hazDk)); R(9, -21, 1, 20, 'rgba(255,255,255,.35)'); }
   } else if (e.type === 'drone') {
-    ctx.translate(x + 8, y + 5);
+    ctx.translate(x + 8, y + 5); droneSprite(e, frame); flushSP(e.flash > 0);
+  } else if (false) {
     R(-7, -2, 14, 6, fc(e, C.st)); R(-7, -2, 14, 1, fc(e, C.stHi)); R(-5, 4, 10, 2, fc(e, C.stDk)); R(-2, 0, 4, 2, fc(e, C.eye));
     R(-1, -5, 2, 3, fc(e, C.joint)); const rw = (frame % 4 < 2) ? 16 : 8; R(-rw / 2, -6, rw, 1, 'rgba(220,225,255,.8)');
     R(-1, 6, 2, 2, fc(e, C.joint));
   } else if (e.type === 'turret') {
     ctx.translate(x + 8, y + 5);
     R(-8, 3, 16, 6, fc(e, C.stDk)); R(-8, 3, 16, 1, fc(e, C.st)); disc(0, 2, 5, fc(e, C.st)); R(-2, 1, 4, 2, fc(e, C.eye));
-    ctx.rotate(e.ang); R(2, -1, 10, 3, fc(e, C.gun)); R(10, -1, 2, 3, fc(e, C.joint)); ctx.setTransform(1, 0, 0, 1, 0, 0); applyShake();
+    ctx.rotate(e.ang); R(2, -1, 10, 3, fc(e, C.gun)); R(10, -1, 2, 3, fc(e, C.joint)); applyShake();
   } else if (e.type === 'hopper') {
-    ctx.translate(x + 5, y + 10);
+    if (e.onGround) shadow(x + 5, y + 10, 8);
+    ctx.translate(x + 5, y + 10); if (e.face < 0) ctx.scale(-1, 1); hopperSprite(e, frame); flushSP(e.flash > 0);
+  } else if (false) {
     const sq = e.onGround ? 2 : 0;
     R(-3, -3 + sq, 6, 3 - sq, fc(e, C.joint)); disc(0, -6 + sq, 4, fc(e, '#c4372f')); R(-2, -8 + sq, 2, 2, fc(e, '#ff8a7a'));
     R(0, -11 + sq, 1, 2, '#3a3a3a'); if ((frame >> 2) % 2) R(0, -12 + sq, 1, 1, '#fff36a');
@@ -845,6 +1068,10 @@ function drawTank(e, x, y) {
   R(-8 + (e.recoil || 0), 4, 32, 4, fc(e, C.gun)); R(-10 + (e.recoil || 0), 3, 4, 6, fc(e, C.joint));
   R(0, 16, 8, 4, fc(e, C.joint)); if (e.mgN > 0 && e.mgT > 0 && (frame >> 1) % 2) R(-2, 17, 2, 2, '#ffef8a');
   text('B-B', 40, 15, '#2a160c');
+  // a gear-legion pilot peeking out of the turret hatch
+  O(36, -3.5, 5, 3.5, fc(e, C.stDk)); D(36, -3.5, 5, 0.5, fc(e, C.st)); D(37.5 - (Math.sin(frame * 0.05) > 0 ? 1 : 0), -2, 1.5, 1, C.eye);
+  LN(40, -3.5, 41.5, -6, 0.5, C.joint); DC(41.5, -6.5, 0.5, (frame >> 4) % 2 ? C.eye : '#5a2a30');
+  O(34.5, -0.5, 8, 1, fc(e, C.joint)); flushSP(false);
 }
 function drawBoss(e, x, y) {
   const shk = e.dying ? rand(-2, 2) : e.tele > 0 ? rand(-1, 1) : 0; ctx.translate(x + shk, y);
@@ -883,12 +1110,9 @@ function drawCage(c) {
   R(x + 6, y - 4, 4, 4, '#4a505c');
   if ((frame >> 5) % 2 === 0) text('HELP', x - 1, y - 11, '#ffffff');
 }
-function drawNpcAt(cx, by, face, sad, salute) {
+function drawNpcAt(cx, by, face, sad, salute, walking) {
   ctx.save(); ctx.translate(Math.round(cx), Math.round(by)); if (face < 0) ctx.scale(-1, 1);
-  const b = sad ? 0 : Math.round(Math.abs(Math.sin(frame * 0.3)) * -1);
-  R(-3, -2, 2, 2, C.npcDk); R(1, -2, 2, 2, C.npcDk);
-  disc(0, -6 + b, 4, C.npc); R(-4, -5 + b, 8, 1, C.npcDk); R(-1, -8 + b, 4, 2, C.visor); R(0, -13 + b, 1, 3, '#555'); R(-1, -14 + b, 3, 1, sad ? '#888' : '#ff7a33');
-  if (salute) R(3, -11, 1, 4, C.npc);
+  npcSprite(frame, sad ? 'sad' : salute ? 'happy' : 'calm', salute, walking); flushSP(false);
   ctx.restore();
 }
 function drawProp(p) {
@@ -935,7 +1159,11 @@ function drawParts() {
 function drawHud() {
   textS('1UP', 6, 6, '#ff7a33'); textS(String(score).padStart(7, '0'), 22, 6, '#ffffff');
   textS('HI ' + String(Math.max(best, score)).padStart(7, '0'), W - 6 - textW('HI 0000000') - 112, 6, '#ffd84a');
-  for (let i = 0; i < lives; i++) { const x = 8 + i * 9; R(x, 15, 6, 5, C.skin); R(x - 1, 14, 8, 2, C.hair); R(x + 3, 16, 2, 1, C.lens); }
+  for (let i = 0; i < lives; i++) {
+    const x = 8 + i * 10;
+    O(x, 15.5, 5.5, 4.5, C.skin); O(x - 0.5, 14, 6.5, 2, C.hair); D(x - 0.5, 15.5, 1.5, 2, C.hair); D(x - 0.5, 15.5, 6.5, 0.5, C.band);
+    D(x + 3, 14.5, 1.5, 1, C.lens); D(x + 3.5, 17, 1, 1, '#1d1a2e'); O(x, 20, 5.5, 1, C.scarf); flushSP(false);
+  }
   const wpn = WEAPONS[player.weapon];
   textS('ARMS', 6, 24, '#86e6d8'); textS(wpn.name, 26, 24, player.weapon === 'P' ? '#ffffff' : ITEM_COL[player.weapon]);
   textS(player.ammo === Infinity ? '--' : String(player.ammo), 26 + textW(wpn.name) + 5, 24, '#ffffff');
@@ -957,22 +1185,22 @@ function drawHud() {
   if (state === 'play' && player.dead && lives === 0 && player.deadT < 60) textC('LAST LIFE LOST', 100, '#ff8a8a', 2);
 }
 let shX = 0, shY = 0;
-function applyShake() { ctx.setTransform(1, 0, 0, 1, shX, shY); }
+function applyShake() { ctx.setTransform(SC, 0, 0, SC, shX * SC, shY * SC); }
 function render() {
   shX = shakeT > 0 ? Math.round(rand(-shakeM, shakeM)) : 0; shY = shakeT > 0 ? Math.round(rand(-shakeM, shakeM)) : 0;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(SC, 0, 0, SC, 0, 0);
   drawSky();
   applyShake();
   drawTerrain();
-  if (state === 'title') { ctx.setTransform(1, 0, 0, 1, 0, 0); R(0, 0, W, H, 'rgba(10,6,16,.25)'); return; }
+  if (state === 'title') { ctx.setTransform(SC, 0, 0, SC, 0, 0); R(0, 0, W, H, 'rgba(10,6,16,.25)'); return; }
   for (const p of props) drawProp(p);
   for (const c of cages) drawCage(c);
   for (const it of items) drawItem(it);
   for (const e of enemies) { drawEnemy(e); applyShake(); }
-  for (const n of npcs) drawNpcAt(n.x + 5 - camX, n.y + n.h, n.face, false, n.st === 'salute');
+  for (const n of npcs) { if (n.onGround) shadow(n.x + 5 - camX, n.y + n.h, 8); drawNpcAt(n.x + 5 - camX, n.y + n.h, n.face, false, n.st === 'salute' || n.st === 'free', Math.abs(n.vx) > 0.1); }
   drawHero(player);
   drawBullets(); drawParts();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(SC, 0, 0, SC, 0, 0);
   if (flashT > 0) R(0, 0, W, H, 'rgba(255,255,255,' + (flashT / 10).toFixed(2) + ')');
   drawHud();
 }
@@ -1039,6 +1267,32 @@ for (const b of document.querySelectorAll('.tbtn')) {
 }
 stageEl.addEventListener('contextmenu', (e) => e.preventDefault());
 
+/* ---- character line-up under the game (same sprite code, drawn on its own canvas) ---- */
+const castCv = document.getElementById('cast');
+const castCtx = castCv ? castCv.getContext('2d') : null;
+function renderCast() {
+  if (!castCtx) return;
+  const mainCtx = ctx, mainCam = camX; ctx = castCtx; camX = 0;
+  const CW = 384, CH = 64, GY = 54, slot = CW / 6;
+  ctx.setTransform(SC, 0, 0, SC, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#1b1424'); g.addColorStop(1, '#2a1a24'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+  R(0, GY, CW, CH - GY, '#3a2a24'); R(0, GY, CW, 0.5, '#7a4a2e');
+  const t = frame, sx = (i) => Math.round(slot * i + slot / 2);
+  // 阿铆: cycles through run / idle / aim-up
+  const mode = Math.floor(t / 150) % 3;
+  const hero = { x: sx(0) - 5, y: GY - 22, w: 10, h: 22, vx: mode === 0 ? 1.45 : 0, onGround: true, anim: t * 0.23, face: 1, aim: mode === 2 ? 'u' : 'f',
+    weapon: ['P', 'H', 'S', 'R'][Math.floor(t / 450) % 4], crouch: false, inv: 0, dead: false, muzzle: (t % 10) < 3 && mode !== 0 ? 3 - (t % 10) : 0 };
+  drawHero(hero);
+  shadow(sx(1), GY, 8); drawNpcAt(sx(1), GY - (Math.abs(Math.sin(t * 0.12)) * 3), 1, false, (t % 200) > 120, false);
+  const walker = { type: 'walker', x: sx(2) - 6, y: GY - 20, w: 12, h: 20, face: -1, anim: t * 0.12, onGround: true, vx: (t % 240) < 160 ? 0.5 : 0, st: (t % 240) < 160 ? 'walk' : 'aim', t: (t % 240) - 160, id: 3, flash: 0 };
+  const shield = { type: 'shield', x: sx(3) - 7, y: GY - 22, w: 14, h: 22, face: -1, anim: t * 0.1, onGround: true, vx: 0.32, st: 'walk', id: 4, sh: 12, flash: 0 };
+  const drone = { type: 'drone', x: sx(4) - 8, y: GY - 34 + Math.sin(t * 0.1) * 3, w: 16, h: 10, id: 5, flash: 0 };
+  const hj = (t % 50) / 50, hop = hj < 0.5 ? Math.sin(hj * 2 * Math.PI) * 8 : 0;
+  const hopper = { type: 'hopper', x: sx(5) - 5, y: GY - 10 - Math.max(0, hop), w: 10, h: 10, face: -1, onGround: hop <= 0.1, id: 6, flash: 0 };
+  for (const e of [walker, shield, drone, hopper]) { drawEnemy(e); ctx.setTransform(SC, 0, 0, SC, 0, 0); }
+  ctx = mainCtx; camX = mainCam;
+}
+
 /* ---- main loop ---- */
 resetLevel(); state = 'title';
 let last = performance.now(), acc = 0;
@@ -1046,6 +1300,7 @@ function loop(now) {
   acc += Math.min(100, now - last); last = now;
   while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; }
   render();
+  if (castCtx && (frame & 1) === 0 && castCv.getBoundingClientRect().top < innerHeight) renderCast();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

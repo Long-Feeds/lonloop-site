@@ -495,7 +495,7 @@
       const rnd = SR.rng(b.id * 31 + 5);
       for (let i = 0; i < 34; i++) {
         const a = rnd() * TAU, rr = Math.sqrt(rnd()) * b.r * 0.95; const x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.75;
-        const h = 40 + rnd() * 36; const sw = Math.sin(t * 2 + x * 0.05 + b.id) * 6;
+        const h = 40 + rnd() * 36; const rs = b._rustle || 0; const sw = Math.sin(t * (2 + rs * 14) + x * 0.05 + b.id) * (6 + rs * 9);
         c.fillStyle = ['#2f7a34', '#3c9440', '#4aa84a', '#28662c'][(rnd() * 4) | 0];
         c.beginPath(); c.moveTo(x - 9, y); c.quadraticCurveTo(x - 4 + sw * 0.5, y - h * 0.6, x + sw, y - h); c.quadraticCurveTo(x + 4 + sw * 0.5, y - h * 0.6, x + 9, y); c.closePath(); c.fill();
       }
@@ -915,13 +915,19 @@
       for (const n of FX.nums) {
         const k = n.t / 1.1;
         const p = toS(n.x + n.vx * n.t, n.y);
-        const rise = n.kind === 'gold' ? -40 * k : -60 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2);
+        const arc = n.kind !== 'gold' && n.text[0] !== '+' && !/[\u4e00-\u9fa5]/.test(n.text);
+        const rise = n.kind === 'gold' ? -40 * k : arc ? -250 * n.t + 280 * n.t * n.t : -60 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2);
+        if (n.kind === 'crit' && n.t < 0.35) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - n.t / 0.35; const r = 40 + n.t * 120; c.drawImage(glow('#ffb030'), p.x - r, p.y + rise - r, r * 2, r * 2); c.restore(); }
         const pop = n.t < 0.12 ? 0.6 + (n.t / 0.12) * 0.7 : n.t < 0.24 ? 1.3 - ((n.t - 0.12) / 0.12) * 0.3 : 1;
         c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
         const size = n.size * pop * (n.kind === 'crit' ? 1.1 : 1);
         c.font = `${n.kind === 'crit' ? 900 : 800} ${size}px system-ui,"PingFang SC",sans-serif`;
-        c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,0.8)'; c.strokeText(n.text, p.x, p.y + rise);
-        c.fillStyle = n.color; c.fillText(n.text, p.x, p.y + rise);
+        const px = p.x + (arc ? n.vx * n.t * 0.6 : 0);
+        c.save(); c.translate(px, p.y + rise); if (n.kind === 'crit') c.rotate(-0.08);
+        c.lineJoin = 'round'; c.lineWidth = n.kind === 'crit' ? 6 : 4; c.strokeStyle = 'rgba(0,0,0,0.85)'; c.strokeText(n.text, 0, 0);
+        if (n.kind === 'crit') { const gr = c.createLinearGradient(0, -size / 2, 0, size / 2); gr.addColorStop(0, '#fff6c0'); gr.addColorStop(0.5, '#ffcf3a'); gr.addColorStop(1, '#ff7a1a'); c.fillStyle = gr; }
+        else c.fillStyle = n.color;
+        c.fillText(n.text, 0, 0); c.restore();
       }
       c.globalAlpha = 1;
     }

@@ -379,6 +379,7 @@
   const P = SR.Renderer.prototype;
   P.drawHeroBody = function (c, h, x, y, ghost, gc) { drawHeroFx(c, h, x, y, ghost, gc, this.time || 0); };
   SR.drawHeroArt = drawHeroFx;
+  SR.CH = { withFlash, fillOut, limb, limb2, grad, OUT };
 
   // ---------------- minions: outlined, animated ----------------
   P.drawMinion = function (c, m) {

@@ -76,7 +76,7 @@
       const mx = (sx + ex) / 2 + rand(-60, 60), my = Math.min(sy, ey) - rand(60, 140);
       const kf = []; for (let s = 0; s <= 10; s++) { const k = s / 10, x = (1 - k) * (1 - k) * sx + 2 * (1 - k) * k * mx + k * k * ex, y = (1 - k) * (1 - k) * sy + 2 * (1 - k) * k * my + k * k * ey; kf.push({ transform: `translate(${x - 9}px,${y - 9}px) scale(${1 - k * 0.35})`, opacity: s === 10 ? 0.6 : 1 }); }
       const an = el.animate(kf, { duration: 620 + i * 70, delay: i * 55, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'both' });
-      an.onfinish = () => { el.remove(); coinsLive--; const b = document.getElementById('btn-shop'); if (b) { b.classList.remove('coinhit'); void b.offsetWidth; b.classList.add('coinhit'); } };
+      const ci = i; an.onfinish = () => { el.remove(); coinsLive--; SR.Audio.play('coin', null, { n: ci, vol: 0.8 }); const b = document.getElementById('btn-shop'); if (b) { b.classList.remove('coinhit'); void b.offsetWidth; b.classList.add('coinhit'); } };
     }
   }
 

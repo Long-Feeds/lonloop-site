@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>游戏 · lonX</title>
+<meta name="description" content="lonX 的游戏角 —— 浏览器里直接玩的原创小游戏。" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="canonical" href="https://lonloop.com/games/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="lonX" />
+<meta property="og:title" content="游戏 · lonX" />
+<meta property="og:description" content="浏览器里直接玩的原创小游戏。" />
+<meta property="og:url" content="https://lonloop.com/games/" />
+<meta property="og:image" content="https://lonloop.com/games/rustfire/cover.png" />
+<meta property="og:locale" content="zh_CN" />
+<style>
+  :root{--bg:#0b0d12;--card:#151924;--line:#222838;--txt:#e7eaf0;--muted:#9aa3b2;--accent:#7c9cff;--accent2:#5be0c8;--chip:#1b2130}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 80% -10%,#1a2030 0%,var(--bg) 55%) no-repeat,var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;min-height:100vh}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .topnav{max-width:880px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+  .topnav .brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--txt)}
+  .topnav .brand .dot{color:var(--accent)}
+  .topnav .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .topnav .tab{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;white-space:nowrap}
+  .topnav .tab:hover{color:var(--txt)}
+  .topnav .tab[aria-current="page"]{color:var(--accent);background:var(--chip)}
+  main{max-width:880px;margin:0 auto;padding:40px 24px 96px}
+  .eyebrow{color:var(--accent2);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+  h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
+  .lead{color:var(--muted);font-size:16px;max-width:640px;margin-bottom:30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .game{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    transition:transform .15s ease,border-color .15s ease}
+  .game:hover{transform:translateY(-3px);border-color:#3a4766}
+  .game img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;background:#000}
+  .game .body{padding:16px 18px 18px}
+  .game h2{font-size:20px;font-weight:800}
+  .game h2 span{color:#ff7a33;font-size:.62em;letter-spacing:.2em;margin-left:6px}
+  .game p{color:var(--muted);font-size:14.5px;margin-top:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tags span{font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .play{margin-top:14px;font-weight:700;color:var(--accent)}
+  @media (prefers-reduced-motion: reduce){.game{transition:none}.game:hover{transform:none}}
+</style>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/">lonX<span class="dot">.</span></a>
+    <div class="tabs">
+      <a href="/" class="tab">主页</a>
+      <a href="/collection/" class="tab">收藏夹</a>
+      <a href="/radar/" class="tab">雷达</a>
+      <a href="/travel/" class="tab">旅行</a>
+      <a href="/japanese/" class="tab">日语</a>
+      <a href="/games/" class="tab" aria-current="page">游戏</a>
+    </div>
+  </nav>
+  <main>
+    <div class="eyebrow">Games</div>
+    <h1>游戏</h1>
+    <p class="lead">浏览器里直接玩的原创小游戏，不用安装，电脑用键盘、手机用触屏都能玩。</p>
+    <div class="grid">
+      <a class="game" href="/games/rustfire/">
+        <img src="/games/rustfire/cover.png" width="968" height="546" alt="锈火突击游戏截图：主角阿铆在工厂区对战巨型钻颚机" loading="lazy" />
+        <div class="body">
+          <h2>锈火突击<span>RUSTFIRE</span></h2>
+          <p>像素风横版射击：一路往右推进，扔手雷、砸铁笼救小螺丝、捡武器，最后打倒齿轮军团的巨型钻颚机。</p>
+          <div class="tags"><span>横版射击</span><span>像素风</span><span>一关约 3–5 分钟</span><span>支持触屏</span></div>
+          <div class="play">开始玩 →</div>
+        </div>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

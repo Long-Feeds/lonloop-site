@@ -14,7 +14,7 @@
 <meta property="og:description" content="浏览器里的原创 5v5 MOBA，手机横屏即可开一局。" />
 <meta property="og:url" content="https://lonloop.com/games/starfall/" />
 <meta property="og:image" content="https://lonloop.com/games/starfall/cover.jpg" />
-<link rel="stylesheet" href="./style.css?v=86a6083c" />
+<link rel="stylesheet" href="./style.css?v=172e10d1" />
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -141,6 +141,11 @@
 <section id="pause" class="modal">
   <div class="panel">
     <h2>已暂停</h2>
+    <div class="vol-rows">
+      <label><span>音乐</span><input type="range" min="0" max="100" data-vol="music" /></label>
+      <label><span>音效</span><input type="range" min="0" max="100" data-vol="sfx" /></label>
+      <label><span>环境</span><input type="range" min="0" max="100" data-vol="amb" /></label>
+    </div>
     <div class="title-btns"><button class="btn primary resume" type="button">继续</button><button class="btn ghost quit" type="button">退出本局</button></div>
   </div>
 </section>
@@ -162,15 +167,16 @@
 
 <script src="./js/data.js?v=a12b6ac5"></script>
 <script src="./js/engine.js?v=0f0be44b"></script>
-<script src="./js/heroes.js?v=e98f02c6"></script>
+<script src="./js/heroes.js?v=c00d5ce3"></script>
 <script src="./js/ai.js?v=722cc11c"></script>
-<script src="./js/audio.js?v=efd23219"></script>
+<script src="./js/audio.js?v=a1bf29db"></script>
 <script src="./js/render.js?v=83abcf8f"></script>
 <script src="./js/chars.js?v=7a04af7c"></script>
 <script src="./js/beasts.js?v=38baf023"></script>
 <script src="./js/polish.js?v=e39c61c2"></script>
-<script src="./js/juice.js?v=4761858e"></script>
-<script src="./js/ui.js?v=27ac771a"></script>
+<script src="./js/sfx.js?v=1d785aae"></script>
+<script src="./js/juice.js?v=287b6ad1"></script>
+<script src="./js/ui.js?v=c597fb27"></script>
 <script src="./js/main.js?v=01e9f80f"></script>
 </body>
 </html>

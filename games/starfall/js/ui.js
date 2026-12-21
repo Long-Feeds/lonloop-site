@@ -178,10 +178,6 @@
         else if (t === p && src && src.kind === 'hero' && (!this.lastTgt || game.time - this.lastTgt.at > 1.5)) this.lastTgt = { u: src, at: game.time };
       });
       game.on('buy', ({ u }) => { if (u.isPlayer) { SR.Audio.play('buy'); this.renderShop(); } });
-      game.on('attack', ({ u }) => { if (u.isPlayer) SR.Audio.play(u.range > 300 ? 'shoot' : 'swish', u); });
-      game.on('hit', ({ u, t }) => { if (u.isPlayer || t.isPlayer) SR.Audio.play('hit', t); });
-      game.on('gold', ({ u }) => { if (u.isPlayer) SR.Audio.play('gold'); });
-      game.on('recall', ({ u }) => { if (u.isPlayer) SR.Audio.play('cast'); });
       game.on('heal', () => {});
       this.banner('欢迎来到星陨峡谷', '摧毁敌方水晶即可获胜', 'ally', true);
       game.later(11.5, () => this.banner('兵线已出发', '跟随小兵推进，注意补刀拿金币', 'ally'));
@@ -329,7 +325,7 @@
       if (g.castSkill(pl, i, pt)) { this.skillBtns[i].classList.add('fire'); setTimeout(() => this.skillBtns[i].classList.remove('fire'), 300); }
       else this.deny(`#sk${i}`);
     }
-    deny(sel) { const b = $(sel); if (!b) return; b.classList.add('deny'); setTimeout(() => b.classList.remove('deny'), 220); }
+    deny(sel) { const b = $(sel); if (!b) return; SR.Audio.play('deny'); b.classList.add('deny'); setTimeout(() => b.classList.remove('deny'), 220); }
     flashEl(b) { b.classList.add('fire'); setTimeout(() => b.classList.remove('fire'), 300); }
     moveVec() {
       const k = this.keys; let x = 0, y = 0;
@@ -449,7 +445,13 @@
       box.querySelector('.tg-hp i').style.width = Math.max(0, (u.hp / u.maxHp) * 100) + '%';
       box.querySelector('.tg-hp span').textContent = `${Math.ceil(u.hp)} / ${u.maxHp}`;
     }
-    togglePause(v) { const p = $('#pause'); const on = v === undefined ? !p.classList.contains('show') : v; p.classList.toggle('show', on); this.paused = on; }
+    bindVolumes() {
+      for (const r of document.querySelectorAll('#pause input[data-vol]')) {
+        const k = r.dataset.vol; r.value = Math.round((SR.Audio.vols[k] ?? 0.7) * 100);
+        r.oninput = () => { SR.Audio.setVol(k, r.value / 100); if (k === 'sfx') SR.Audio.play('ready'); };
+      }
+    }
+    togglePause(v) { const p = $('#pause'); const on = v === undefined ? !p.classList.contains('show') : v; p.classList.toggle('show', on); this.paused = on; if (on) this.bindVolumes(); }
 
     // ===== announcements =====
     banner(text, sub, side = 'ally', big) {

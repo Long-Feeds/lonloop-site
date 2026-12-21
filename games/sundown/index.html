@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>落日狂飙 · 原创开放世界赛车 · lonX</title>
+<meta name="description" content="落日狂飙：在浏览器里玩的原创开放世界赛车。环岛海岸公路、山道、盐滩越野，漂移连击、测速区、飞坡，还有警车追逐。键盘、手柄、手机触屏都能玩。" />
+<meta name="theme-color" content="#1a1030" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="canonical" href="https://lonloop.com/games/sundown/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:title" content="落日狂飙 · 原创开放世界赛车" />
+<meta property="og:description" content="浏览器里的开放世界赛车：环岛公路、漂移连击、飞坡和警车追逐。" />
+<meta property="og:url" content="https://lonloop.com/games/sundown/" />
+<meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="speedfx"></div>
+
+<div id="loading" class="show"><div class="ld-logo">落日狂飙</div><div class="ld-txt" id="ld-txt">正在生成鸣沙岛…</div></div>
+
+<!-- ============ title ============ -->
+<section id="title" class="screen">
+  <div class="title-inner">
+    <div class="logo"><span class="l1">落日狂飙</span><span class="l2">SUNDOWN RUSH</span></div>
+    <p class="tagline">鸣沙岛 · 开放世界赛车</p>
+    <div class="title-btns">
+      <button id="btn-start" class="btn primary" type="button">开始驾驶</button>
+      <button id="btn-garage-t" class="btn ghost" type="button">车库</button>
+      <button id="btn-help-t" class="btn ghost" type="button">玩法说明</button>
+    </div>
+    <div class="title-credits"><span id="t-car"></span> · <span id="t-credits"></span> 金币</div>
+    <a class="back-link" href="/games/">← 返回游戏列表</a>
+  </div>
+</section>
+
+<!-- ============ HUD ============ -->
+<div id="hud">
+  <div class="hud-tl">
+    <div class="pill"><span class="coin">●</span><span id="credits">0</span></div>
+    <div class="pill dim" id="clock">17:00</div>
+  </div>
+  <div class="hud-tr">
+    <button class="icon-btn" id="btn-map" type="button" aria-label="地图">地图</button>
+    <button class="icon-btn" id="btn-pause" type="button" aria-label="暂停">❚❚</button>
+  </div>
+  <div id="wanted"><div id="stars"></div><div class="bar"><i id="evade"></i></div><div id="wanted-tip"></div></div>
+  <div id="race">
+    <div id="race-name"></div>
+    <div class="race-row"><div id="race-pos"></div><div id="race-sub"></div></div>
+    <div class="bar"><i id="race-bar"></i></div>
+  </div>
+  <div id="arrow"><div class="ar-shape"></div><div id="cp-dist"></div></div>
+  <div id="countdown"></div>
+  <div id="bigmsg"></div>
+  <div id="skill"><div class="sk-top"><span id="sk-pts">0</span><span id="sk-mult">×1</span></div><div id="sk-last"></div><div class="bar"><i id="sk-bar"></i></div></div>
+  <div id="dzone"></div>
+  <div id="toasts"></div>
+  <canvas id="minimap"></canvas>
+  <canvas id="speedo"></canvas>
+  <div id="prompt"><span id="prompt-txt"></span><button id="btn-enter" class="btn primary sm" type="button">开始 <kbd>Enter</kbd></button></div>
+  <div id="touch">
+    <div class="t-left"><div class="tb" data-t="left">◀</div><div class="tb" data-t="right">▶</div></div>
+    <div class="t-right">
+      <div class="tb sm" data-t="nitro">氮气</div>
+      <div class="tb sm" data-t="hand">手刹</div>
+      <div class="tb" data-t="brake">刹车</div>
+      <div class="tb gas" data-t="gas">油门</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ modals ============ -->
+<section id="pause" class="modal">
+  <div class="panel">
+    <h2>暂停</h2>
+    <div class="menu">
+      <button class="btn primary" data-act="resume" type="button">继续驾驶</button>
+      <button class="btn ghost" data-act="events" type="button">赛事列表</button>
+      <button class="btn ghost" data-act="garage" type="button">车库</button>
+      <button class="btn ghost" data-act="map" type="button">岛屿地图</button>
+      <button class="btn ghost" data-act="help" type="button">玩法说明</button>
+      <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
+      <button class="btn ghost" data-act="quit-event" type="button" id="btn-quit-event">退出当前赛事</button>
+      <button class="btn ghost" data-act="title" type="button">回到标题</button>
+    </div>
+  </div>
+</section>
+
+<section id="events" class="modal">
+  <div class="panel wide">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <h2>落日嘉年华 · 赛事 <small>开到地图上的光柱里也能开始</small></h2>
+    <div id="event-list"></div>
+    <h2 class="sub">街头挑战 <small>自由驾驶时随时触发</small></h2>
+    <div id="pr-list"></div>
+  </div>
+</section>
+
+<section id="garage" class="modal">
+  <div class="panel wide">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <h2>车库 <small>金币 <b id="g-credits"></b></small></h2>
+    <div id="car-list"></div>
+  </div>
+</section>
+
+<section id="mapm" class="modal">
+  <div class="panel map-panel">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <h2>鸣沙岛 <small>点光柱图标可以直接前往赛事起点</small></h2>
+    <canvas id="bigmap"></canvas>
+    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span></div>
+  </div>
+</section>
+
+<section id="result" class="modal">
+  <div class="panel">
+    <h2 id="res-title">比赛结束</h2>
+    <div id="res-body"></div>
+    <div class="menu row">
+      <button class="btn primary" id="res-again" type="button">再来一次</button>
+      <button class="btn ghost" id="res-ok" type="button">继续自由驾驶</button>
+    </div>
+  </div>
+</section>
+
+<section id="help" class="modal">
+  <div class="panel">
+    <button class="close" type="button" aria-label="关闭">✕</button>
+    <h2>玩法说明</h2>
+    <p>鸣沙岛上正在办<b>落日嘉年华</b>。你可以在岛上自由开，也可以开进彩色光柱参加比赛：海岸公路赛、港湾镇环道赛、雪松岭山道赛、盐滩越野赛，还有被三星通缉、坚持 60 秒的「警网突围」。</p>
+    <p><b>技巧连击</b>：漂移、和车流擦身而过（险过）、飞坡、高速狂飙、撞飞路边护栏、逆行，都会累积技巧分，连续做技巧倍率会涨。停手 3.5 秒自动入账换成金币；中途撞车，这一串就没了。</p>
+    <p><b>街头挑战</b>：穿过蓝色<b>测速区</b>龙门、冲上黄黑条纹的<b>危险标志</b>坡道、在紫色立柱之间的<b>漂移区</b>刷分，都有星级记录。</p>
+    <p><b>警察</b>：在巡逻警车附近飙到 160 km/h 以上，或者撞警车，就会被通缉。离开警车 150 米以外一段时间就能甩掉；停下来被围住几秒就会被捕罚款。</p>
+    <div class="help-cols">
+      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>Shift 氮气加速</li><li>C 切换视角 · R 回到路上 · H 喇叭</li><li>Enter 开始赛事 · M 地图 · N 电台 · Esc 暂停</li></ul></div>
+      <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「暂停」</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
+    </div>
+    <p class="fine">原创作品：岛屿、车型、赛事和角色都是为这个游戏设计的，玩法类型参考了开放世界赛车与街头追逐游戏。</p>
+  </div>
+</section>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+// 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
+import { HALF } from './world.js';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+export const fmtTime = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
+
+export function createHUD(world) {
+  const speedo = $('speedo'), sg = speedo.getContext('2d');
+  const mini = $('minimap'), mg = mini.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  function fit(c, w, h) { c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  let lastSize = 0;
+  const toastBox = $('toasts');
+
+  const H = {
+    resize() {
+      const small = Math.min(innerWidth, innerHeight) < 520;
+      const s = small ? 130 : 190;
+      if (s !== lastSize) { fit(speedo, s, s); fit(mini, s, s); lastSize = s; }
+    },
+    toast(html, cls = '') {
+      const el = document.createElement('div');
+      el.className = 'toast ' + cls; el.innerHTML = html;
+      toastBox.appendChild(el);
+      while (toastBox.children.length > 4) toastBox.firstChild.remove();
+      setTimeout(() => el.classList.add('out'), 2600);
+      setTimeout(() => el.remove(), 3100);
+    },
+    big(text, cls = '') {
+      const el = $('bigmsg'); el.className = 'show ' + cls; el.textContent = text;
+      clearTimeout(H._bt); H._bt = setTimeout(() => (el.className = ''), 1400);
+    },
+    drawSpeedo(car, kmh) {
+      const s = speedo.width, g = sg, cx = s / 2, cy = s / 2, r = s * 0.42;
+      g.clearRect(0, 0, s, s);
+      const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
+      g.lineCap = 'round';
+      g.lineWidth = s * 0.05; g.strokeStyle = 'rgba(255,255,255,.12)';
+      g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
+      const rpm = car.rpm;
+      const grad = g.createLinearGradient(0, s, s, 0); grad.addColorStop(0, '#ffb347'); grad.addColorStop(0.7, '#ff6a3d'); grad.addColorStop(1, '#ff2d6f');
+      g.strokeStyle = grad;
+      g.beginPath(); g.arc(cx, cy, r, a0, a0 + (a1 - a0) * rpm); g.stroke();
+      // redline ticks
+      g.lineWidth = 2 * dpr; g.strokeStyle = 'rgba(255,255,255,.5)';
+      for (let k = 0; k <= 8; k++) { const a = a0 + (a1 - a0) * k / 8; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.82, cy + Math.sin(a) * r * 0.82); g.lineTo(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9); g.stroke(); }
+      // nitro arc (inner)
+      g.lineWidth = s * 0.025; g.strokeStyle = 'rgba(90,200,255,.18)';
+      g.beginPath(); g.arc(cx, cy, r * 0.7, Math.PI * 0.8, Math.PI * 1.2); g.stroke();
+      g.strokeStyle = car.nitroOn ? '#9ff0ff' : '#3ab8ff';
+      g.beginPath(); g.arc(cx, cy, r * 0.7, Math.PI * 1.2 - Math.PI * 0.4 * car.nitro, Math.PI * 1.2); g.stroke();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `800 ${s * 0.25}px ui-monospace,Menlo,monospace`;
+      g.fillText(String(Math.round(kmh)), cx + s * 0.03, cy - s * 0.02);
+      g.font = `600 ${s * 0.07}px system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.65)';
+      g.fillText('km/h', cx + s * 0.03, cy + s * 0.13);
+      g.font = `800 ${s * 0.11}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffb347';
+      g.fillText(car.gear === 0 ? 'R' : String(car.gear), cx, cy + s * 0.32);
+    },
+    drawMinimap(state) {
+      const s = mini.width, g = mg, P = state.player;
+      const range = 260 + Math.min(200, P.speed * 3); // metres across radius
+      const sc = (s / 2) / range;
+      g.save();
+      g.clearRect(0, 0, s, s);
+      g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#163c5c'; g.fillRect(0, 0, s, s);
+      g.translate(s / 2, s / 2);
+      g.rotate(Math.PI + P.heading);
+      g.scale(sc, sc);
+      g.translate(-P.x, -P.z);
+      const ms = world.mapScale;
+      g.imageSmoothingEnabled = true;
+      g.drawImage(world.mapCanvas, -HALF, -HALF, world.mapCanvas.width / ms, world.mapCanvas.height / ms);
+      // route
+      const A = state.events.active;
+      if (A && A.route) {
+        g.strokeStyle = '#ff8a3a'; g.lineWidth = 7 / sc * dpr * 0.5; g.lineJoin = 'round';
+        g.beginPath();
+        const R = A.route; for (let i = 0; i < R.n; i += 3) { const p = R.pts[i]; i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z); }
+        if (R.closed) g.closePath(); g.stroke();
+        if (A.nextCp) { g.fillStyle = '#fff'; g.beginPath(); g.arc(A.nextCp.x, A.nextCp.z, 9 / sc * dpr * 0.6, 0, 7); g.fill(); }
+        for (const r of A.racers) { g.fillStyle = '#' + r.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(r.x, r.z, 6 / sc * dpr * 0.6, 0, 7); g.fill(); }
+      } else {
+        for (const m of state.events.markers) { g.fillStyle = '#' + m.def.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(m.def.start.x, m.def.start.z, 9 / sc * dpr * 0.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2 / sc * dpr * 0.6; g.stroke(); }
+      }
+      for (const u of state.traffic.units) if (u.mode !== 'idle' && u.mesh.visible) {
+        g.fillStyle = u.mode === 'chase' ? ((performance.now() / 200 | 0) % 2 ? '#ff3344' : '#3366ff') : '#8fa8ff';
+        g.beginPath(); g.arc(u.x, u.z, (u.mode === 'chase' ? 8 : 5) / sc * dpr * 0.6, 0, 7); g.fill();
+      }
+      g.restore();
+      // player arrow (always up)
+      g.save(); g.translate(s / 2, s / 2);
+      g.fillStyle = '#fff'; g.strokeStyle = '#ff6a3d'; g.lineWidth = 2 * dpr;
+      g.beginPath(); g.moveTo(0, -9 * dpr); g.lineTo(6 * dpr, 7 * dpr); g.lineTo(0, 3 * dpr); g.lineTo(-6 * dpr, 7 * dpr); g.closePath(); g.fill(); g.stroke();
+      g.restore();
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 ${11 * dpr}px system-ui`; g.textAlign = 'center';
+      const nA = Math.PI + P.heading, nr = s / 2 - 12 * dpr; // north (0,-1) after rotation
+      g.fillText('N', s / 2 + Math.sin(nA) * nr, s / 2 - Math.cos(nA) * nr + 4 * dpr);
+    },
+    update(state, dt) {
+      const P = state.player, kmh = P.speed * 3.6;
+      H.drawSpeedo(P, kmh);
+      H.drawMinimap(state);
+      $('credits').textContent = fmt(state.save.credits);
+      $('clock').textContent = state.env.clock();
+      // skill chain
+      const S = state.skills, sk = $('skill');
+      if (S.active || S.drift > 0) {
+        sk.classList.add('show');
+        $('sk-pts').textContent = fmt(S.pending);
+        $('sk-mult').textContent = '×' + S.mult;
+        $('sk-last').textContent = S.drift > 0 ? `漂移 ${fmt(S.drift)}` : (S.lastT < 2 ? `${S.last} +${fmt(S.lastPts)}` : '');
+        $('sk-bar').style.transform = `scaleX(${Math.max(0, 1 - S.timer / 3.5)})`;
+      } else sk.classList.remove('show');
+      // wanted
+      const W = state.traffic.wanted, wd = $('wanted');
+      if (W.stars > 0) {
+        wd.classList.add('show');
+        $('stars').textContent = '★'.repeat(W.stars) + '☆'.repeat(5 - W.stars);
+        $('evade').style.transform = `scaleX(${W.evadeFrac || 0})`;
+        $('wanted-tip').textContent = W.bustFrac > 0.05 ? '快跑！警察正在逮捕你' : (W.evadeFrac > 0.02 ? '正在脱离追捕…' : '甩开警车，离开他们的视线');
+        wd.classList.toggle('bust', W.bustFrac > 0.05);
+      } else wd.classList.remove('show');
+      // race panel
+      const A = state.events.active, rp = $('race');
+      if (A) {
+        rp.classList.add('show');
+        $('race-name').textContent = A.def.name;
+        if (A.chase) {
+          $('race-pos').innerHTML = `<b>${Math.max(0, A.timeLeft).toFixed(1)}</b><small>秒</small>`;
+          $('race-sub').textContent = '坚持到倒计时结束';
+          $('race-bar').style.transform = `scaleX(${1 - Math.max(0, A.timeLeft) / 60})`;
+        } else {
+          $('race-pos').innerHTML = `<b>${A.place || 4}</b><small>/4</small>`;
+          $('race-sub').textContent = (A.route.closed ? `第 ${A.lap || 1}/${A.route.laps} 圈 · ` : '') + fmtTime(A.t);
+          $('race-bar').style.transform = `scaleX(${A.progress || 0})`;
+        }
+        const cd = $('countdown');
+        if (A.countdown > 0) { cd.textContent = Math.ceil(A.countdown); cd.className = 'show'; }
+        else if (A.countdown > -1) { cd.textContent = 'GO!'; cd.className = 'show go'; A.countdown -= dt; }
+        else cd.className = '';
+        // arrow to next checkpoint
+        const ar = $('arrow');
+        if (A.nextCp && !A.chase) {
+          const ang = Math.atan2(A.nextCp.x - P.x, A.nextCp.z - P.z) - P.heading;
+          const deg = -ang * 180 / Math.PI;
+          ar.style.transform = `translateX(-50%) rotate(${deg}deg)`; ar.classList.add('show');
+          $('cp-dist').textContent = Math.round(Math.hypot(A.nextCp.x - P.x, A.nextCp.z - P.z)) + ' m';
+        } else ar.classList.remove('show');
+      } else { rp.classList.remove('show'); $('arrow').classList.remove('show'); $('countdown').className = ''; }
+      // drift zone
+      const dz = state.events.driftZone, dzEl = $('dzone');
+      if (dz) { dzEl.classList.add('show'); dzEl.innerHTML = `${dz.zone.name}<b>${fmt(dz.score)}</b>`; } else dzEl.classList.remove('show');
+      // interact prompt
+      const pr = $('prompt');
+      const nm = state.events.nearMarker;
+      if (nm && !A) { pr.classList.add('show'); $('prompt-txt').innerHTML = `<b>${nm.name}</b> · ${nm.type}`; } else pr.classList.remove('show');
+      // nitro flash class
+      document.body.classList.toggle('nitro', P.nitroOn);
+    },
+  };
+  H.resize();
+  addEventListener('resize', H.resize);
+  return H;
+}

@@ -1,0 +1,113 @@
+/* 锈火突击 RUSTFIRE — page + touch controls. Tokens follow the rest of lonloop.com. */
+:root{
+  --bg:#0b0d12; --card:#151924; --line:#222838;
+  --txt:#e7eaf0; --muted:#9aa3b2; --accent:#7c9cff; --chip:#1b2130;
+  --rust:#ff7a33; --teal:#3fb6a8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 80% -10%, #1a2030 0%, var(--bg) 55%) no-repeat, var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  line-height:1.65; -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.topnav{max-width:1000px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.topnav .brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--txt)}
+.topnav .brand .dot{color:var(--accent)}
+.topnav .tabs{display:flex;flex-wrap:wrap;gap:6px}
+.topnav .tab{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;white-space:nowrap}
+.topnav .tab:hover{color:var(--txt)}
+.topnav .tab[aria-current="page"]{color:var(--accent);background:var(--chip)}
+
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 80px}
+
+/* ---- game stage ---- */
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--line);user-select:none;-webkit-user-select:none;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:16px;text-align:center;background:rgba(8,6,14,.62);backdrop-filter:blur(1.5px)}
+.overlay.hidden{display:none}
+.logo{font-weight:900;font-size:clamp(30px,7vw,64px);letter-spacing:.06em;line-height:1.05;color:#ffe2c7;
+  text-shadow:0 3px 0 #b8461a,0 6px 0 #5a1d0d,0 0 30px rgba(255,122,51,.55)}
+.logo small{display:block;font-size:.34em;letter-spacing:.5em;color:var(--teal);text-shadow:0 2px 0 #0d3c37;margin-top:6px}
+.story{color:#e8dccf;font-size:clamp(12px,1.9vw,16px);max-width:36em}
+.headline{font-weight:900;font-size:clamp(26px,6vw,52px);letter-spacing:.08em;color:#fff;text-shadow:0 4px 0 #333}
+.headline.red{color:#ff5a5a;text-shadow:0 4px 0 #5a1010}
+.headline.gold{color:#ffd84a;text-shadow:0 4px 0 #7a4a00}
+.stats{color:#e7eaf0;font-size:clamp(12px,2vw,16px);font-variant-numeric:tabular-nums}
+.stats table{border-collapse:collapse;margin:0 auto}
+.stats td{padding:2px 12px}
+.stats td:first-child{color:var(--muted);text-align:right}
+.stats td:last-child{text-align:left;font-weight:700}
+.stats .newbest{color:#ffd84a;font-weight:800;margin-top:6px}
+.btn{font:inherit;font-weight:800;font-size:clamp(14px,2.2vw,18px);cursor:pointer;color:#fff;background:#2a3042;
+  border:2px solid #475069;border-radius:10px;padding:8px 26px;min-width:160px}
+.btn:hover{background:#343c53}
+.btn.primary{background:linear-gradient(#ff8a45,#e2561c);border-color:#ffb38a;box-shadow:0 4px 0 #8a2e0b}
+.btn.primary:hover{filter:brightness(1.08)}
+.hint{color:#b9b1c6;font-size:clamp(11px,1.6vw,13px);max-width:46em}
+.hint b{color:#fff;background:rgba(255,255,255,.12);border-radius:4px;padding:0 5px;font-weight:700}
+
+.corner{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:5}
+.icon{font:inherit;font-size:14px;width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.35);color:#fff;cursor:pointer;line-height:1}
+.icon[aria-pressed="true"]{color:#ff8a8a;text-decoration:line-through}
+
+/* ---- touch pad: hidden unless the device has a coarse pointer (or a touch was seen) ---- */
+.pad{display:none}
+.touch .pad{display:flex;position:absolute;left:0;right:0;bottom:0;height:56%;justify-content:space-between;align-items:flex-end;
+  padding:0 14px 14px;pointer-events:none;z-index:4}
+.stick{pointer-events:auto;position:relative;width:min(34vh,150px);height:min(34vh,150px);border-radius:50%;
+  background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.28);touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;
+  background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.55)}
+.btns{pointer-events:auto;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px;align-items:end}
+.tbtn{font:inherit;font-weight:900;font-size:18px;color:#fff;border-radius:50%;touch-action:none;
+  width:min(17vh,72px);height:min(17vh,72px);border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14)}
+.tbtn.fire{grid-column:2;grid-row:1/3;width:min(22vh,88px);height:min(22vh,88px);background:rgba(255,110,50,.45)}
+.tbtn.jump{grid-column:1;grid-row:2;background:rgba(63,182,168,.45)}
+.tbtn.bomb{grid-column:1;grid-row:1;width:min(13vh,54px);height:min(13vh,54px);justify-self:center;background:rgba(240,180,41,.40)}
+.tbtn.on{filter:brightness(1.7)}
+.touch .keyhint{display:none}
+
+/* Portrait phones: the stage is short, so park the pad underneath it instead of over it. */
+@media (orientation:portrait){
+  .touch .stage{overflow:visible;margin-bottom:200px}
+  .touch .pad{top:100%;bottom:auto;height:190px;align-items:center;padding:10px 6px 0}
+  .touch .stick{width:150px;height:150px}
+  .touch .tbtn{width:68px;height:68px}
+  .touch .tbtn.fire{width:84px;height:84px}
+  .touch .tbtn.bomb{width:52px;height:52px}
+  .touch .overlay .story{display:none}
+}
+
+/* Landscape phones: give the whole viewport height to the game. */
+@media (orientation:landscape) and (max-height:540px){
+  .topnav{display:none}
+  .wrap{padding:0}
+  .stage{width:min(100%, calc(100dvh * 16 / 9));margin:0 auto;border-radius:0}
+}
+@media (max-width:600px), (max-height:540px){
+  .icon{width:28px;height:28px;font-size:12px}
+}
+
+/* Fullscreen: let the stage fill the screen while keeping 16:9 letterboxing. */
+.stage:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage:fullscreen canvas{width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+.stage:-webkit-full-screen{width:100vw;height:100vh;border-radius:0}
+
+/* ---- about ---- */
+.about{max-width:760px;margin:28px auto 0;color:var(--muted)}
+.about h1{color:var(--txt);font-size:24px;margin-bottom:8px}
+.about h1 span{color:var(--rust);font-size:.7em;letter-spacing:.2em;margin-left:6px}
+.about p,.about li{font-size:15px;margin:8px 0}
+.about ul{padding-left:20px}
+.about b{color:var(--txt)}
+.about .w-h{color:#ff9a4a}.about .w-s{color:#ff6b6b}.about .w-r{color:#7ee06a}.about .w-b{color:#ffd84a}
+.about .credit{font-size:13px;color:#7b8394;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+@media (max-width:600px){ .wrap{padding:0 0 80px} .stage{border-radius:0} .about{padding:0 16px} }

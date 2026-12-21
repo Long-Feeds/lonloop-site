@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>锈火突击 RUSTFIRE · lonX 游戏</title>
+<meta name="description" content="锈火突击：一款原创像素风横版射击小游戏。跑动射击、扔手雷、救出被关起来的小螺丝，打倒齿轮军团的巨型钻颚机。浏览器直接玩，支持手机触屏。" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="canonical" href="https://lonloop.com/games/rustfire/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="lonX" />
+<meta property="og:title" content="锈火突击 RUSTFIRE · lonX 游戏" />
+<meta property="og:description" content="原创像素风横版射击小游戏，浏览器直接玩，支持手机触屏。" />
+<meta property="og:url" content="https://lonloop.com/games/rustfire/" />
+<meta property="og:image" content="https://lonloop.com/games/rustfire/cover.png" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="./rustfire.css" />
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/">lonX<span class="dot">.</span></a>
+    <div class="tabs">
+      <a href="/" class="tab">主页</a>
+      <a href="/games/" class="tab" aria-current="page">游戏</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="stage" id="stage">
+      <canvas id="screen" width="384" height="216" aria-label="锈火突击游戏画面"></canvas>
+
+      <section class="overlay" id="ovTitle">
+        <div class="logo">锈火突击<small>RUSTFIRE</small></div>
+        <p class="story">齿轮军团占领了废料荒原，把小螺丝们关进了铁笼。<br />铆工阿铆拎起铆钉枪，一路打到它们的巨型钻颚机面前。</p>
+        <button type="button" class="btn primary" data-act="start">开始任务</button>
+        <p class="hint keyhint">键盘：<b>← →</b> 移动 · <b>↑</b> 朝上射 · <b>↓</b> 蹲下 / 空中朝下射 · <b>J</b> 开火 · <b>K</b> 跳 · <b>L</b> 手雷 · <b>P</b> 暂停 · <b>M</b> 静音</p>
+        <p class="hint best" id="bestLine"></p>
+      </section>
+
+      <section class="overlay hidden" id="ovPause">
+        <div class="headline">暂停</div>
+        <button type="button" class="btn primary" data-act="resume">继续</button>
+        <button type="button" class="btn" data-act="restart">重新开始</button>
+      </section>
+
+      <section class="overlay hidden" id="ovOver">
+        <div class="headline red">任务失败</div>
+        <p class="stats" id="overStats"></p>
+        <button type="button" class="btn primary" data-act="continue">原地续关</button>
+        <button type="button" class="btn" data-act="restart">从头再来</button>
+      </section>
+
+      <section class="overlay hidden" id="ovClear">
+        <div class="headline gold">任务完成</div>
+        <div class="stats" id="clearStats"></div>
+        <button type="button" class="btn primary" data-act="restart">再来一局</button>
+      </section>
+
+      <div class="corner">
+        <button type="button" class="icon" id="btnMute" aria-label="静音">♪</button>
+        <button type="button" class="icon" id="btnPause" aria-label="暂停">❚❚</button>
+        <button type="button" class="icon" id="btnFull" aria-label="全屏">⛶</button>
+      </div>
+
+      <div class="pad" id="pad" aria-hidden="true">
+        <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+        <div class="btns">
+          <button type="button" class="tbtn bomb" data-k="bomb">雷</button>
+          <button type="button" class="tbtn jump" data-k="jump">跳</button>
+          <button type="button" class="tbtn fire" data-k="fire">射</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="about">
+      <h1>锈火突击 <span>RUSTFIRE</span></h1>
+      <p>一关打到底的像素风横版射击：一路往右推进，躲开子弹，打爆齿轮军团的机器人，砸开铁笼救出 6 个小螺丝。小螺丝会送你武器：<b class="w-h">H 热熔机枪</b>、<b class="w-s">S 散弹</b>、<b class="w-r">R 追踪火箭</b>，还有 <b class="w-b">B 手雷补给</b>。</p>
+      <ul>
+        <li>被子弹碰到就掉一条命，一共 3 条；用光了可以原地续关。</li>
+        <li>扫射低、钻头也低：<b>蹲下</b>可以躲掉铁桶车的机枪和钻颚机的钻头冲锋。</li>
+        <li>手机横屏玩更舒服，左边摇杆移动 / 瞄准，右边是开火、跳、手雷。</li>
+      </ul>
+      <p class="credit">原创作品：游戏代码、像素美术、音效和配乐全部由程序生成，没有使用任何第三方素材。</p>
+    </section>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>

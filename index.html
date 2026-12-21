@@ -244,12 +244,20 @@
      rows the last one can sit alone (zh 313–376, en 379–480). A sixth tab pushes
      the one-row width past these breakpoints — re-measure with
      tools/navshape.mjs; tools/verify-navshape-live.mjs goes red at
-     breakpoint + 1 when that happens. */
-  @media (max-width:495px){
+     breakpoint + 1 when that happens.
+     That happened 2026-12-21: the sixth tab (游戏 / Games) moved one row to
+     560px in Chinese and 678px in English. Under the old 495 / 594 the toggle
+     sat level with the tabs below the brand at zh 496–559 and en 614–677, and
+     floated between two tab rows at en 595–613 (nav 172.5px). Re-measured at
+     every width 300–1200 in Chromium and WebKit with 559 / 677: the toggle
+     rides the brand's row everywhere, 0 floats in either language; zh 441–559
+     and en 565–677 keep all six tabs on one row below it (nav 127.8px). Six
+     tabs no longer fit one row at 390 in Chinese (5+1, zh 377–440). */
+  @media (max-width:559px){
     .nav-right{display:contents}
     .topnav .tabs{order:1;flex-basis:100%}
   }
-  @media (max-width:594px){
+  @media (max-width:677px){
     html:lang(en) .nav-right{display:contents}
     html:lang(en) .topnav .tabs{order:1;flex-basis:100%}
   }

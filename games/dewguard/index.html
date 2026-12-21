@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>露珠庭院 · 原创草坪塔防 · lonX</title>
+<meta name="description" content="露珠庭院：在浏览器里玩的原创草坪塔防。收集露珠、种下八种守护植物，挡住一波波来犯的发条虫。十个关卡加无尽模式，手机和电脑都能玩。" />
+<meta name="theme-color" content="#2c4a1e" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="canonical" href="https://lonloop.com/games/dewguard/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:title" content="露珠庭院 · 原创草坪塔防" />
+<meta property="og:description" content="收集露珠、种下守护植物，挡住一波波发条虫。浏览器里直接玩。" />
+<meta property="og:url" content="https://lonloop.com/games/dewguard/" />
+<meta property="og:image" content="https://lonloop.com/games/dewguard/cover.jpg" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="toast"></div>
+<div id="rotate">请把手机横过来玩 ↻</div>
+
+<section id="title" class="screen show">
+  <div class="title-inner">
+    <div class="logo"><span class="l1">露珠庭院</span><span class="l2">DEWGUARD</span></div>
+    <p class="tagline">原创草坪塔防 · 守住山间的露珠亭</p>
+    <div class="btns">
+      <button id="btn-continue" class="btn primary" type="button">继续</button>
+      <button id="btn-play" class="btn primary" type="button">选择关卡</button>
+      <button id="btn-alm" class="btn ghost" type="button">图鉴</button>
+      <button id="btn-help" class="btn ghost" type="button">玩法</button>
+    </div>
+    <p id="tip" class="tip"></p>
+    <a class="back-link" href="/games/">← 返回游戏列表</a>
+  </div>
+</section>
+
+<section id="levels" class="screen">
+  <div class="panel wide">
+    <button class="close" type="button" data-back aria-label="返回">✕</button>
+    <h2>选择关卡</h2>
+    <div id="level-grid"></div>
+  </div>
+</section>
+
+<section id="almanac" class="screen">
+  <div class="panel wide">
+    <button class="close" type="button" data-back aria-label="返回">✕</button>
+    <h2>庭院图鉴</h2>
+    <div id="alm-tabs"><button type="button" data-k="plants">守护植物</button><button type="button" data-k="bugs">发条虫</button></div>
+    <div class="alm-body"><div id="alm-list"></div><div id="alm-detail"></div></div>
+  </div>
+</section>
+
+<section id="help" class="screen">
+  <div class="panel">
+    <button class="close" type="button" data-back aria-label="返回">✕</button>
+    <h2>怎么玩</h2>
+    <p>一群上了发条的铁皮虫正从右边的废料场爬向露珠亭。在草坪上种下守护植物，别让它们走到最左边。</p>
+    <ul>
+      <li><b>露珠</b>是唯一的资源：天上会落下，露珠盏也会产出。点一下就能收集（设置里可以开自动拾取）。</li>
+      <li>点上方的植物卡，再点草坪的格子就能种下。种完要等卡片冷却。</li>
+      <li>每行最左边有一只<b>回旋叶</b>，发条虫走到那里时它会滚出去清掉整行，但只能用一次。</li>
+      <li>听到号角声就是大波虫群要来了。撑过最后一波，就能领到奖励和新植物。</li>
+    </ul>
+    <p class="keys"><b>电脑</b>：数字键 1–8 选卡 · S 铲子 · 右键 / Esc 取消 · 空格暂停<br /><b>手机</b>：横屏游玩，点卡片再点格子</p>
+  </div>
+</section>
+
+<section id="pause" class="screen">
+  <div class="panel narrow">
+    <h2>暂停</h2>
+    <label class="opt"><input type="checkbox" id="opt-auto" /> 自动拾取露珠</label>
+    <label class="opt"><input type="checkbox" id="opt-mute" /> 静音</label>
+    <div class="col-btns">
+      <button id="p-resume" class="btn primary" type="button">继续游戏</button>
+      <button id="p-restart" class="btn ghost" type="button">重新开始本关</button>
+      <button id="p-quit" class="btn ghost" type="button">返回主菜单</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="panel narrow">
+    <h2 id="res-title"></h2>
+    <div id="res-body"></div>
+    <div class="col-btns">
+      <button id="res-next" class="btn primary" type="button">下一关</button>
+      <button id="res-retry" class="btn ghost" type="button">再玩一次</button>
+      <button id="res-menu" class="btn ghost" type="button">主菜单</button>
+    </div>
+  </div>
+</section>
+
+<script src="./js/data.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/art.js"></script>
+<script src="./js/game.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>

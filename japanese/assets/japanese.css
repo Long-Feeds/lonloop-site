@@ -68,7 +68,7 @@ a{color:inherit}
 .prose li{margin:5px 0}
 .prose a{color:var(--accent)}
 .prose strong,.prose b{color:var(--txt);font-weight:700}
-.prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#cdd6f5}
+.prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#cdd6f5;overflow-wrap:break-word}
 .prose .jpw{font-size:1.08em;color:var(--txt)}
 .prose table{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:15px}
 .prose th,.prose td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}

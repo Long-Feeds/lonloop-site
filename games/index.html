@@ -35,7 +35,7 @@
   .eyebrow{color:var(--accent2);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
   h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
   .lead{color:var(--muted);font-size:16px;max-width:640px;margin-bottom:30px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
   .game{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
     transition:transform .15s ease,border-color .15s ease}
   .game:hover{transform:translateY(-3px);border-color:#3a4766}

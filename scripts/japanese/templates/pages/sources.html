@@ -67,7 +67,7 @@
 <p>标「VOICEVOX」的发音（{% for k in VV_KANA %}<span lang="ja">{{ k }}</span>{{ "、" if not loop.last }}{% endfor %}：Microsoft 的两种声音都没有通过校验的音）由开源语音合成引擎 VOICEVOX（{{ VV_REP.engine.version }} 版，在本地运行）合成，并通过了比其他音更严格的校验（见<a href="/japanese/verification/#voicevox">校验报告</a>）。按各自的利用规约，署名如下：</p>
 <div class="tablewrap"><table>
 <tr><th>署名</th><th>用途</th><th>利用规约</th></tr>
-{% for v, x in VV_PUBLISHED.items() %}<tr><td><b>{{ x.credit }}</b></td><td>{{ x.gender }}（「{{ x.style }}」风格）</td><td><a href="{{ x.terms }}" target="_blank" rel="noopener">{{ x.character }} 的 VOICEVOX 利用规约</a>：{{ x.terms_note }}</td></tr>
+{% for v, x in VV_PUBLISHED.items() %}<tr><td><b>{{ x.credit }}</b></td><td>{{ x.gender }}（「{{ x.style }}」风格）</td><td><a href="{{ x.terms }}" target="_blank" rel="noopener">{{ x.character }} 的 VOICEVOX 利用规约</a>{{ x.terms_link_note }}：{{ x.terms_note }}</td></tr>
 {% endfor %}
 <tr><td><b>VOICEVOX</b></td><td>合成软件</td><td><a href="https://voicevox.hiroshiba.jp/term/" target="_blank" rel="noopener">VOICEVOX 软件利用规约</a>：商用・非商用均可；使用合成的声音时须遵守各声音库的规约，并注明使用了 VOICEVOX</td></tr>
 </table></div>

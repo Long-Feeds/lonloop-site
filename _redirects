@@ -19,3 +19,12 @@
 /favico/*      /worldmonitor/favico/:splat      200
 /map-styles/*  /worldmonitor/map-styles/:splat  200
 /textures/*    /worldmonitor/textures/:splat    200
+
+# Pages publishes the whole repo, so the page generators under scripts/ were
+# reachable too: their templates came back as 200 text/html with raw Jinja tags
+# ({% extends %}) or no stylesheet, indexable and easy to mistake for a broken
+# copy of the real /japanese/ and /english/ pages. No page here links to or
+# fetches /scripts/, so send anyone who lands there to the same file on GitHub,
+# where source reads as source. blob/ works for folders too (GitHub forwards
+# them to tree/).
+/scripts/*  https://github.com/Long-Feeds/lonloop-site/blob/main/scripts/:splat  302

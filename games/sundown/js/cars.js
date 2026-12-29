@@ -3,9 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { mergeGeos } from './world.js?v=fbac7599';
 import { buildModelCar } from './carmodel.js?v=fbac7599';
 
-// 没有原厂色卡的原创车用这一组
-export const COMMON_PAINTS = [['天空蓝', 0x3fb4ff], ['日落橙', 0xe0592a], ['赛道红', 0xd8262e], ['柠檬黄', 0xf6c83b], ['森林绿', 0x0d5a3a], ['霞光紫', 0x6b4f86], ['珍珠白', 0xf0f1f1], ['曜石黑', 0x0a0b0e]];
-export const paintsOf = (key) => CARS[key].paints || COMMON_PAINTS;
+export const paintsOf = (key) => CARS[key].paints;
 // sim（真实手感用，单位质量）：pw 轮上功率 W/kg，a0 起步加速度上限，mu 横向附着系数，wf 前轴重量占比，drv 前轴动力占比，br 最大制动，df 下压力系数，soft 悬架软硬
 // top: m/s, accel: m/s², grip: lateral grip, turn: max yaw rad/s at low speed, offroad: 0..1 (1 = no penalty)
 export const CARS = {
@@ -56,7 +54,7 @@ export const CARS = {
     sim: { pw: 345, a0: 14.4, mu: 1.28, wf: 0.47, drv: 0.42, br: 13, hcg: 0.42, df: 0.0003, cd: 0.00028, soft: 0.6 },
     desc: '四个电机各管一个轮子，剪刀门、贯穿大尾翼，过弯和加速都是岛上第一梯队。', info: '约 1300 马力 · 0-100 km/h 2.36 秒 · 极速 309 km/h',
     paints: [['日曜金', 0xf2b705], ['曜石黑', 0x0a0b0e], ['冰川白', 0xeef0f2], ['深空紫', 0x3d2b63], ['赛道红', 0xb3121d], ['银灰', 0x9ba0a6]],
-    L: 4.97, W: 2.03, wheelR: 0.36, wheelX: 1.45, track: 0.86, ride: 0,
+    L: 4.97, W: 2.03, wheelR: 0.36, wheelX: 1.45, track: 0.83, ride: 0,
   },
   zeekr001: {
     key: 'zeekr001', model: 'zeekr001', real: true, ev: true, name: '极氪 001 FR', en: 'ZEEKR 001 FR', type: '纯电猎装车', color: 0xe8571c, plate: '001 FR',
@@ -64,7 +62,7 @@ export const CARS = {
     sim: { pw: 330, a0: 14.8, mu: 1.2, wf: 0.49, drv: 0.4, br: 12.4, hcg: 0.48, soft: 0.8 },
     desc: '五米长的猎装车，四电机起步凶猛，能装能跑。', info: '1265 马力 · 0-100 km/h 2.02 秒（不含起步）· 极速 280 km/h',
     paints: [['日落橙', 0xe8571c], ['极昼白', 0xeff1f2], ['极夜黑', 0x0b0c0f], ['水泥灰', 0x7f858a], ['竞速蓝', 0x1763c7], ['松林绿', 0x24483b]],
-    L: 5.02, W: 2.0, wheelR: 0.372, wheelX: 1.5025, track: 0.86, ride: 0,
+    L: 5.018, W: 1.999, wheelR: 0.372, wheelX: 1.5025, track: 0.85, ride: 0,
   },
   tank300: {
     key: 'tank300', model: 'tank300', real: true, name: '坦克 300', en: 'TANK 300', type: '硬派越野 · 燃油', color: 0xd9601a, plate: 'TANK',
@@ -81,43 +79,6 @@ export const CARS = {
     desc: '传说中的山道神车：前置后驱、车身轻，尾巴一甩就出来。岛上这台换了大马力发动机。', info: '1.5L · 99 马力 · 前置后驱 · 1230 kg',
     paints: [['星际银', 0xc9ced3], ['珍珠白', 0xf0f1f1], ['波尔多红', 0x7a1220], ['香槟金', 0xb79f78], ['深海蓝', 0x1d3f6e], ['曜黑', 0x0b0c0f]],
     L: 4.42, W: 1.69, wheelR: 0.3, wheelX: 1.36, track: 0.72, ride: 0,
-  },
-  // ---- 原创车型 ----
-  lark: {
-    key: 'lark', name: '云雀 S', en: 'LARK S', type: '小钢炮掀背', color: 0x3fb4ff,
-    top: 54, accel: 10.5, grip: 9.5, turn: 2.0, drift: 1.0, offroad: 0.6, mass: 1.0,
-    sim: { pw: 82, a0: 5.6, mu: 0.95, wf: 0.62, drv: 1, br: 10.5, soft: 1.2 },
-    desc: '轻巧灵活的入门车，弯道里很好控制，适合熟悉岛上的路。',
-    L: 4.0, W: 1.8, wheelR: 0.34, wheelX: 1.28, track: 0.8, ride: 0,
-    body: [[-2.0, 0.3], [2.0, 0.3], [2.08, 0.62], [1.92, 0.84], [0.78, 0.96], [-1.95, 1.0], [-2.06, 0.7]],
-    cabin: [[0.82, 0.95], [0.02, 1.47], [-1.62, 1.49], [-1.98, 0.99]], cabinW: 0.86,
-  },
-  bison: {
-    key: 'bison', name: '野牛 4x4', en: 'BISON 4X4', type: '越野皮卡', color: 0xe0592a,
-    top: 48, accel: 9.8, grip: 8.5, turn: 1.7, drift: 1.0, offroad: 1.0, mass: 1.6,
-    sim: { pw: 80, a0: 6.2, mu: 0.86, wf: 0.54, drv: 0.45, br: 9.4, hcg: 0.8, soft: 1.7 },
-    desc: '底盘高、轮胎大，离开公路也不怎么掉速，飞坡落地很稳。',
-    L: 5.0, W: 2.05, wheelR: 0.52, wheelX: 1.62, track: 0.95, ride: 0.28,
-    body: [[-2.5, 0.55], [2.5, 0.55], [2.58, 1.02], [2.38, 1.32], [1.0, 1.4], [-2.48, 1.4], [-2.56, 1.0]],
-    cabin: [[1.02, 1.38], [0.42, 2.08], [-0.92, 2.1], [-1.02, 1.38]], cabinW: 0.9, rollbar: true,
-  },
-  falcon: {
-    key: 'falcon', name: '赤隼 V8', en: 'FALCON V8', type: '肌肉车', color: 0xd8262e,
-    top: 66, accel: 12.5, grip: 7.6, turn: 1.75, drift: 1.35, offroad: 0.55, mass: 1.3,
-    sim: { pw: 150, a0: 8.4, mu: 0.95, wf: 0.54, drv: 0, br: 10.8, soft: 1.3 },
-    desc: '大排量 V8，直线加速凶猛，尾巴很容易甩出来，漂移专家。',
-    L: 4.8, W: 1.96, wheelR: 0.37, wheelX: 1.5, track: 0.86, ride: 0,
-    body: [[-2.4, 0.28], [2.4, 0.28], [2.46, 0.68], [2.3, 0.86], [0.72, 0.93], [-2.35, 0.96], [-2.46, 0.68]],
-    cabin: [[0.6, 0.92], [-0.18, 1.33], [-1.22, 1.33], [-1.92, 0.95]], cabinW: 0.84, scoop: true, spoiler: 'lip',
-  },
-  aurora: {
-    key: 'aurora', name: '极光 R', en: 'AURORA R', type: '中置超跑', color: 0xf6c83b,
-    top: 82, accel: 15, grip: 11.5, turn: 1.9, drift: 0.9, offroad: 0.4, mass: 1.1,
-    sim: { pw: 215, a0: 11.2, mu: 1.2, wf: 0.42, drv: 0.2, br: 12.8, hcg: 0.42, df: 0.0004, soft: 0.6 },
-    desc: '中置后驱，极速接近 300 km/h，过弯贴地，但别开进沙地。',
-    L: 4.6, W: 2.0, wheelR: 0.36, wheelX: 1.45, track: 0.9, ride: -0.04,
-    body: [[-2.3, 0.22], [2.3, 0.22], [2.4, 0.44], [1.6, 0.66], [0.8, 0.76], [-2.2, 0.86], [-2.36, 0.55]],
-    cabin: [[0.92, 0.74], [0.05, 1.14], [-0.92, 1.14], [-1.92, 0.84]], cabinW: 0.78, spoiler: 'wing',
   },
 };
 // 警车：虚构涂装，不对应任何真实机构

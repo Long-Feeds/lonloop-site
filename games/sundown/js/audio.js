@@ -124,6 +124,8 @@ export function createAudio() {
       case 'horn': tone(392, 'square', 0.35, 0.09); tone(494, 'square', 0.35, 0.07); break;
       case 'burst': noiseHit(0.12, 0.6, 1400); noiseHit(0.9, 0.12, 2600, 'highpass'); break;
       case 'radio': noiseHit(0.07, 0.1, 2400, 'bandpass'); tone(1250, 'square', 0.05, 0.025, 0.06); break;
+      case 'shutter': noiseHit(0.05, 0.3, 4200, 'highpass'); setTimeout(() => noiseHit(0.06, 0.22, 3000, 'highpass'), 90); break;
+      case 'tick': noiseHit(0.07, 0.16, 1500, 'bandpass'); break;
       case 'trap': tone(1800, 'sine', 0.08, 0.12); tone(2400, 'sine', 0.1, 0.1, 0.07); break;
     }
   }

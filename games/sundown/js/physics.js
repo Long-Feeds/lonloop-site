@@ -138,6 +138,8 @@ export class Vehicle {
       W.collide(cx, cz, this.radius, contacts);
       for (const c of contacts) {
         if (c.o.kind === 'rock' && this.y > W.terrainH(c.o.x, c.o.z) + c.o.r * 0.6) continue;
+        // 树、路灯、路边桩：够快就撞飞，车只是掉点速度
+        const F = c.o.f; if (F && this.speed > F.min) { const v = this.speed; W.fell(F, this.vx, this.vz); const k = Math.max(0.7, 1 - F.loss / Math.sqrt(s.mass || 1)); this.vx *= k; this.vz *= k; this.yawRate += (Math.random() - 0.5) * F.loss * 2; if (this.onEvent) this.onEvent('fell', { kind: F.kind, v, x: F.x, y: F.y, z: F.z }); continue; }
         this.x += c.nx * c.pen; this.z += c.nz * c.pen;
         const vn = this.vx * c.nx + this.vz * c.nz;
         if (vn < 0) {

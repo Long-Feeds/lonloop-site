@@ -391,11 +391,31 @@ export function buildWorld(scene, quality) {
         const k = hk(cx, cz); let a = shash.get(k); if (!a) shash.set(k, a = []); a.push(o);
       }
   }
+  // ---------- 能撞飞的东西：树、路灯、路边桩 ----------
+  const falling = new Set(), fM = new THREE.Matrix4(), fT = new THREE.Matrix4(), fR = new THREE.Matrix4(), fAx = new THREE.Vector3();
+  /** min 撞飞所需车速；loss 车速损失比例；c 重心高度 */
+  const fellable = (x, y, z, kind, r, o) => { const f = { x, y, z, kind, parts: [], ...o }; addCollider({ x, z, r, kind, f, get gone() { return f.out; } }); return f; };
+  const part = (f, im, idx) => { const m = new THREE.Matrix4(); im.getMatrixAt(idx, m); f.parts.push([im, idx, m]); };
+  const place = (f, M) => { for (const [im, idx, m] of f.parts) { fM.copy(m); if (M) fM.premultiply(M); im.setMatrixAt(idx, fM); im.instanceMatrix.addUpdateRange(idx * 16, 16); im.instanceMatrix.needsUpdate = true; } };
+  W.fell = (f, vx, vz) => {
+    if (f.out) return; const v = Math.hypot(vx, vz) || 1, k = f.kind === 'tree' ? 0.62 : 0.85; f.out = true; f.t = 0; f.a = 0; f.rest = false; f.p = [f.x, f.y + f.c, f.z]; f.v = [vx * k + (Math.random() - 0.5) * 3, 3 + v * (f.kind === 'tree' ? 0.13 : 0.2), vz * k + (Math.random() - 0.5) * 3];
+    f.ax = [-vz / v, vx / v]; f.w = 1.4 + v * 0.05 + Math.random(); f.yaw = 0; f.wy = (Math.random() - 0.5) * 2; falling.add(f);
+  };
+  W.updateFelled = (dt, px, pz) => {
+    for (const f of falling) {
+      f.t += dt; if (f.rest) { if (f.t > 20 && Math.hypot(f.x - px, f.z - pz) > 150) { f.out = false; falling.delete(f); place(f, null); } continue; }
+      f.v[1] -= 20 * dt; for (let i = 0; i < 3; i++) f.p[i] += f.v[i] * dt; f.a += f.w * dt; f.yaw += f.wy * dt;
+      const g = W.groundY(f.p[0], f.p[2]) + f.lie;
+      if (f.p[1] < g) { f.p[1] = g; const fr = Math.exp(-3.2 * dt); f.v[0] *= fr; f.v[2] *= fr; f.v[1] = f.v[1] < -5 ? -f.v[1] * 0.25 : 0; f.wy *= fr; const lie = Math.round(f.a / Math.PI - 0.5) * Math.PI + Math.PI / 2; f.w = 0; f.a += (lie - f.a) * Math.min(1, dt * 7); if (Math.hypot(f.v[0], f.v[2]) < 0.3 && Math.abs(lie - f.a) < 0.02) { f.rest = true; f.t = 0; } }
+      fM.identity(); fT.makeTranslation(f.p[0], f.p[1], f.p[2]).multiply(fR.makeRotationY(f.yaw)).multiply(fR.makeRotationAxis(fAx.set(f.ax[0], 0, f.ax[1]), f.a)).multiply(fR.makeTranslation(-f.x, -f.y - f.c, -f.z)); place(f, fT);
+    }
+  };
   W.collide = function (x, z, rad, out) {
     out.length = 0;
     const a = shash.get(hk(Math.floor(x / SC), Math.floor(z / SC)));
     if (!a) return out;
     for (const o of a) {
+      if (o.gone) continue;
       if (o.r) {
         const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = rad + o.r;
         if (d < m && d > 1e-4) out.push({ nx: dx / d, nz: dz / d, pen: m - d, o });
@@ -509,10 +529,10 @@ export function buildWorld(scene, quality) {
       const hx = terrainH(x + 4, z) - h, hz = terrainH(x, z + 4) - h;
       if (Math.hypot(hx, hz) / 4 > 0.8) continue;
       const s = 0.75 + R() * 0.7;
-      if (h < 9 && Math.hypot(x, z) > 650) palm.push([x, h, z, s, R() * 6.28]);
-      else if (h > 45 || z < -250) pine.push([x, h, z, s, R() * 6.28]);
-      else round.push([x, h, z, s, R() * 6.28]);
-      addCollider({ x, z, r: 0.7 * s, kind: 'tree' });
+      const T = [x, h, z, s, R() * 6.28, fellable(x, h, z, 'tree', 0.7 * s, { min: 6, loss: 0.13 * s, c: 2.6 * s, lie: 0.9 * s })];
+      if (h < 9 && Math.hypot(x, z) > 650) palm.push(T);
+      else if (h > 45 || z < -250) pine.push(T);
+      else round.push(T);
     }
     const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
     const c = new THREE.Color();
@@ -523,6 +543,7 @@ export function buildWorld(scene, quality) {
         m4.compose(pv, q4, sv); im.setMatrixAt(i, m4);
         if (tintFn) { tintFn(c, i); im.setColorAt(i, c); }
       });
+      list.forEach((t, i) => part(t[5], im, i));
       im.castShadow = !isMobile; im.receiveShadow = false;
       scene.add(im); return im;
     }
@@ -590,7 +611,7 @@ export function buildWorld(scene, quality) {
     const refl = new THREE.MeshBasicMaterial({ color: 0xff5530 });
     const reflIm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.18, 0.2).translate(0, 0.95, 0), refl, posts.length);
     const m4 = new THREE.Matrix4();
-    posts.forEach((p, i) => { m4.makeTranslation(p[0], p[1], p[2]); postIm.setMatrixAt(i, m4); reflIm.setMatrixAt(i, m4); });
+    posts.forEach((p, i) => { m4.makeTranslation(p[0], p[1], p[2]); postIm.setMatrixAt(i, m4); reflIm.setMatrixAt(i, m4); const f = fellable(p[0], p[1], p[2], 'post', 0.12, { min: 0, loss: 0.006, c: 0.5, lie: 0.1 }); part(f, postIm, i); part(f, reflIm, i); });
     scene.add(postIm, reflIm);
 
     const pole = new THREE.CylinderGeometry(0.15, 0.2, 9, 6).translate(0, 4.5, 0);
@@ -600,7 +621,7 @@ export function buildWorld(scene, quality) {
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0x777777 });
     const bulbIm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.6, 0.2, 1.1).translate(0, 8.75, 2.6), bulbMat, lamps.length);
     const e = new THREE.Euler(), q4 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), pv = new THREE.Vector3();
-    lamps.forEach((l, i) => { e.set(0, l[3], 0); q4.setFromEuler(e); pv.set(l[0], l[1], l[2]); m4.compose(pv, q4, one); lampIm.setMatrixAt(i, m4); bulbIm.setMatrixAt(i, m4); addCollider({ x: l[0], z: l[2], r: 0.35, kind: 'lamp' }); });
+    lamps.forEach((l, i) => { e.set(0, l[3], 0); q4.setFromEuler(e); pv.set(l[0], l[1], l[2]); m4.compose(pv, q4, one); lampIm.setMatrixAt(i, m4); bulbIm.setMatrixAt(i, m4); const f = (l[4] = fellable(l[0], l[1], l[2], 'lamp', 0.35, { min: 6, loss: 0.09, c: 3.6, lie: 0.3 })); part(f, lampIm, i); part(f, bulbIm, i); });
     lampIm.castShadow = quality !== 'low';
     scene.add(lampIm, bulbIm);
     W.lampMats.push(bulbMat);
@@ -608,7 +629,7 @@ export function buildWorld(scene, quality) {
     const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,210,140,1)'); gr.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
     const poolIm = new THREE.InstancedMesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2).translate(0, 0.12, 2.6), poolMat, lamps.length);
-    lamps.forEach((l, i) => { e.set(0, l[3], 0); q4.setFromEuler(e); pv.set(l[0], l[1], l[2]); m4.compose(pv, q4, one); poolIm.setMatrixAt(i, m4); });
+    lamps.forEach((l, i) => { e.set(0, l[3], 0); q4.setFromEuler(e); pv.set(l[0], l[1], l[2]); m4.compose(pv, q4, one); poolIm.setMatrixAt(i, m4); part(l[4], poolIm, i); });
     poolIm.renderOrder = 2;
     scene.add(poolIm);
     W.poolMat = poolMat;

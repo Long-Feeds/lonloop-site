@@ -365,6 +365,7 @@ export function createPolice(scene, world, game, quality, T) {
       if (W.stars === 1) say('start', `指挥中心，发现一辆${car}在${where(P)}${reason === 'speed' ? `超速，时速 ${kmh(P)}` : '肇事逃逸'}，开始追捕。`, 3, true);
       else say('star' + W.stars, ['', '', '目标拒绝停车，请求增援。', '调重型拦截车，准备设卡。', '授权强制逼停，呼叫空中支援。', '全岛单位注意，不惜一切拦下他！'][W.stars], 3, true);
     },
+    keepStars(n) { if (W.stars < n) { W.stars = n; W.chaseT = 0; W.search = false; } },
     setStars(n) { W.stars = n; W.evade = W.bust = W.chaseT = W.unseenT = 0; W.search = false; W.seen = true; W.lastX = game.player.x; W.lastZ = game.player.z; if (n) api.announce('ram'); },
 
     update(dt, P, camera) {
@@ -454,7 +455,7 @@ export function createPolice(scene, world, game, quality, T) {
         if (W.evade >= need) { const s = W.stars, sum = { wrecks: W.wrecks, blocks: W.blocks, time: W.time }; api.clearAll(px, pz); game.onEscape(s, sum); }
         if (nearest < 8.5 && P.speed < 3.2) W.bust += dt; else W.bust = Math.max(0, W.bust - dt * 1.2);
         const hold = P.sim ? 4 : 2.4; W.bustFrac = clamp(W.bust / hold, 0, 1); if (W.bust > 0.6) say('bust', '熄火！双手放在方向盘上！', 6, true);
-        if (W.bust >= hold) { api.clearAll(px, pz); game.onBusted(); }
+        if (W.bust >= hold) { const sum = { time: W.time, wrecks: W.wrecks, blocks: W.blocks }; api.clearAll(px, pz); game.onBusted(sum); }
       } else { W.evadeFrac = W.bustFrac = 0; W.search = false; }
       // ---- 无线电出队 ----
       if ((radio.t -= dt) <= 0 && radio.q.length) { radio.t = 3.6; game.onRadio(radio.q.shift()); }

@@ -34,6 +34,8 @@ export function carContact(a, bx, bz, bh, out) {
   return out;
 }
 
+// 路上的社会车辆：全部用真实车型的简模，家用车多、超跑少
+const STREET = ['hongguang', 'su7', 'lynk03', 'yu7gt', 'hongguang', 'zeekr001', 'tank300', 'su7', 'lynk03'];
 export function createTraffic(scene, world, game, quality) {
   const N = quality === 'low' ? 16 : 26;
   const roads = world.roads;
@@ -61,10 +63,8 @@ export function createTraffic(scene, world, game, quality) {
   }
 
   for (let i = 0; i < N; i++) {
-    const kind = R() < 0.22 ? 'van' : 'sedan';
-    // 高画质下，一部分社会车辆也用真实车型的简模
-    const m = quality !== 'low' && i % 3 === 0 ? CARS[['su7', 'lynk03', 'yu7gt'][(i / 3 | 0) % 3]] : null;
-    const mesh = m ? buildCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' }) : buildTraffic(kind, COLORS[(R() * COLORS.length) | 0]);
+    const m = CARS[STREET[i % STREET.length]];
+    const mesh = buildCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' });
     scene.add(mesh);
     const c = { mesh, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i };
     cars.push(c);
@@ -78,7 +78,7 @@ export function createTraffic(scene, world, game, quality) {
   const api = {
     cars, police, units: police.units, wanted: W,
     init(px, pz) { for (const c of cars) spawn(c, px, pz, 40, 500); police.init(px, pz); },
-    clearAll: police.clearAll, addStar: police.addStar, setStars: police.setStars,
+    clearAll: police.clearAll, addStar: police.addStar, setStars: police.setStars, keepStars: police.keepStars,
 
     update(dt, P, camera) {
       const px = P.x, pz = P.z;

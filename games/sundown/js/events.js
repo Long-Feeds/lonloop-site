@@ -2,15 +2,16 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { CARS, buildCar } from './cars.js?v=fbac7599';
 import { carContact } from './traffic.js?v=fbac7599';
+import { createMissions } from './missions.js';
 import { splinePoints, DESERT, TOWN } from './world.js?v=fbac7599';
 import { clamp, wrapAngle } from './noise.js?v=fbac7599';
 
-// 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开皮卡
+// 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
 const RIVAL_COLORS = { lynk03: 0x0a8fe0, su7: 0xe2561b, yu7gt: 0x0d5a3a, gt3rs: 0x1fae2e, ultra: 0xffc400, u9: 0x3d2b63, zeekr001: 0x1763c7, tank300: 0x4a5a3c, hongguang: 0x7a1220 };
 function pickRivals(spec, offroad) {
-  const pool = Object.values(CARS).filter((c) => c.real && c.key !== spec.key).sort((a, b) => Math.abs(a.top - spec.top) - Math.abs(b.top - spec.top)).slice(0, 3);
-  return DRIVERS.map((d, i) => { const c = offroad && i === 2 && spec.key !== 'bison' ? CARS.bison : pool[i]; return { ...d, car: c.key, color: RIVAL_COLORS[c.key] ?? 0x8a6cff, top: c.top + (spec.top - c.top) * 0.6, accel: c.accel + (spec.accel - c.accel) * 0.6 }; });
+  spec = CARS[spec.key] || spec; const pool = Object.values(CARS).filter((c) => c.real && c.key !== spec.key).sort((a, b) => Math.abs(a.top - spec.top) - Math.abs(b.top - spec.top)).slice(0, 3);
+  return DRIVERS.map((d, i) => { const c = offroad && i === 2 && spec.key !== 'tank300' ? CARS.tank300 : pool[i]; return { ...d, car: c.key, color: RIVAL_COLORS[c.key] ?? 0x8a6cff, top: c.top + (spec.top - c.top) * 0.6, accel: c.accel + (spec.accel - c.accel) * 0.6 }; });
 }
 
 function makeRoute(pts, closed, laps, latA) {
@@ -213,9 +214,18 @@ export function createEvents(scene, world, game) {
   const finishBanner = new THREE.Mesh(new THREE.PlaneGeometry(18, 1.6), new THREE.MeshBasicMaterial({ map: finishTex, side: THREE.DoubleSide }));
   finishBanner.position.y = 10.3; finishBanner.visible = false; gate1.add(finishBanner);
 
+  // ---------- 任务 ----------
+  const missions = createMissions({ scene, world, game, makeRoute, roadSlice, routeAt, bestStraight });
+  for (const d of missions.defs) {
+    const y = world.groundY(d.start.x, d.start.z);
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.8, depthWrite: false }));
+    beam.scale.set(0.45, 0.5, 0.45); beam.position.set(d.start.x, y, d.start.z); ring.position.set(d.start.x, y + 0.3, d.start.z); scene.add(beam, ring); markers.push({ def: d, beam, ring });
+  }
+
   // ---------- race state ----------
   const ev = {
-    defs, markers, traps, signs, zones,
+    defs, missions: missions.defs, find: (id) => defs.concat(missions.defs).find((d) => d.id === id), markers, traps, signs, zones,
     active: null, // {def, route, racers, cps, cpIdx, t, countdown, ...}
     nearMarker: null,
     driftZone: null,
@@ -234,6 +244,12 @@ export function createEvents(scene, world, game) {
         return;
       }
       game.traffic.wanted.enabled = false;
+      if (def.mission && !def.route) {
+        const st = def.start; player.place(st.x, st.z, st.h, 0); player.frozen = true; game.skills.crash();
+        this.active = missions.start(def, player); missions.begin(this.active, player);
+        if (def.cops) { game.traffic.wanted.enabled = true; game.traffic.setStars(def.cops); game.traffic.wanted.noEscape = true; }
+        return;
+      }
       const route = def.route();
       const total = route.closed ? route.len * route.laps : route.len - 5;
       const cps = [];
@@ -241,11 +257,11 @@ export function createEvents(scene, world, game) {
       const startD = 30;
       for (let d = startD + step; d < total - 10; d += step) cps.push(d);
       cps.push(total);
-      const racers = pickRivals(player.spec, def.offroad).map((r, k) => {
+      const racers = (def.rivals ? def.rivals(player.spec) : pickRivals(player.spec, def.offroad)).map((r, k) => {
         const mesh = buildCar(CARS[r.car], r.color, { lod: 1, quality: game.quality });
         scene.add(mesh);
         const off = k === 1 ? 3 : -3;
-        return { ...r, mesh, d: k < 2 ? 24 : 12, off, v: 0, finished: null, x: 0, y: 0, z: 0, h: 0, slow: 0 };
+        return { ...r, mesh, d: def.solo ? 12 : k < 2 ? 24 : 12, off: def.solo ? -3 : off, v: 0, finished: null, x: 0, y: 0, z: 0, h: 0, slow: 0 };
       });
       const p = routeAt(route, 12, 3, this._o);
       player.place(p.x, p.z, Math.atan2(p.dx, p.dz), 0);
@@ -263,7 +279,7 @@ export function createEvents(scene, world, game) {
       const A = this.active;
       if (!A) return;
       if (A.racers) for (const r of A.racers) { scene.remove(r.mesh); }
-      gate1.visible = gate2.visible = false;
+      gate1.visible = gate2.visible = false; if (A.mission) { missions.end(A); if (A.def.cops) game.traffic.clearAll(game.player.x, game.player.z); }
       if (A.chase) game.traffic.clearAll(game.player.x, game.player.z);
       game.traffic.wanted.enabled = true; game.traffic.wanted.noEscape = false;
       game.player.frozen = false;
@@ -304,7 +320,7 @@ export function createEvents(scene, world, game) {
       const A = this.active;
       // markers animate
       const tt = performance.now() / 1000;
-      for (const m of markers) { m.ring.rotation.y = tt; m.ring.scale.setScalar(1 + Math.sin(tt * 3) * 0.05); m.beam.visible = m.ring.visible = !A; }
+      for (const m of markers) { m.ring.rotation.y = tt; m.ring.scale.setScalar(1 + Math.sin(tt * 3) * 0.05); m.beam.visible = m.ring.visible = !A; if (m.def.mission) m.beam.position.y = m.ring.position.y - 0.3; }
       this.nearMarker = null;
       if (!A) {
         for (const m of markers) {
@@ -321,7 +337,7 @@ export function createEvents(scene, world, game) {
         if (after !== before) { if (after > 0) game.audio.sfx('beep'); else { game.audio.sfx('go'); player.frozen = false; } }
         if (A.countdown <= 0) player.frozen = false;
         if (A.racers) for (const r of A.racers) this.placeRacer(r);
-        if (A.chase) return;
+        if (A.chase || A.mission) return;
         this.showGates();
         return;
       }
@@ -334,6 +350,7 @@ export function createEvents(scene, world, game) {
         return;
       }
       if (A.finished) return;
+      if (A.mission) { const r = missions.update(A, dt, player); if (r) this.finishMission(r); return; }
       this.trackPlayer(player);
       // checkpoints
       const cpD = A.cps[A.cpIdx];
@@ -353,7 +370,7 @@ export function createEvents(scene, world, game) {
         if (r.finished != null) { r.v *= Math.exp(-dt * 0.8); r.d += r.v * dt; this.placeRacer(r); continue; }
         const o = routeAt(A.route, r.d, 0, this._o);
         const look = routeAt(A.route, r.d + 25, 0, {});
-        const real = player.sim, S = CARS[r.car].sim;
+        const real = player.sim, S = r.sim || CARS[r.car].sim;
         let target = Math.min(A.route.spd[o.i], A.route.spd[look.i] * 1.08) * r.skill * (real && S ? Math.sqrt(S.mu * 7.7 / A.route.latA) : 1); // 真实手感下对手也按实车水平过弯
         const cap = r.top * (A.def.offroad ? 0.62 + 0.38 * CARS[r.car].offroad : 1) * 0.96;
         target = Math.min(target, cap);
@@ -361,7 +378,7 @@ export function createEvents(scene, world, game) {
         const rubber = gap > 0 ? clamp(1 - (gap - 20) / 300, 0.78, 1) : clamp(1 + (-gap - 60) / 400, 1, 1.15);
         target *= rubber;
         if (r.slow > 0) { r.slow -= dt; target *= 0.7; }
-        r.v += clamp(target - r.v, (real ? -11 : -15) * dt, (real && S ? Math.min(S.a0, S.pw / Math.max(r.v, 1)) * 0.85 : r.accel * 0.75) * dt);
+        r.v += clamp(target - r.v, (real ? -11 : -15) * dt, (real && S ? Math.min(S.a0, S.pw / Math.max(r.v, 1)) * (r.acc || 0.85) : r.accel * 0.75) * dt);
         r.d += r.v * dt;
         // lateral wander toward racing offset
         r.off += clamp(Math.sin(A.t * 0.3 + r.skill * 10) * 2.5 - r.off, -1, 1) * dt * 0.5;
@@ -412,6 +429,12 @@ export function createEvents(scene, world, game) {
       game.onRaceFinish({ def: A.def, place, reward, time: A.t, rows });
       setTimeout(() => { if (this.active === A) this.end(); }, 50);
     },
+    finishMission(r) {
+      const A = this.active; if (!A || !A.mission) return; const def = A.def; A.finished = true; this.end(true); game.onMissionFinish(def, r);
+    },
+    /** 撞车 / 蹭车 / 险过 / 被捕，转给正在做的任务 */
+    hit(v, car) { const A = this.active; if (A?.mission && !(A.countdown > 0) && v > 2.5) { A.def.hit?.(A, v); if (car) A.def.carHit?.(A); } },
+    near() { const A = this.active; if (A?.mission) A.def.near?.(A); },
     finishChase(win) {
       const A = this.active;
       if (!A || !A.chase) return;

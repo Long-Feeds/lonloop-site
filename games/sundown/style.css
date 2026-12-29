@@ -255,3 +255,13 @@ body.nitro #c{filter:saturate(1.25) contrast(1.05)}
 /* 小屏：声浪排成一行左右滑，按钮始终看得到 */
 @media (max-height:520px),(orientation:portrait){#g-info .g-snds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#g-info .g-snds::-webkit-scrollbar{display:none}#g-info .g-snds button{flex:none}#g-info .g-act{position:sticky;bottom:0;margin-top:8px}}
 @media (max-height:520px){#g-info .g-real{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#p-paint .g-paints+.g-ph{margin-top:8px}#pause .menu{grid-template-columns:1fr 1fr 1fr}}
+#mission-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ev-card .ev-goal{color:#ffcfa6;font-size:12px}#mis-sum{color:var(--o2)}
+#wanted-why{max-width:230px;font-size:12.5px;line-height:1.45;color:#fff;text-align:right}#wanted-why:empty{display:none}
+#radio.tel b{color:#ffcf7f}
+.res-stars{font-size:34px;letter-spacing:6px;color:#ffc93a;text-align:center;margin:2px 0 8px}.res-stars span{color:rgba(255,255,255,.18)}
+.res-why{padding:10px 14px;border-radius:12px;background:rgba(255,60,80,.14);border:1px solid rgba(255,90,110,.4);margin-bottom:10px}.res-why b{color:#ffb3bb;font-size:13px}.res-why ol{margin:6px 0 0;padding-left:20px;font-size:15px;line-height:1.7;color:#fff}
+.res-tip{font-size:13px;color:#cdbfd0}
+body.flash::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;z-index:40;animation:flash .5s ease-out forwards}@keyframes flash{from{opacity:.95}to{opacity:0}}
+#btn-view{margin-right:0}
+body.touch #wanted-why{max-width:170px;font-size:11px}

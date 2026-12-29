@@ -8,9 +8,13 @@ const G = {
   3: [84, 'M2 0H58Q82 0 82 24Q82 48 58 48H20M58 48Q84 48 84 74Q84 100 58 100H0'], 0: [86, 'M26 0H60Q86 0 86 26V74Q86 100 60 100H26Q0 100 0 74V26Q0 0 26 0Z'], '+': [66, 'M0 54H66M33 21V87'], L: [68, 'M0 0V100H68'],
   N: [82, 'M0 100V0L82 100V0'], K: [82, 'M0 0V100M78 0L0 60M30 38L82 100'], C: [86, 'M86 0H26Q0 0 0 26V74Q0 100 26 100H86'], P: [84, 'M0 100V0H58Q84 0 84 28Q84 56 58 56H0'], E: [78, 'M78 0H0V100H78M0 50H70'], H: [84, 'M0 0V100M84 0V100M0 50H84'],
   A: [92, 'M0 100L46 0L92 100M18 66H74'], '&': [84, 'M84 100L20 30Q8 0 38 0Q64 0 56 25Q50 40 20 52Q-2 62 4 80Q10 100 38 100Q68 100 80 58'], ' ': [34, ''],
+  9: [84, 'M84 40H26Q0 40 0 22Q0 0 26 0H58Q84 0 84 26V70Q84 100 56 100H8'], 仰: [98, 'M30 -8Q20 24 0 44M17 24V108M62 0L40 12V88L62 74M70 12H96V74Q96 86 80 82M70 12V108'], 望: [98, 'M28 -10V4M2 8H52M12 8V40H50M62 -4H94V46M62 -4V24Q62 40 52 52M62 12H94M62 28H94M10 60H90M18 82H82M0 106H98M50 60V106'],
+  坦: [98, 'M0 36H38M19 4V84M0 92L40 78M52 6H92V72H52ZM52 39H92M42 98H98'], 克: [98, 'M4 14H94M49 -8V34M22 34H76V64H22ZM38 64Q34 94 2 104M60 64V90Q60 102 72 102H94V84'],
   // 小米字标里的小写圆角字形
   a: [82, 'M4 0H54Q82 0 82 26V100H26Q0 100 0 76Q0 52 26 52H82'], m: [112, 'M0 100V26Q0 0 26 0H86Q112 0 112 26V100M56 36V100'], x: [84, 'M0 0L84 100M84 0L0 100'], i: [0, 'M0 0V100'],
   小: [92, 'M46 -8V96Q46 108 32 104M20 26L0 74M72 26L92 74'], 米: [96, 'M48 -8V108M0 46H96M16 4L32 30M80 4L64 30M44 50L4 98M52 50L92 98'],
+  D: [86, 'M0 0V100H56Q86 100 86 70V30Q86 0 56 0Z'], V: [86, 'M0 0L43 100L86 0'], 五: [96, 'M6 4H90M0 100H96M46 4L34 100M14 48H78L72 100'], 菱: [96, 'M0 8H96M30 -8V22M66 -8V22M48 20V48M16 33H80M2 48H94M34 50L16 64M62 50L82 62M40 62Q32 78 8 86M36 71H74Q60 96 12 106M34 78Q54 98 90 106'], 宏: [96, 'M48 -8V10M4 34V12H92V34M14 44H84M46 24Q38 72 8 100M58 58L36 96H84M72 74L90 104'], 光: [96, 'M48 -6V42M16 6L28 32M80 6L68 32M0 44H96M36 44Q34 84 4 102M60 44V90Q60 100 72 100H94V82'],
+  Z: [82, 'M0 0H80L2 100H82'], 1: [30, 'M0 18L30 0V100'], F: [76, 'M76 0H0V100M0 50H66'], 极: [98, 'M18 -8V108M0 22H38M18 30Q14 56 0 72M20 36L36 56M46 4H86L74 40H94Q84 84 44 106M60 4Q60 70 38 104M58 44Q68 84 98 104'], 氪: [98, 'M26 -8Q20 14 2 28M22 6H94M20 22H82M8 38H80V88Q82 104 96 96M20 54H66M43 44V68M28 68H60V84H28ZM36 84Q32 100 14 106M50 84V100Q50 106 66 102'],
 };
 G.O = G[0]; G.o = G[0];
 function text(g, str, x, y, w, h, { color = '#e6e9ed', weight = 0.2, gap = 0.36, slant = 0, colors } = {}) {
@@ -40,6 +44,11 @@ function crest(g, x, y, w, h) {
   g.fillStyle = '#16130f'; g.fill(new Path2D('M46 46Q54 44 56 50L52 53Q58 60 56 68L60 80H56L52 70L46 72L48 82H44L41 70Q38 62 45 57Q42 52 46 46Z'));
   text(g, 'PORSCHE', 10, 5, 80, 17, { color: '#16130f', weight: 0.2, gap: 0.3 }); g.lineWidth = 5; g.strokeStyle = '#8f6f25'; g.stroke(p); g.restore();
 }
+function wuling(g, x, y, w, h) {   // 五个红色菱形拼成的 W，镀铬底
+  g.save(); g.fillStyle = '#d5d8dc'; g.fillRect(x, y, w, h); g.translate(x + w / 2, y + h * 0.479); g.scale(w / 210, -h / 96); g.fillStyle = '#c8141d';
+  for (const d of ['M-97 36L-56 41L-41 0L-69 0Z', 'M97 36L56 41L41 0L69 0Z', 'M-66 -5L-38 -9L-16 -39L-26 -46L-37 -46Z', 'M66 -5L38 -9L16 -39L26 -46L37 -46Z', 'M0 31L25 0L0 -7L-25 0Z']) g.fill(new Path2D(d));
+  g.restore();
+}
 const CHROME = '#e4e7eb', DARK = '#16181b', RED = '#ff2a34', GOLD = '#d2ab62';
 const word = (s, o) => (g, x, y, w, h) => text(g, s, x, y, w, h, o);
 const MIW = 'xiaomi';
@@ -51,10 +60,10 @@ const SETS = {
   gt3rs: { hood: crest, tail: word('GT3 RS', { color: '#d0121b', slant: 0.22 }), side: word('GT3 RS', { color: '#f6f7f8', slant: 0.3, weight: 0.18 }), end: word('RS', { color: '#f3f4f5', slant: 0.25 }) },
   lynk03: { hood: lynk, tail: word('LYNK&CO', { color: CHROME, gap: 0.6, weight: 0.16 }), tailL: [word('LYNK & CO', { color: DARK, weight: 0.16 }), word('03+', { color: DARK })] },
   // ↓ 每台车一行，键是 car_<key>.py 里 badge()/word() 的 id
-  u9: {},
-  zeekr001: {},
-  tank300: {},
-  hongguang: {},
+  u9: { ...Object.fromEntries(['hood', 'tail'].map((k) => [k, (g, x, y, w, h) => { g.save(); g.translate(x, y); g.scale(w / 100, h / 100); g.fillStyle = '#eceef1'; g.fillRect(0, 0, 100, 100); g.strokeStyle = '#121417'; g.lineWidth = 9; g.stroke(new Path2D('M70 8Q36 22 47 44Q53 56 58 66Q64 84 30 94M47 44Q18 44 22 14M57 62Q84 60 80 88')); g.restore(); }])), tailL: [word('仰望', { color: CHROME, weight: 0.12, gap: 0.3 }), word('U9', { color: CHROME, weight: 0.14 })] },
+  zeekr001: { hood: (g, x, y, w, h) => { g.save(); g.translate(x, y); g.scale(w / 100, h / 100); for (const [c, d, l] of [['#eef0f2', 3, 9], ['#22252a', 0, 9]]) { g.translate(d, d); g.strokeStyle = c; g.lineWidth = l; g.stroke(new Path2D('M36 10H10V88H48V50M64 88H90V10H52V50')); g.translate(-d, -d); } g.restore(); }, tail: word('ZEEKR', { color: '#f4f6f8', gap: 0.55, weight: 0.17 }), tailL: [word('极氪', { color: '#737a81', weight: 0.12, gap: 0.3 }), word('001 FR', { color: '#737a81', weight: 0.18 })] },
+  tank300: { hood: (g, x, y, w, h) => { g.save(); g.translate(x, y); g.scale(w / 100, h / 126); const m = g.createLinearGradient(0, 0, 100, 126); m.addColorStop(0, '#f4f6f8'); m.addColorStop(0.45, '#a9afb6'); m.addColorStop(0.55, '#e3e6ea'); m.addColorStop(1, '#8d939a'); g.fillStyle = m; g.fillRect(-2, -2, 104, 130); g.fillStyle = '#101214'; g.fill(new Path2D('M16 40H37V112H24Z')); g.fill(new Path2D('M84 40H63V112H76Z')); g.fillRect(0, 22, 100, 5); g.restore(); }, tailU: [word('TANK', { color: CHROME, gap: 0.5, weight: 0.27 }), () => {}], tailL: [word('坦克 300', { color: CHROME, weight: 0.17, gap: 0.3 }), () => {}] },
+  hongguang: { nose: (...a) => wuling(...a), tail: (...a) => wuling(...a), tailL: [word('五菱宏光', { color: DARK, weight: 0.11, gap: 0.3 }), word('S', { color: RED, slant: 0.2 })], side: word('DVVT', { color: DARK, slant: 0.2 }) },
 };
 const CAPS = { su7: SETS.su7.hood, ultra: SETS.ultra.hood, yu7gt: SETS.yu7gt.hood, lynk03: lynk };
 

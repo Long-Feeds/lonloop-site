@@ -56,13 +56,13 @@ export function createGarage(renderer, quality, api) {
     renderUI();
   }
   // ---- 界面 ----
-  const real = Object.values(CARS).filter((c) => c.real), orig = Object.values(CARS).filter((c) => !c.real);
+  const CN = ['su7', 'yu7gt', 'ultra', 'u9', 'zeekr001', 'lynk03', 'tank300', 'hongguang'], cn = CN.map((k) => CARS[k]), intl = Object.values(CARS).filter((c) => !CN.includes(c.key));
   const max = { top: 97, accel: 19, grip: 13 };
   function renderUI() {
     const s = api.save, c = CARS[sel], cur = s.car === sel;
     const item = (k) => `<button type="button" class="g-item ${k.key === sel ? 'on' : ''}" data-car="${k.key}"><img src="./models/${k.key}.webp" alt="" width="240" height="110" loading="lazy" /><span><b>${k.name}</b><small>${s.car === k.key ? '正在开' : ''}</small></span></button>`;
     const box = $('g-list'), top = box.scrollTop, left = box.scrollLeft;
-    box.innerHTML = `<h4>真实车型</h4>${real.map(item).join('')}<h4>原创车型</h4>${orig.map(item).join('')}`; box.scrollTop = top; box.scrollLeft = left;
+    box.innerHTML = `<h4>国产车</h4>${cn.map(item).join('')}<h4>进口车</h4>${intl.map(item).join('')}`; box.scrollTop = top; box.scrollLeft = left;
     const bar = (n, v, t) => `<div class="stat"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v, 0.05, 1) * 100)}%"></i></div><em>${t}</em></div>`;
     const col = api.color(sel) ?? c.color;
     $('g-info').innerHTML = `<div class="g-en">${c.en}</div><h3>${c.name}</h3><div class="g-type">${c.type}</div><p>${c.desc}</p>${c.info ? `<p class="g-real">实车：${c.info}</p>` : ''}

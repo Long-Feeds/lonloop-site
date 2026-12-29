@@ -88,6 +88,13 @@ def st_turbine(rr, X):
     a, f = spoke([.036, .11, rr - .012], [.0, .022, .070], [.022, .019, .026], [X - .030, X - .012, X - .001], .036)
     b, _ = spoke([.05, .13, rr - .012], [-.01, -.012, .02], [.018, .020, .034], [X - .042, X - .026, X - .014], .03)
     return {'rim': [around([a, b], 5, 90), hubcap(X - .026), lugs(X - .038, .056, 5, 54)], 'face': [around([f], 5, 90)]}
+def st_gt10(rr, X):
+    """五组双直辐，外端再分叉（YU7 GT 21 寸锻造）"""
+    L, face = [spoke([.03, .075], [0, 0], [.026, .024], [X - .034, X - .022], .035)[0]], []
+    for s in (-1, 1):
+        b, f = spoke([.055, .13, rr - .010], [s * .013, s * .030, s * .056], [.015, .0125, .0150], [X - .026, X - .008, X], .038); L.append(b); face.append(f)
+        c, f2 = spoke([.150, rr - .010], [s * .036, s * .112], [.0080, .0110], [X - .010, X - .001], .028); L.append(c); face.append(f2)
+    return {'rim': [around(L, 5, 90), hubcap(X - .024, .030), lugs(X - .032, .052, 5, 54)], 'face': [around(face, 5, 90)]}
 def st_gt3rs(rr, X):
     """中央锁止，七组 Y 形锻造"""
     L = [spoke([.03, .10], [0, 0], [.018, .013], [X - .055, X - .030], .035)[0]]
@@ -100,4 +107,4 @@ def st_mesh10(rr, X):
     for s in (-1, 1):
         b, f = spoke([.055, .14, rr - .012], [s * .004, s * .016, s * .030], [.0075, .0062, .0080], [X - .024, X - .008, X - .001], .032); rim.append(b); face.append(f)
     return {'rim': [around(rim, 9, 90), hubcap(X - .024), lugs(X - .032, .054, 5, 54)], 'face': [around(face, 9, 90)]}
-STYLES = {'su7': st_su7, 'blade5': st_blade5, 'ultra': st_ultra, 'turbine': st_turbine, 'gt3rs': st_gt3rs, 'mesh10': st_mesh10}
+STYLES = {'su7': st_su7, 'blade5': st_blade5, 'ultra': st_ultra, 'turbine': st_turbine, 'gt10': st_gt10, 'gt3rs': st_gt3rs, 'mesh10': st_mesh10}

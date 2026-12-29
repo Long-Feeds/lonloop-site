@@ -1,5 +1,8 @@
 [
   {"date": "2026-12-29", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：YU7 GT 重做，车标和换色都有了", "对照实车照片重做了小米 YU7 GT；五台真车加上车标、尾标、内饰和半透明车窗。所有车都能换颜色，也能自己调色，开车时按 V 就换。驾驶默认改成真实手感，加速、刹车和抓地按实车水平来，想轻松可以切回爽快。"],
+   "en": ["Sundown Rush: rebuilt YU7 GT, badges and custom paint", "The Xiaomi YU7 GT was remodelled against photos of the real car, and all five real cars now have badges, lettering, interiors and see-through glass. Every car can be repainted, including custom colors; press V while driving. Handling now defaults to a realistic mode, with an arcade mode one tap away."]},
+  {"date": "2026-12-29", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙来了五台真车", "小米 SU7、SU7 Ultra、YU7 GT、保时捷 911 GT3 RS 和领克 03+ 进了车库，全部免费开，还能换颜色。警察会撞车尾、设路障、铺阻胎钉，四星起出动直升机。大地图可以边开边看。"],
    "en": ["Five real cars arrive in Sundown Rush", "Xiaomi SU7, SU7 Ultra and YU7 GT, Porsche 911 GT3 RS and Lynk & Co 03+ join the garage. Every car is free to drive, with paint options. Police now PIT, set roadblocks and spike strips, and send a helicopter from four stars. The big map stays live while you drive."]},
   {"date": "2026-12-29", "kind": "new", "url": "/mcp/", "feed": true,

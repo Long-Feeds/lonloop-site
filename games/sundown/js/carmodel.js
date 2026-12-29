@@ -1,8 +1,9 @@
 // 落日狂飙 — 真实造型车模：加载 scripts/sundown 生成的二进制网格并组装（半车网格镜像成整车）
 import * as THREE from '../vendor/three.module.min.js';
+import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=2d587466';
 
 const cache = new Map();
-export const MODEL_V = '15c58395';
+export const MODEL_V = 'f5d33f55';
 export async function loadModel(key, lod = 0, base = new URL('../models/', import.meta.url).href) {
   const id = key + lod;
   if (!cache.has(id)) cache.set(id, fetch(`${base}${key}${lod ? '.lod' : ''}.bin?v=${MODEL_V}`).then((r) => { if (!r.ok) throw new Error('model ' + r.status); return r.arrayBuffer(); }).then((b) => parse(b, lod)).catch((e) => { cache.delete(id); throw e; }));
@@ -17,7 +18,7 @@ function parse(buf, lod) {
   const geos = {};
   for (const [name, p] of Object.entries(head.parts)) {
     const P = new Int16Array(buf, o + p.p, p.nv * 3), N = new Int8Array(buf, o + p.n, p.nv * 3), I = p.w ? new Uint32Array(buf, o + p.i, p.ni) : new Uint16Array(buf, o + p.i, p.ni);
-    const solo = name.startsWith('w_'), k = solo ? 1 : 2, pos = new Float32Array(p.nv * 3 * k), nor = new Float32Array(p.nv * 3 * k), idx = new Uint32Array(p.ni * k);
+    const solo = name.startsWith('w_') || name.startsWith('L_'), k = solo ? 1 : 2, pos = new Float32Array(p.nv * 3 * k), nor = new Float32Array(p.nv * 3 * k), idx = new Uint32Array(p.ni * k);
     for (let i = 0; i < p.nv * 3; i++) { pos[i] = P[i] * head.scale; nor[i] = N[i] / 127; }
     idx.set(I);
     if (!solo) {
@@ -37,7 +38,11 @@ function mats(q) {
   if (shared[q]) return shared[q];
   const hi = q !== 'low', gl = hi ? PH : S, cc = hi ? { clearcoat: 1, clearcoatRoughness: 0.03 } : {};
   return (shared[q] = {
-    glass: gl({ color: 0x07090c, roughness: 0.04, metalness: 0.0, ...cc }),
+    glass: hi ? PH({ color: 0x080b0e, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.74, ...cc }) : S({ color: 0x07090c, roughness: 0.04 }),
+    // 车身内壁：只画背面的纯黑，透过车窗看进去才是一个封闭的座舱
+    inner: new THREE.MeshBasicMaterial({ color: 0x050607, side: THREE.BackSide }),
+    i_dash: S({ color: 0x1a1c20, roughness: 0.85 }), i_floor: S({ color: 0x0a0b0c, roughness: 1 }), i_screen: S({ color: 0x05070a, roughness: 0.2, emissive: 0x2f6fb0, emissiveIntensity: 0.55 }),
+    L_wheel: S({ color: 0x15171a, roughness: 0.6 }), L_dash: S({ color: 0x17191c, roughness: 0.8 }), L_suit: S({ color: 0x23272e, roughness: 0.9 }), L_glove: S({ color: 0x101113, roughness: 0.8 }), L_helmet: gl({ color: 0xe9ecef, roughness: 0.25, ...cc }), L_visor: gl({ color: 0x0b0e14, roughness: 0.06, metalness: 0.3, ...cc }),
     black: gl({ color: 0x08090a, roughness: 0.22, metalness: 0.0, ...cc }),
     trim: S({ color: 0x0c0d0e, roughness: 0.78, metalness: 0 }),
     gap: S({ color: 0x050505, roughness: 1, metalness: 0 }),
@@ -119,12 +124,19 @@ function install(root, model, own, { color, quality, blob, plate }) {
     w_face: S({ color: st.face ?? 0xc9ccd1, roughness: 0.22, metalness: 0.95 }),
     w_line: S({ color: st.line ?? 0xf2c200, roughness: 0.6 }),
     caliper: S({ color: st.caliper ?? 0xf4b800, roughness: 0.4 }),
+    i_seat: S({ color: st.seat ?? 0x24272c, roughness: 0.8 }),
   };
+  const driver = (root.userData.driver = []), marks = !lod && badgeSet(meta.key, meta.decals || {});
+  if (marks) { const m = new THREE.Mesh(badgeGeometry(model, marks), marks.mat); m.renderOrder = 1; m.name = 'badges'; body.add(m); }
   for (const [name, g] of Object.entries(geos)) {
-    if (name.startsWith('w_')) continue;
+    if (name.startsWith('w_') || name.startsWith('decal_')) continue;
+    const cabin = /^[iL]_/.test(name); if (cabin && !hi) continue;
     const m = new THREE.Mesh(g, M[name] || M.black); m.name = name;
     if (name === 'paint' || name === 'glass' || name === 'carbon') { m.castShadow = true; m.material.shadowSide = THREE.FrontSide; } // 车底是敞开的，默认只投背面会让影子只剩一圈
     if (name === 'lens') m.renderOrder = 2;
+    if (name === 'glass' && hi) m.renderOrder = 1;
+    if (/^L_(suit|helmet|visor|glove)$/.test(name)) driver.push(m);
+    if (hi && !lod && (name === 'paint' || name === 'black' || name === 'carbon' || name === 'accent')) body.add(new THREE.Mesh(g, M.inner));
     body.add(m);
   }
   const R = meta.R2 || [meta.wheelR, meta.wheelR];
@@ -140,6 +152,7 @@ function install(root, model, own, { color, quality, blob, plate }) {
       (cal ? steer : spin).add(w);
     }
   });
+  if (marks?.cap) wheels.forEach(({ spin }, i) => { const m = new THREE.Mesh(capGeometry(model, i >> 1, marks.cap), marks.mat); if (i % 2 === 0) m.rotation.y = Math.PI; m.renderOrder = 1; spin.add(m); });
   if (plate && !lod) for (const [y, z, front] of meta.plates || []) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.115), plateMat(plate)); m.position.set(0, y, z); if (!front) m.rotation.y = Math.PI; body.add(m); }
   if (blob) root.add(contactShadow(meta.L, meta.W));
   root.userData.meta = meta;

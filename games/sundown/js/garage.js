@@ -1,12 +1,17 @@
 // 落日狂飙 — 3D 展厅车库：转台、影棚灯光、地面倒影、拖动旋转，右侧选车、左侧参数与换色
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=5a6dbae1';
-import { modelReady } from './carmodel.js?v=5a6dbae1';
-import { clamp } from './noise.js?v=5a6dbae1';
+import { CARS, buildCar, paintsOf } from './cars.js?v=2d587466';
+import { modelReady } from './carmodel.js?v=2d587466';
+import { clamp } from './noise.js?v=2d587466';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
 
+/** 换色条：原厂色 + 自定义取色；车库和暂停菜单共用 */
+export function paintUI(key, col) {
+  const P = paintsOf(key), hit = P.find((p) => p[1] === col);
+  return `<div class="g-ph"><b>车身颜色</b><small>${hit ? hit[0] : '自定义 ' + hex(col).toUpperCase()}</small></div><div class="g-paints">${P.map(([n, h]) => `<button type="button" class="${h === col ? 'on' : ''}" data-paint="${h}" title="${n}" aria-label="${n}" style="--c:${hex(h)}"></button>`).join('')}<label class="g-pick ${hit ? '' : 'on'}" title="自己调一个颜色"><input type="color" value="${hex(col)}" aria-label="自定义颜色" /></label></div>`;
+}
 export function createGarage(renderer, quality, api) {
   const hi = quality !== 'low';
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x23262d);
@@ -35,8 +40,9 @@ export function createGarage(renderer, quality, api) {
     const done = () => {
       if (car !== me) return; me.traverse((o) => { if (o.isMesh) o.castShadow = hi; });
       me.userData.headMat.emissiveIntensity = 2.2; me.userData.tailMat.emissiveIntensity = 1.3;
+      (me.userData.driver || []).forEach((o) => (o.visible = false)); // 展台上不坐人
       me.userData.wheels.slice(0, 2).forEach((w) => (w.steer.rotation.y = 0.32));
-      if (hi) { const keep = me.userData; me.userData = {}; refl = me.clone(true); me.userData = keep; refl.scale.y = -1; refl.traverse((o) => { o.castShadow = false; }); table.add(refl); }
+      if (hi) { const keep = me.userData; me.userData = {}; refl = me.clone(true); me.userData = keep; refl.scale.y = -1; refl.traverse((o) => { o.castShadow = false; if (o.name === 'badges' || o.renderOrder === 1 && o.name !== 'glass') o.visible = false; else if (o.name === 'glass') o.renderOrder = 0; }); table.add(refl); }
       $('g-load').classList.remove('show');
     };
     if (me.userData.loading) { $('g-load').classList.add('show'); me.userData.loading.then(done); } else done();
@@ -54,15 +60,17 @@ export function createGarage(renderer, quality, api) {
     const col = api.color(sel) ?? c.color;
     $('g-info').innerHTML = `<div class="g-en">${c.en}</div><h3>${c.name}</h3><div class="g-type">${c.type}</div><p>${c.desc}</p>${c.info ? `<p class="g-real">实车：${c.info}</p>` : ''}
       ${bar('极速', c.top / max.top, `${Math.round(c.top * 3.6)} km/h`)}${bar('加速', c.accel / max.accel, (c.accel / 1.9).toFixed(1))}${bar('抓地', c.grip / max.grip, (c.grip / 1.3).toFixed(1))}${bar('越野', c.offroad, (c.offroad * 10).toFixed(1))}
-      ${c.paints ? `<div class="g-paints">${c.paints.map(([n, h]) => `<button type="button" class="${h === col ? 'on' : ''}" data-paint="${h}" title="${n}" aria-label="${n}" style="--c:${hex(h)}"></button>`).join('')}<small>${(c.paints.find((p) => p[1] === col) || [''])[0]}</small></div>` : ''}
+      ${paintUI(sel, col)}
       <div class="g-act"><button class="btn primary sm" data-act="${cur ? 'go' : 'use'}" type="button">${cur ? '开出去' : '开这辆'}</button></div>`;
   }
   $('garage').addEventListener('click', (ev) => {
     const it = ev.target.closest('[data-car]'), p = ev.target.closest('[data-paint]'), a = ev.target.closest('[data-act]');
     if (it && it.dataset.car !== sel) { show(it.dataset.car); api.sfx('skill'); }
-    if (p) { const h = +p.dataset.paint; api.setColor(sel, h); car.userData.paint.color.setHex(h); renderUI(); }
+    if (p) { const h = +p.dataset.paint; api.setColor(sel, h); car.userData.paint?.color.setHex(h); renderUI(); }
     if (a) { api[a.dataset.act](sel); if (open) renderUI(); }
   });
+  $('garage').addEventListener('input', (ev) => { if (ev.target.type !== 'color') return; const h = parseInt(ev.target.value.slice(1), 16); api.setColor(sel, h); car.userData.paint?.color.setHex(h); $('g-info').querySelector('.g-ph small').textContent = '自定义 ' + ev.target.value.toUpperCase(); });
+  $('garage').addEventListener('change', (ev) => { if (ev.target.type === 'color') renderUI(); });
   // ---- 拖动 / 缩放 ----
   const el = $('garage');
   el.addEventListener('pointerdown', (ev) => { if (ev.target !== el) return; drag = { x: ev.clientX, y: ev.clientY }; el.setPointerCapture(ev.pointerId); });

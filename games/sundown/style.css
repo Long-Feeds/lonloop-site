@@ -238,3 +238,13 @@ body.touch #bigmap{width:60vh;height:60vh}
 .res-reward{font-size:18px;font-weight:800;color:#6ee7a8;margin-top:8px}
 body.nitro #c{filter:saturate(1.25) contrast(1.05)}
 @media (max-width:640px){.help-cols{grid-template-columns:1fr}.title-inner{padding:0 24px calc(32px + var(--sb))}}
+
+.g-ph{display:flex;align-items:baseline;gap:10px;margin:16px 0 0}.g-ph b{font-size:14px;color:#fff}.g-ph small{font-size:12.5px;color:#ffcfa6}
+.g-ph+.g-paints{margin:9px 0 4px}
+.g-pick{position:relative;width:32px;height:32px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff4d4d,#ffd23a,#3ddc84,#3ad7ff,#6a6bff,#ff5cc8,#ff4d4d);border:2px solid rgba(255,255,255,.28)}
+.g-pick.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,150,80,.75)}
+.g-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#p-paint{margin:-4px 0 16px;max-width:300px}#p-paint .g-ph{margin-top:0}
+@media (max-height:520px){.g-ph{margin-top:8px}.g-pick{width:26px;height:26px}#p-paint{max-width:none;margin-bottom:10px}}
+#pause .menu{display:grid;grid-template-columns:1fr 1fr;min-width:300px}#pause .menu [data-act=resume]{grid-column:1/-1}#pause .menu .btn{white-space:nowrap}
+@media (max-height:520px){#g-info .g-en,#g-info .g-type{display:none}#g-info .g-paints{gap:6px;flex-wrap:nowrap}.g-paints button,.g-pick{width:23px;height:23px;flex:none}#pause .panel{padding:14px 26px}#pause h2{margin-bottom:6px;font-size:18px}#pause .menu{gap:7px}#pause .menu .btn{padding-top:7px;padding-bottom:7px}}

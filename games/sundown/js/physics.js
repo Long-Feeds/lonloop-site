@@ -1,9 +1,10 @@
-// 落日狂飙 — 街机向车辆物理（自行车模型 + 横向抓地衰减 + 漂移态）
-import { clamp, lerp } from './noise.js?v=5a6dbae1';
+// 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
+import { clamp, lerp } from './noise.js?v=2d587466';
 
 export const G = 24;
 const H = 1 / 120;
 const contacts = [];
+const GEARS = [0.2, 0.33, 0.48, 0.65, 0.83, 1.03];
 
 export class Vehicle {
   constructor(spec, world) {
@@ -23,13 +24,15 @@ export class Vehicle {
     this.onEvent = null; // (type, data)
     this.radius = 1.15;
     this.topMul = 1; this.gripMul = 1; this.accMul = 1; this.frozen = false;
+    this.sim = false; this.delta = 0; this.ax = 0; this.ay = 0; this.shiftT = 0; this.simGear = 1;
+    this.sus = { p: 0, pv: 0, r: 0, rv: 0, y: 0, yv: 0, vy: 0 };
   }
   place(x, z, heading, speed = 0) {
     const g = this.world.groundInfo(x, z);
     this.x = x; this.z = z; this.y = g.y; this.heading = heading;
     this.vx = Math.sin(heading) * speed; this.vz = Math.cos(heading) * speed; this.vy = 0;
     this.yawRate = 0; this.groundPrev = g.y; this.contact = true; this.airTime = 0; this.drifting = false; this.inWater = 0;
-    this.pitch = this.roll = 0;
+    this.pitch = this.roll = 0; this.delta = this.ax = this.ay = 0; this.simGear = 1; Object.keys(this.sus).forEach((k) => (this.sus[k] = 0));
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
   get forwardSpeed() { return this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading); }
@@ -57,7 +60,9 @@ export class Vehicle {
     this.nitroOn = nitro;
     if (nitro) this.nitro = Math.max(0, this.nitro - h * 0.22);
 
-    if (contact) {
+    if (contact && this.sim && s.sim) {
+      this.simGround(h, inp, vF, vR, gi, surf, nitro);
+    } else if (contact) {
       const top = s.top * this.topMul * (gi.onRoad ? 1 : lerp(0.62, 1, s.offroad)) * (nitro ? 1.2 : 1);
       let acc = 0;
       if (inp.throttle > 0) {
@@ -180,6 +185,73 @@ export class Vehicle {
     void px; void pz;
   }
 
+  // 真实手感：双轴自行车模型。所有力都按单位质量算（m/s²），heading / yawRate / delta 以向左为正
+  simGround(h, inp, vF, vR, gi, surf, nitro) {
+    const s = this.spec, q = s.sim, g = 9.81, L = s.wheelX * 2, b = L * q.wf, a = L - b;
+    let vL = -vR, r = this.yawRate; const v = Math.abs(vF), dir = vF >= 0 ? 1 : -1;
+    surf = gi.onRoad ? 1 : lerp(0.68, 0.95, s.offroad); const mu = q.mu * surf * this.gripMul, Nt = g + (q.df || 0) * v * v, tr = (q.hcg || 0.52) / L * this.ax;
+    const Nf = Math.max(2, Nt * q.wf - tr), Nr = Math.max(2, Nt * (1 - q.wf) + tr), muX = mu * 1.12;
+    // 动力：低速受扭矩 / 附着限制，高速受功率限制；燃油车换挡有一瞬间断油
+    let drive = 0, brk = 0;
+    if (inp.throttle > 0) {
+      if (vF < -0.5) brk = inp.throttle;
+      else {
+        const top = s.top * this.topMul * (nitro ? 1.12 : 1);
+        drive = Math.min(q.a0 * (nitro ? 1.3 : 1), q.pw * (nitro ? 1.6 : 1) / Math.max(v, 1)) * this.accMul * clamp((top - vF) / 4, -0.5, 1) * inp.throttle;
+        if (this.shiftT > 0) drive *= 0.12;
+      }
+    }
+    if (inp.brake > 0) { if (vF > 0.8) brk = inp.brake; else if (vF > -13) drive = -5.5 * inp.brake; }
+    this.shiftT = Math.max(0, this.shiftT - h);
+    const beta = v > 1 ? Math.atan2(vL, v) : 0, ab = Math.abs(beta), loose = this.drifting || inp.handbrake;
+    // 转向：可用转角随车速收紧，正好够到前轮的抓地极限；甩尾时自动带一点反打
+    const dMax = Math.min(0.56, L * mu * Nt / Math.max(v * v, 1) + 0.135);
+    const dT = -inp.steer * dMax + (vF > 3 ? clamp(beta, -0.55, 0.55) * (loose ? 0.72 : 0.35) : 0);
+    this.delta += (dT - this.delta) * Math.min(1, h * 11);
+    const d = this.delta;
+    // 轮胎：侧偏角 → 侧向力，峰值后缓慢下降；纵向力吃掉一部分侧向能力（摩擦圆）
+    const tyre = (al, pk) => Math.sin(1.35 * Math.atan(2.32 * al / pk));
+    const vv = Math.max(v, 3), af = Math.atan2(vL + a * r, vv) - d, ar = Math.atan2(vL - b * r, vv), pkF = 0.125, pkR = 0.105;
+    const latR = Math.min(1, Math.abs(ar) / pkR), tc = loose ? 0.96 : Math.sqrt(1 - Math.min(0.92, latR * latR * 0.85));
+    const bF = brk * Math.min(q.br * surf, muX * Nt * 0.98);
+    let xF = drive * q.drv - dir * bF * Nf / Nt, xR = drive * (1 - q.drv) - dir * bF * Nr / Nt;
+    xF = clamp(xF, -muX * Nf, muX * Nf * 0.97); xR = clamp(xR, -muX * Nr, muX * Nr * tc);
+    let capR = Math.sqrt(Math.max(loose ? 0.3 : 0.12, 1 - (xR / (muX * Nr)) ** 2));
+    const capF = Math.sqrt(Math.max(0.3, 1 - (xF / (muX * Nf)) ** 2));
+    if (inp.handbrake && v > 1) { xR = -dir * mu * Nr * 0.7; capR = 0.42; }
+    let yF = -mu * Nf * capF * tyre(af, pkF), yR = -mu * Nr * capR * tyre(ar, pkR);
+    // 阻力：风阻、滚阻、动能回收 / 发动机制动、草地沙地、坡度
+    let res = (q.cd || 0.00022) * v * v + 0.14 + (inp.throttle <= 0 && brk <= 0 ? (s.ev ? 1.5 : 0.8) : 0) + (gi.onRoad ? 0 : v * 0.055 * (1.25 - s.offroad));
+    res = Math.min(res, v / h * 0.5);
+    const ax = xF * Math.cos(d) + xR - dir * res - yF * Math.sin(d) + g * Math.sin(clamp(this.pitch, -0.35, 0.35));
+    const w = vF < 0 ? 0 : clamp((v - 2) / 3, 0, 1);
+    const ay = yF * Math.cos(d) + xF * Math.sin(d) + yR;
+    let rd = r + (a * (yF * Math.cos(d) + xF * Math.sin(d)) - b * yR) / (a * b * 1.05) * h;
+    // 车身稳定系统：正常行驶时压住过度转向；漂移时只兜底防止原地打转
+    const lim = mu * Nt / Math.max(v, 4) * (loose ? 1.9 : 1.08); rd -= (rd - clamp(rd, -lim, lim)) * Math.min(1, h * 9);
+    const over = ab - (loose ? 0.72 : 0.075); if (over > 0 && vF > 4) rd += Math.sign(beta) * over * (loose ? 9 : 26) * h;
+    // 低速与倒车用几何转向，避免侧偏角除以极小速度
+    let nF = vF + (ax + r * vL * w) * h, nL = vL * (1 - w) * Math.exp(-14 * h) + (vL + (ay - r * vF) * h) * w;
+    const rk = nF * Math.tan(d) / L; r = rk + (rd - rk) * w;
+    if (Math.sign(nF) !== Math.sign(vF) && inp.throttle <= 0 && !(inp.brake > 0 && vF < 0.8)) nF = 0;
+    this.yawRate = r; this.acc = ax; this.ax += (ax - this.ax) * Math.min(1, h * 9); this.ay = ay;
+    this.heading += r * h;
+    const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
+    this.vx = fx * nF + fz * nL; this.vz = fz * nF - fx * nL;
+    const nb = Math.atan2(nL, Math.max(Math.abs(nF), 0.1)); this.slip = -nb;
+    if (!this.drifting) { if (v > 8 && Math.abs(nb) > 0.15 && nF > 0) { this.drifting = true; this.driftTime = 0; } }
+    else { this.driftTime += h; if ((Math.abs(nb) < 0.07 && this.driftTime > 0.45 && !inp.handbrake) || v < 5) { this.drifting = false; this.driftTime = 0; } }
+  }
+
+  // 悬架：车身相对车轮的俯仰、侧倾和起伏，二阶弹簧阻尼
+  suspension(dt, latA) {
+    const S = this.sus, k = this.spec.sim?.soft ?? 1, w = 10.5 / Math.sqrt(k), z = 2 * 0.36 * w, air = this.airTime > 0.1;
+    const pT = air ? 0.02 : clamp(-this.acc * 0.0036 * k, -0.05, 0.05), rT = air ? 0 : clamp(latA * 0.0040 * k, -0.075, 0.075);
+    const jolt = clamp((this.vy - S.vy) / Math.max(dt, 1e-3), -30, 30); S.vy = this.vy;
+    let n = Math.max(1, Math.ceil(dt * 90)); const h = Math.min(0.1, dt) / n;
+    while (n--) { S.pv += ((pT - S.p) * w * w - S.pv * z) * h; S.p += S.pv * h; S.rv += ((rT - S.r) * w * w - S.rv * z) * h; S.r += S.rv * h; S.yv += (-S.y * w * w - S.yv * z - (air ? -3 : jolt * 0.35)) * h; S.y = clamp(S.y + S.yv * h, -0.055, 0.05); }
+  }
+
   visual(dt, inp) {
     const s = this.spec, W = this.world;
     const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
@@ -193,13 +265,12 @@ export class Vehicle {
       const hr = W.groundY(this.x + rx * b, this.z + rz * b), hl = W.groundY(this.x - rx * b, this.z - rz * b);
       tp = -Math.atan2(hf - hb, a * 2);
       tr = -Math.atan2(hr - hl, b * 2);
-      // weight transfer
-      tp += clamp(this.acc * 0.004, -0.06, 0.06);
     }
     const k = Math.min(1, dt * (this.airTime > 0.15 ? 2.5 : 12));
     this.pitch += (tp - this.pitch) * k;
     this.roll += (tr - this.roll) * k;
-    this.steerVis += ((-inp.steer) * 0.5 - this.steerVis) * Math.min(1, dt * 10);
+    if (this.sim && s.sim && this.contact) this.steerVis = this.delta; else this.steerVis += ((-inp.steer) * 0.5 - this.steerVis) * Math.min(1, dt * 10);
+    this.suspension(dt, this.sim && s.sim && this.contact ? this.ay : this.contact ? this.yawRate * this.forwardSpeed : 0);
     this.wheelSpin += this.forwardSpeed * dt / (s.wheelR || 0.35);
 
     // gearbox for HUD / audio
@@ -209,6 +280,12 @@ export class Vehicle {
     const lo = (g - 1) * gw;
     let rpm = clamp(0.28 + 0.72 * (v - lo) / gw, 0.2, 1);
     if (this.airTime > 0.1 || (this.drifting && inp.throttle > 0)) rpm = Math.min(1, rpm + 0.25);
+    if (this.sim && s.sim && !s.ev) {
+      // 真实齿比：按各挡极速换挡，带回差
+      const T = s.sim.gears || GEARS.map((k) => k * s.top); let n = this.simGear;
+      if (n < T.length && v > T[n - 1] * 0.985 && !this.drifting) { n++; this.shiftT = s.sim.shift ?? 0.14; } else if (n > 1 && v < T[n - 2] * (inp.throttle > 0 ? 0.72 : 0.6)) n--;
+      this.simGear = g = n; rpm = clamp(v / T[n - 1], 0.14, 1); if (this.shiftT > 0) rpm *= 0.8; if (this.airTime > 0.1) rpm = Math.min(1, rpm + 0.25);
+    }
     if (s.ev) { g = 1; rpm = clamp(0.12 + 0.88 * v / top, 0.12, 1); }
     if (inp.throttle <= 0) rpm *= 0.85;
     if (this.forwardSpeed < -0.5) { g = 0; rpm = clamp(0.3 + -this.forwardSpeed / 15, 0.3, 0.8); }
@@ -228,6 +305,6 @@ export class Vehicle {
       for (const w of wheels) w.spin.rotation.x = this.wheelSpin;
     }
     const body = mesh.userData.body;
-    if (body) body.rotation.z = clamp(this.yawRate * this.forwardSpeed * 0.0025, -0.06, 0.06);
+    if (body) { body.rotation.x = this.sus.p; body.rotation.z = this.sus.r; body.position.y = this.sus.y; }
   }
 }

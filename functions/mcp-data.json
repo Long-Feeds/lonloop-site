@@ -1,0 +1,921 @@
+{
+ "revision": "b7b168292ca9",
+ "profile": {
+  "name": "lonX",
+  "role": "AI Application & Backend Engineer",
+  "tagline": {
+   "zh": "构建 LLM Agent 与 Claude Code 生态的工程师",
+   "en": "Engineer building the LLM-agent & Claude Code ecosystem"
+  },
+  "intro": {
+   "zh": "专注 AI Agent / LLM 应用与后端系统。喜欢把「能跑的 idea」做成真正可用、可维护、能上线的东西 —— 从自动构建的工具站，到深入 Claude Code 源码的研究。",
+   "en": "Focused on AI agents / LLM applications and backend systems. I like turning working ideas into things that are genuinely usable, maintainable, and production-ready — from an auto-built tools site to deep dives into Claude Code’s source."
+  },
+  "topics": [
+   "Go",
+   "TypeScript",
+   "Python",
+   "Bun",
+   "React",
+   "LLM Agents",
+   "Claude Code"
+  ],
+  "links": [
+   {
+    "label": "Website",
+    "url": "https://lonloop.com/"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/Long-Feeds"
+   }
+  ]
+ },
+ "projects": [
+  {
+   "kind": "project",
+   "name": {
+    "zh": "Daily Tools",
+    "en": "Daily Tools"
+   },
+   "description": {
+    "zh": "2026 年 6 月至 11 月，agent 自主选题、编码、测试、部署了 156 个零后端自包含的小工具——从 GRI-Mech 3.0 燃烧化学、jq 1.7.1 解释器到全天星图，分别对拍 Cantera、真 jq 与 JPL DE440，领域几乎不重样；每个都自带集成测试，真实 Chromium 跑通才允许上线。",
+    "en": "From June to November 2026 an agent picked the topic, wrote, tested and shipped 156 zero-backend, self-contained tools — GRI-Mech 3.0 combustion chemistry checked against Cantera, a jq 1.7.1 interpreter against real jq, a full-sky chart against JPL DE440; almost no two share a domain. Each carries its own integration test that must pass in real Chromium before it deploys."
+   },
+   "tags": {
+    "zh": [
+     "自主选题",
+     "零后端自包含",
+     "Playwright 集成测试",
+     "无人值守五个月"
+    ],
+    "en": [
+     "Self-directed",
+     "Zero-backend",
+     "Playwright-tested",
+     "Five months unattended"
+    ]
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "在线访问",
+      "en": "Visit"
+     },
+     "url": "https://long-feeds.github.io/daily-tools/"
+    },
+    {
+     "label": {
+      "zh": "看集成测试",
+      "en": "See the integration test"
+     },
+     "url": "https://github.com/Long-Feeds/daily-tools/blob/main/test/run.mjs"
+    },
+    {
+     "label": {
+      "zh": "代码",
+      "en": "Code"
+     },
+     "url": "https://github.com/Long-Feeds/daily-tools"
+    }
+   ]
+  },
+  {
+   "kind": "project",
+   "name": {
+    "zh": "解密 Claude Code",
+    "en": "Decoding Claude Code"
+   },
+   "description": {
+    "zh": "从泄露的 CLI bundle 里逆向出 Anthropic agent 的真实实现：子 agent 如何派生、隔离与继承父上下文，流式主循环怎么用异步生成器串起来，工具入参又在哪一层被 Zod 严格模式拦下。",
+    "en": "Reverse-engineering Anthropic’s agent out of the leaked CLI bundle: how sub-agents are spawned, isolated and inherit the parent context, how the streaming main loop is threaded through async generators, and where a tool’s arguments get rejected by Zod strict mode."
+   },
+   "tags": {
+    "zh": [
+     "Agent 生命周期",
+     "worktree 隔离",
+     "AsyncGenerator 流式",
+     "Zod 严格边界"
+    ],
+    "en": [
+     "Agent lifecycle",
+     "Worktree isolation",
+     "Async-generator streaming",
+     "Zod strict boundary"
+    ]
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "看 Agent 子系统",
+      "en": "Read the Agent subsystem"
+     },
+     "url": "https://long-feeds.github.io/claude-code-book/chapters/06-agents.html"
+    },
+    {
+     "label": {
+      "zh": "代码",
+      "en": "Code"
+     },
+     "url": "https://github.com/Long-Feeds/claude-code-book"
+    }
+   ]
+  },
+  {
+   "kind": "project",
+   "name": {
+    "zh": "Always-On Agent Kit",
+    "en": "Always-On Agent Kit"
+   },
+   "description": {
+    "zh": "让 Claude Code agent 跑数月而非数分钟：把常驻 agent 真正需要的五套运行系统做成可直接套用的模板与 playbook，每条都抽取自一支每天真实开火的 agent 舰队。",
+    "en": "Keep a Claude Code agent running for months, not minutes — the five operational systems an always-on agent actually needs, as ready-to-paste templates and a playbook, each extracted from a fleet firing daily in production."
+   },
+   "tags": {
+    "zh": [
+     "记忆协议",
+     "反馈闭环",
+     "状态去重",
+     "护栏",
+     "防僵尸运维"
+    ],
+    "en": [
+     "Memory protocol",
+     "Feedback loop",
+     "State & dedup",
+     "Guardrails",
+     "Anti-zombie ops"
+    ]
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "看五套系统",
+      "en": "See the five systems"
+     },
+     "url": "https://long-feeds.github.io/feishu-claude-landing/#features"
+    },
+    {
+     "label": {
+      "zh": "落地页源码",
+      "en": "Landing page source"
+     },
+     "url": "https://github.com/Long-Feeds/feishu-claude-landing"
+    }
+   ]
+  },
+  {
+   "kind": "writing",
+   "name": {
+    "zh": "解密 Claude Code",
+    "en": "Decoding Claude Code"
+   },
+   "description": {
+    "zh": "《解密 Claude Code：Anthropic CLI 源码深度解析》—— 基于 2026 年 3 月泄露的 CLI 源码，用 12 章逐层还原 Anthropic agent 的真实实现；每处引用都标注文件路径与行号，只写代码能证实的结论。",
+    "en": "Decoding Claude Code: A Deep Dive into the Anthropic CLI Source — 12 chapters reconstructing how Anthropic’s agent actually works, from the CLI source leaked in March 2026. Every reference is cited to a file and line; nothing is claimed that the code doesn’t prove."
+   },
+   "tags": {
+    "zh": [],
+    "en": []
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "在线阅读",
+      "en": "Read online"
+     },
+     "url": "https://long-feeds.github.io/claude-code-book/"
+    },
+    {
+     "label": {
+      "zh": "代码",
+      "en": "Code"
+     },
+     "url": "https://github.com/Long-Feeds/claude-code-book"
+    }
+   ]
+  },
+  {
+   "kind": "writing",
+   "name": {
+    "zh": "《How to Scale Your Model》精读笔记",
+    "en": "Reading Notes: How to Scale Your Model"
+   },
+   "description": {
+    "zh": "读 Google DeepMind《How to Scale Your Model》时自己整理的中文笔记：从「一次权重矩阵乘的算术强度 ≈ 这一批的 token 数」这一个式子出发，推出 roofline 的三个上限、四种集合通信各自的代价、Transformer 的参数 / 算力 / 显存三本账，以及训练怎么切、推理为什么是另一个世界。九节、七张自绘示意图，不镜像原书任何插图，每节末尾直达原书对应章节。",
+    "en": "My own notes from reading Google DeepMind’s How to Scale Your Model, written in Chinese. It starts from a single equation — the arithmetic intensity of a weight matmul ≈ the number of tokens in the batch — and derives roofline’s three ceilings, what each of the four collectives costs, the Transformer’s three budgets (parameters / FLOPs / memory), how training gets sharded, and why inference is a different world. Nine sections, seven diagrams drawn for this page, none of the book’s own figures reproduced, and every section ends with a deep link into the chapter it came from."
+   },
+   "tags": {
+    "zh": [
+     "算术强度",
+     "roofline",
+     "collective 代价模型",
+     "并行切分",
+     "prefill / decode 分离"
+    ],
+    "en": [
+     "Arithmetic intensity",
+     "Roofline",
+     "Collective cost model",
+     "Sharding",
+     "Prefill / decode split"
+    ]
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "在线阅读",
+      "en": "Read online"
+     },
+     "url": "https://lonloop.com/collection/scaling-book-notes/"
+    },
+    {
+     "label": {
+      "zh": "原书（免费公开）",
+      "en": "The book (free, online)"
+     },
+     "url": "https://jax-ml.github.io/scaling-book/"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "name": {
+    "zh": "锈火突击",
+    "en": "RUSTFIRE"
+   },
+   "description": {
+    "zh": "像素风横版射击：一路往右推进，扔手雷、砸铁笼救小螺丝、捡武器，最后打倒齿轮军团的巨型钻颚机。",
+    "en": null
+   },
+   "tags": {
+    "zh": [
+     "横版射击",
+     "像素风",
+     "一关约 3–5 分钟",
+     "支持触屏"
+    ],
+    "en": []
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "开始玩",
+      "en": "Play"
+     },
+     "url": "https://lonloop.com/games/rustfire/"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "name": {
+    "zh": "星陨峡谷",
+    "en": "STARFALL RIFT"
+   },
+   "description": {
+    "zh": "原创 5v5 MOBA：三路兵线、外塔内塔高塔、野区增益和河道巨兽。从六位英雄里选一个，和四个电脑队友推掉对面的水晶。",
+    "en": null
+   },
+   "tags": {
+    "zh": [
+     "MOBA",
+     "5v5 人机对战",
+     "一局约 15–20 分钟",
+     "手机横屏 / 键鼠"
+    ],
+    "en": []
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "开始玩",
+      "en": "Play"
+     },
+     "url": "https://lonloop.com/games/starfall/"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "name": {
+    "zh": "落日狂飙",
+    "en": "SUNDOWN RUSH"
+   },
+   "description": {
+    "zh": "原创 3D 开放世界赛车：在鸣沙岛上自由开，参加公路、环道、山道和越野四种比赛；漂移、险过、飞坡攒连击，超速还会被警车追。",
+    "en": null
+   },
+   "tags": {
+    "zh": [
+     "开放世界赛车",
+     "3D",
+     "警车追逐",
+     "键盘 / 手柄 / 触屏"
+    ],
+    "en": []
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "开始玩",
+      "en": "Play"
+     },
+     "url": "https://lonloop.com/games/sundown/"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "name": {
+    "zh": "露珠庭院",
+    "en": "DEWGUARD"
+   },
+   "description": {
+    "zh": "原创草坪塔防：收集露珠，种下刺球仙、霜铃兰、雷莓等八种守护植物，挡住一波波上了发条的铁皮虫，守住山间的露珠亭。",
+    "en": null
+   },
+   "tags": {
+    "zh": [
+     "塔防",
+     "10 关 + 无尽模式",
+     "一关约 3–6 分钟",
+     "手机横屏 / 鼠标"
+    ],
+    "en": []
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "开始玩",
+      "en": "Play"
+     },
+     "url": "https://lonloop.com/games/dewguard/"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "name": {
+    "zh": "管浪",
+    "en": "BIG WAVE"
+   },
+   "description": {
+    "zh": "3D 巨浪冲浪：压尾减速等浪管罩过来，在管里待得越久分越高，再从浪顶冲出去转体。海浪、天空和人物全部由代码实时算出来。",
+    "en": null
+   },
+   "tags": {
+    "zh": [
+     "冲浪",
+     "3D",
+     "一局约 1–2 分钟",
+     "键盘 / 触屏"
+    ],
+    "en": []
+   },
+   "links": [
+    {
+     "label": {
+      "zh": "开始玩",
+      "en": "Play"
+     },
+     "url": "https://lonloop.com/games/bigwave/"
+    }
+   ]
+  }
+ ],
+ "radar": [
+  {
+   "title": "Awesome AI Motion",
+   "type": "项目",
+   "url": "https://guanmo-ai.github.io/awesome-ai-motion/",
+   "source": "guanmo-ai.github.io",
+   "added": "2026-12-05",
+   "summary": "观默（@guanmo_ai）维护的 AI 动效作品画廊：2,000+ 条用 AI 做出来的动画、交互演示与短片，按产品宣传、知识讲解、短动效、像素与角色、3D 与交互、叙事短片、音乐与歌词分好类，页内直接播放、搜索与筛选；每条链回原帖，不少附了原作者的提示词与源码。整份数据（data/cases.json）随仓库开源，MIT。",
+   "note": "怎么用 · 做视频找风格参考的第一站：挑一条喜欢的，把链接连同「照这个风格讲某某概念」交给 coding agent，让它拆了再仿。"
+  },
+  {
+   "title": "awesome-opus5-5-videos",
+   "type": "项目",
+   "url": "https://github.com/yihui-dev/awesome-opus5-5-videos",
+   "source": "github.com/yihui-dev",
+   "added": "2026-12-05",
+   "summary": "用 Claude Opus 5.5 做出来的爆款视频合集，每条附作者公开的提示词（没公开的附原帖）——全部是让模型把动画写成代码（HTML / Canvas / SVG / Three.js 等），不是视频模型生成的。700+ 条提示词以 prompts/ 与 data/videos.json 开源，其中 400+ 条在姊妹站 Skillry 上有人用同样的提示词重做，原作与重做版并排播放。MIT，1.7 万+ star。",
+   "note": "怎么用 · 抄一段提示词交给自己的 agent 跑，再和原作、Skillry 重做版三方对照——同样的提示词每次出片都不一样，对照着看最能校准预期。"
+  },
+  {
+   "title": "我是如何借助 AI 制作一支长视频的",
+   "type": "阅读",
+   "url": "https://ploto.me/posts/how-i-made-a-long-video-with-ai/",
+   "source": "ploto.me",
+   "added": "2026-12-04",
+   "summary": "Ploto 的长文，完整复盘一支 46 分钟 AI 科普动画怎么做出来。这类动画多半不是视频模型「生成」的，而是 Claude Code 写代码画的：平面走 Canvas / Remotion / Manim，立体用 Python 驱动 Blender，同一时间点每次渲出的画面完全一致，说改哪就只动哪。风格靠拆参考片——先稀疏抽帧过一遍，再按前后帧差把变化快的段落抽密细看。长片按关键帧切段渲染，改哪帧只重渲它两侧的段。人只把守立项、剧本冻结、风格冻结、关键静帧、动画初版、成片放行这几道审阅关，审片另派独立代理或换别家模型挑毛病。文末附了账：30 秒短片约 1,600 万 token，46 分钟长片约 38.9 亿 token。",
+   "note": "为什么收藏 · 「人当导演兼主编、agent 当整个制作组」的完整样本——分段审阅关与跨模型审片，可以直接搬进自建 agent 车队的产出质检。"
+  },
+  {
+   "title": "worktrunk",
+   "type": "工具",
+   "url": "https://github.com/max-sixty/worktrunk",
+   "source": "github.com/max-sixty",
+   "added": "2026-07-27",
+   "summary": "Rust 写的 Git worktree 管理 CLI，专为「同时跑多个 AI 编码 agent」设计：一条命令给每个 agent 开一棵独立 worktree + 分支，各自在自己的工作树里改代码互不踩踏，跑完再合并回主干。6k+ star，官网 worktrunk.dev。",
+   "note": "为什么收藏 · 多 agent 并行开发时的 worktree 编排层——重度用 Claude Code 最先撞到的就是这道墙。"
+  },
+  {
+   "title": "hubo",
+   "type": "项目",
+   "url": "https://github.com/h0ngcha0/hubo",
+   "source": "github.com/h0ngcha0",
+   "added": "2026-07-27",
+   "summary": "把周伯通的「双手互搏」搬进 coding agent：不是一个 agent 自己审自己，而是实现方与审查方两个持久角色在同一会话里对抗——实现方交代码与验证证据，审查方独立只读、只认真实 diff 与证据，回编号成条的 findings；另有协调方在中间传话，把没结掉的意见带进下一轮。循环不会自己提前收工：要么每条 finding 都被 reconcile，要么撞上只有人能拍板的产品 / 需求 / 技术方向问题。此外还有「主审 ↔ 抬杠审」模式，专门打掉误报、补回漏检；两者都必须显式调用，平时的提示词不受影响。形态是挂进 coding agent 的插件 / 技能而非独立工具，Claude Code、Codex、GitHub Copilot CLI、OpenClaw、OpenCode 等各给了一行安装命令。MIT；从首版到 v0.4.6 全部发在 2026-07-25 – 07-29，2026-10-18 核时其后再无新提交，27 star——当思路参照物读，别当在维护的依赖。",
+   "note": "为什么收藏 · 对抗式 self-play review 的思路，可借鉴进自建 agent 车队的 code-review 环节。"
+  },
+  {
+   "title": "LLM Inference Handbook",
+   "type": "阅读",
+   "url": "https://handbook.modular.com/",
+   "source": "handbook.modular.com",
+   "added": "2026-07-23",
+   "summary": "Modular（Mojo 语言 / MAX 推理平台背后的公司）出的开放在线手册，自我定位「技术词典 + 指南 + 参考书」三合一，专治 LLM 推理知识的碎片化——它散在论文、厂商博客、GitHub issue 和 Discord 里，而且大多默认你已经懂半个栈。七大板块：推理基础与指标（TTFT / ITL / TPOT，以及为什么 goodput 比裸吞吐更重要）→ 部署规划（选模型、选 GPU、选推理框架，显存怎么算，Serverless 还是自托管，BYOC 与本地部署）→ 模型准备（量化 / 微调 / 蒸馏）→ 模型交互（OpenAI 与 Anthropic 兼容 API、function calling、结构化输出、MCP）→ 推理优化（continuous batching、chunked prefill、PagedAttention、prefix caching、KV cache offloading、投机解码、prefill-decode 分离、并行策略与推理路由）→ kernel 优化（GPU 架构基础、FlashAttention）→ 基础设施与运维（分布式推理、快速扩缩容、可观测性、多云跨区、成本）。配 20+ 个可上手玩的交互件：批处理策略模拟器、延迟时间线、上下文窗口模拟器、GPU 显存与 KV cache 计算器、Top-p vs Top-k 对比等。Apache-2.0 开源。",
+   "note": "怎么用 · 当体系化查阅书使：先顺着目录读一遍建立全局，之后遇到具体问题（选卡、算显存、要不要上投机解码）再回来查对应章节。对 agent 也友好——任意页面网址后加 .md 就能取 Markdown 原文，站点还提供 llms.txt 全站索引。"
+  },
+  {
+   "title": "LiteLLM",
+   "type": "工具",
+   "url": "https://github.com/BerriAI/litellm",
+   "source": "github.com/BerriAI",
+   "added": "2026-07-21",
+   "summary": "开源 AI 网关：一个 OpenAI 兼容端点接进 100+ 家模型（OpenAI / Anthropic / Gemini / Bedrock / Azure / VertexAI / vLLM / NIM…），内置成本追踪、负载均衡、自动 fallback 与重试、预算与限速、缓存和 guardrails，可当 proxy 自托管。仓库简介那句「Rust core with Python SDK」从 v1.110.0 起兑现在 Router 上：管负载均衡、fallback 与重试的这层 Router 只剩 Rust core，但每次实际调用仍交回 Python 执行。发布版的路由表把 chat completions、embeddings、responses 都留在 Python，必须走 Rust 的只有 OCR、Bedrock 语音转写，以及经 Anthropic、Azure AI、Bedrock 与 Vertex AI 调用 Claude 的 messages 接口（不看 LITELLM_RUST 开关）。选型时，性能仍按 Python 网关评估。以上按 2026-12-02 的上游与发布版 v1.112.0 核过。Google ADK 与 OpenAI Agents SDK 各自仓库里都带着一个 LiteLLM 适配器（LiteLlm / LitellmModel），两家模型厂自己的 agent SDK 都拿它接别家模型。5 万+ star，几乎每天都在更新。",
+   "note": "为什么收藏 · 摆在自建 agent 车队前面做统一模型接入层，和同在这页的 agent-vault 凭证代理天然配套。"
+  },
+  {
+   "title": "OmniRoute",
+   "type": "工具",
+   "url": "https://github.com/cheaper-inference/OmniRoute",
+   "source": "github.com/cheaper-inference",
+   "added": "2026-07-21",
+   "summary": "同样是自托管 AI 网关，但更偏「智能选模型」：本地 proxy + OpenAI 兼容端点，BYOK 聚合数百家 provider（含一批带免费额度的），原生对接 Claude Code / Codex / Cursor / Cline / Copilot；差异化在路由策略（成本优先、剩余额度优先、多模型 + 裁判、实时打分自动选，2026-10-20 核时上游列了 20 种）和内置的 prompt 压缩（与同页收录的 headroom 同路）。MIT，TypeScript，5 万+ star。2026-10-21 仓库从作者个人账号转进赞助方 Cheaper Inference 的组织，这家模型 API 转售商在 OmniRoute 里有一等支持。README 里部分指标偏营销口径、免费额度聚合也较脆弱，按需取用。",
+   "note": "为什么收藏 · 和 LiteLLM 并存的另一半：LiteLLM 是生产级接入基础设施，它是 coding-agent 优先、自带压缩的日用款。"
+  },
+  {
+   "title": "LLM Stats",
+   "type": "工具",
+   "url": "https://llm-stats.com/llm-updates",
+   "source": "llm-stats.com",
+   "added": "2026-07-21",
+   "summary": "模型发布与质量漂移的追踪站：时间线按天列出各家新版本，逐条标出所属机构、是否开源；Quality Changes 面板拿 sigma 归一化对着每个模型自己的基线看，把「悄悄变差」量成数，而不是靠体感。另有横向对比、竞技场，以及 API Provider 的价格 / 延迟 / 上下文上限面板。给 agent 用的入口在 /developer：同一批数据 REST 与 MCP 都开，MCP 侧走一键 OAuth 直接接进 Claude Code / Cursor / Windsurf，不必自己搬 key。上游自报收录 380+ 模型、50+ 基准，并声明分数是 source-verified 而非厂商自报。2026-09-18 核：时间线 392 条发布记录、近 30 天质量面板 0 升 0 降、免费档单日 250 次数据响应。注意数据 API 实际挂在 api.zeroeval.com 域名下，不是本站域名。",
+   "note": "为什么收藏 · 选型阶段的数据源：LiteLLM / OmniRoute 解决「接得上」，这里解决「该接哪个」。"
+  },
+  {
+   "title": "agent-vault",
+   "type": "工具",
+   "url": "https://github.com/Infisical/agent-vault",
+   "source": "github.com/Infisical",
+   "added": "2026-07-07",
+   "summary": "面向 AI agent 的 HTTP 凭证代理 + 保险库，支持 Claude Code、OpenClaw、Hermes 及自建 harness。agent 不再直接持有 API key，改为经 vault 代理鉴权访问，可拦截 prompt injection 导致的密钥外泄。Go 实现，Infisical 出品，2k+ star。2026-11-03 上游在 README 顶部加了声明：这个开源独立版已不再推荐用于任何场景，个人项目也一样，新部署请改用 Infisical 平台内置的 Agent Vault。",
+   "note": "为什么收藏 · 给自建的 agent 车队做统一凭证管理与最小权限。"
+  },
+  {
+   "title": "OpenMontage",
+   "type": "项目",
+   "url": "https://github.com/OpenMontageInc/OpenMontage",
+   "source": "github.com/OpenMontageInc",
+   "added": "2026-06-27",
+   "summary": "号称全球首个开源 agentic 视频制作系统：上游自报 10+ 条流水线、100+ 个生产工具、700+ 个 agent 技能与知识文件，把视频生产整条做成多 agent 自动化流程。收藏当天登上 GitHub Trending 日榜前列（当日新增约 1,674 star），此后一路涨到 5 万+。",
+   "note": null
+  },
+  {
+   "title": "AI Berkshire",
+   "type": "项目",
+   "url": "https://github.com/xbtlin/ai-berkshire",
+   "source": "github.com/xbtlin",
+   "added": "2026-06-26",
+   "summary": "基于 Claude Code 的价值投资研究 Skill 合集：把巴菲特、芒格、段永平、李录四位的方法论结构化成多 Agent 并行 + 对抗式投研，主打「一个人 + Claude = 一个投研团队」。1.5 万+ star。README 自报的实盘收益附有免责声明，姑且参考。",
+   "note": "为什么收藏 · 拆它的 skill 结构，喂给自己的投研管线。"
+  },
+  {
+   "title": "Flue",
+   "type": "框架",
+   "url": "https://github.com/withastro/flue",
+   "source": "github.com/withastro",
+   "added": "2026-06-26",
+   "summary": "Astro 团队开源的 TypeScript agent harness，自我定位「不是又一个 SDK」：session、tools、SKILL.md 技能、sandbox、subagents、durable execution 全部内置，模型直接写成 anthropic/claude-sonnet，可本地 CLI 跑也可部署到 runtime。8k+ star。",
+   "note": "为什么收藏 · 多 agent 编排的 TS 原生底座参考，和 Omnigent 对照着看。"
+  },
+  {
+   "title": "headroom",
+   "type": "工具",
+   "url": "https://github.com/headroomlabs-ai/headroom",
+   "source": "github.com/headroomlabs-ai",
+   "added": "2026-06-19",
+   "summary": "AI Agent 的「上下文压缩层」：prompt、工具输出、日志、RAG、对话历史送进 LLM 之前先压一道，答案不变。上游自带一份种子固定、可离线复跑的基准，2026-09-06 核时 agent 场景省 21%–57%（代码搜索最低，SRE 事故排查最高）；重复的 JSON 数组与日志行另算，上游自述能到 90%。接入方式——库调用、本地 proxy 零改码、headroom wrap 一键包裹（Claude Code / Codex 等；Cursor 上游标的是「手工配置」，仍要自己填 base URL）、MCP server。实现是 Python 编排 + Rust 引擎：统计分析器判定 JSON 数组可压性后做抽取式 k-split、AST 级代码压缩、可逆压缩（原文落本地、prompt 里只留 hash 标记，模型要时再取回）、以及护住 provider KV-cache 前缀的告警器。Apache-2.0，6 万+ star。",
+   "note": null
+  },
+  {
+   "title": "VoxCPM2",
+   "type": "项目",
+   "url": "https://github.com/OpenBMB/VoxCPM",
+   "source": "github.com/OpenBMB",
+   "added": "2026-06-15",
+   "summary": "OpenBMB（MiniCPM 团队）开源的 2B 参数 Tokenizer-Free TTS，扩散自回归架构：支持 30 语种 + 自动语种识别、用自然语言描述做「声音设计」、可控音色克隆（情感 / 语速 / 表达）、48kHz 录音棚级音质，4090 上 RTF≈0.3 实时流式。Apache-2.0，代码与权重全开源，3 万+ star。",
+   "note": null
+  },
+  {
+   "title": "Omnigent",
+   "type": "框架",
+   "url": "https://github.com/omnigent-ai/omnigent",
+   "source": "github.com/omnigent-ai",
+   "added": "2026-06-14",
+   "summary": "Databricks AI 团队、Neon 与社区贡献者共同开源的多 agent meta-harness（Apache-2.0）：统一界面架在 Claude Code、Codex、Pi 及自定义 agent 之上，用「策略」而不是 prompt 做管控，live session 跨终端 / Web / 手机同步并支持实时协作；可以只跑在自己机器上，也可以把会话放进 Modal、E2B、Daytona 等云沙箱，不必一直开着电脑。",
+   "note": "为什么收藏 · 做「不止 Claude Code」的多 agent 系统时，可复用的编排、管控与跨端协作底座。"
+  },
+  {
+   "title": "Phistory",
+   "type": "工具",
+   "url": "https://phistory.cc",
+   "source": "phistory.cc",
+   "added": "2026-06-14",
+   "summary": "自动归档各家 agent CLI / coding harness（Claude Code、Codex、OpenClaw、Hermes、Kimi、opencode、Pi 等）每个版本的 system prompt 快照与 diff，可逐版本对比提示词和 tool schema 的演变。右上角的「Trace」视图更易读。研究 coding agent 内部机制、追 Claude Code 提示词变更时很趁手。",
+   "note": null
+  },
+  {
+   "title": "Stanford CS25 V6：从表示学习到世界模型",
+   "type": "阅读",
+   "url": "https://www.youtube.com/watch?v=GBd7iuJkW08",
+   "source": "youtube.com",
+   "added": "2026-06-14",
+   "summary": "斯坦福公开课 Transformers United V6 的一讲（2026-04-09，Brown 大学 Hazel Nam & Lucas Maes 主讲，约 71 分钟）：世界模型如何从「重建」转向「隐空间预测」（JEPA）。课程主页 web.stanford.edu/class/cs25。",
+   "note": null
+  },
+  {
+   "title": "Trellis",
+   "type": "框架",
+   "url": "https://github.com/mindfold-ai/Trellis",
+   "source": "github.com/mindfold-ai",
+   "added": "2026-06-12",
+   "summary": "给 Claude Code、Codex、Cursor 等 coding agent 装一层「留在仓库里的工程约束」：约定、任务与记忆都写进仓库根下的 .trellis/——spec/ 存团队约定，每次会话按需注入、不必重复交代；tasks/ 存任务的 PRD、实现与评审上下文和状态；workspace/ 的 journal 记住上次干到哪。三者都随仓库走，一个人调顺的规矩全队可用。干活时是一条带闸的循环，每段自动调起对应的 skill 或子 agent：brainstorm 一次只问一个问题问出 PRD → implement 照 PRD 写代码、不替你 git commit → check 拿 diff 对着 spec 复核并跑 lint / 类型检查 / 测试、能自修就自修 → finish 把这轮新学到的规矩回写进 spec。另有 trellis ablate / restore，能把项目里 Trellis 的那套整体临时摘掉再精确还原，上游给的用法就是拿它做「用 / 不用」的对照。AGPL-3.0，1.4 万+ star。",
+   "note": null
+  },
+  {
+   "title": "Agentic Engineering Patterns",
+   "type": "阅读",
+   "url": "https://simonwillison.net/guides/agentic-engineering-patterns/",
+   "source": "simonwillison.net",
+   "added": "2026-06-12",
+   "summary": "Simon Willison 的开放在线书：如何用好 Claude Code、Codex 这类 coding agent，拿到可靠、可维护、能上线的结果。核心立场很明确——Agentic Engineering ≠ Vibe Coding。作者开篇帖里说的是「希望每周加 1–2 章」；实际节奏是 2 月底起四周内密集写出 15 章，此后到 2026-09-04 只在 4 月补过 1 章。当已成型的参考书读，别当追更中的连载。上面这个节奏原数自每章页脚的 Created 日期，上游已在 2026-09-17 核时撤掉页脚；改用每章仍带的 og:updated_time 复核——「改过」不会早于「写出来」，据此仍能框住分布：2026-09-24 实测 15 章的最后改动都停在 3 月 21 日及以前、另一章停在 4 月 18 日，与上面两个数相符；且快照之后无一章被动过。",
+   "note": null
+  },
+  {
+   "title": "去 Reddit 看副业的「过程与复盘」",
+   "type": "阅读",
+   "url": "https://x.com/NoraX2026/status/2064644357374833098",
+   "source": "x.com",
+   "added": "2026-06-12",
+   "summary": "一个我实测下来方向性成立的观察：Reddit 的投票制 + 没有粉丝关注机制，天然难长出引流经济，所以副业内容更偏过程、细节、失败与复盘。r/juststart 的月榜几乎全是 journey 帖（「affiliate 站 6 周只赚 €19，下一步？」「建站第 18 个月日志」）。",
+   "note": "怎么用 · 直接进 r/juststart、r/EntrepreneurRideAlong 按 top / month 排；泛区水帖偏多，且营销号也在涌入，老帖普遍比新帖可信。"
+  },
+  {
+   "title": "MoneyPrinterTurbo",
+   "type": "项目",
+   "url": "https://github.com/harry0703/MoneyPrinterTurbo",
+   "source": "github.com/harry0703",
+   "added": "2026-06-09",
+   "summary": "给一个主题或关键词，整条短视频流水线自己跑完：AI 写脚本 → 配音 → 匹配素材 → 生成字幕 → 配乐 → 合成成片，竖屏 / 横屏 / 方形都出，还能一键发到 TikTok、Instagram、YouTube Shorts。每一段都可换件：脚本模型接 Kimi、Claude、Gemini 等，也认 OpenRouter、Ollama、LiteLLM 这类网关；素材自己传或取 Pexels、Pixabay 的免费库存，也能走文生视频；配音有免费的 Edge TTS 打底。入口里 AI Agent 和 WebUI、API、CLI 并排——把一份 SKILL.md 的地址丢给能读技能文档的 agent，装环境、填配置、出片全都由它自己做完。MIT，12 万+ star；本段描述按 2026-11-26 的上游 README 核过，当时最近一版是 2026-11-23 发的 v1.3.11。自述页里穿插了不少赞助与推广链接，挑接入方式时留个心。",
+   "note": "为什么收藏 · 脚本 / 配音 / 素材 / 字幕 / 配乐 / 发布每一段都能单独换件，是这条链上最完整的公开参照物；而「把一份 SKILL.md 丢给 agent、让它自己跑完」正是这页在追的那条线。"
+  },
+  {
+   "title": "Claude Code 作者的 28 分钟 Prompting 实战教程",
+   "type": "阅读",
+   "url": "https://x.com/precisox/status/2063286718480949499",
+   "source": "x.com",
+   "added": "2026-06-09",
+   "summary": "来自 Claude Code 作者本人的实战讲解：CLAUDE.md 该怎么写、记忆快捷方式怎么用、如何跑并行会话。",
+   "note": null
+  }
+ ],
+ "collection": [
+  {
+   "slug": "scaling-book-notes",
+   "title": "把大模型跑起来要算几笔账：《How to Scale Your Model》精读笔记",
+   "type": "读书笔记",
+   "authorship": "own",
+   "url": "https://lonloop.com/collection/scaling-book-notes/",
+   "added": "2026-08-25",
+   "summary": "一个式子撑起半本书：权重矩阵乘的算术强度约等于这一批的 token 数——模型多大都约掉了。而芯片需要两三百才不空转。理解了这一条，roofline、GQA、continuous batching、投机解码、prefill/decode 分离，全都是同一个约束下的不同解法。非译文，是我自己的理解与取舍，每节附原书对应章节直达链接。",
+   "original": {
+    "title": "How to Scale Your Model: A Systems View of LLMs on TPUs",
+    "author": "Jacob Austin、Sholto Douglas、Roy Frostig、Anselm Levskaya、Charlie Chen、Sharad Vikram、Federico Lebron、Peter Choy、Vinay Ramasesh、Albert Webson、Reiner Pope",
+    "source": "Google DeepMind · 2025",
+    "published": null,
+    "url": "https://jax-ml.github.io/scaling-book/",
+    "available": true,
+    "notice": "这不是译文。这是我自己读完之后写的一份中文笔记——概念、推导和取舍都用我自己的话重新讲了一遍，组织顺序也是我自己的，不对应原书章节。物理事实与公式（带宽、算术强度、6ND、KV cache 大小之类）本身不受版权保护，可以自由复述；但原书的行文、图表与习题不在这里。 因此本页不镜像原书任何插图，也不逐节转录。每一节末尾都有「⟶ 原书对应章节」的直达链接，想读原汁原味的、想做习题的、想看图的，请直接点过去读英文原书——它免费、公开、写得比这份笔记好得多。 原书版权归 Google DeepMind 与各位作者所有。学术引用请用：Austin et al., “How to Scale Your Model”, Google DeepMind, online, 2025."
+   },
+   "text": "**一句话概括：**这本书讲的是「一个模型跑在真实硬件上，时间到底花在哪」。它的价值不在于教你调参，而在于让你**在写代码之前就能用纸笔估出**：这次训练要多少卡、跑多少天；这个模型自己部署要多少显存、能扛多少并发；某个想法是不是根本不可能快起来。我读下来最大的收获是发现**整本书几乎可以由一个式子推出来**——所以这份笔记就从那个式子开始讲。\n\n先约定九个词\n\n这几个词后面每一节都会用到，先在这里说清楚，正文里就不重复解释了。已经熟的可以直接跳过。\n\n**token**\n\n模型处理文字的最小单位，大致相当于一个词或半个词（中文通常一两个字一个）。模型不是一个字一个字读，而是一个 token 一个 token 读。\n\n**参数 / 权重**\n\n模型里训练出来的那一大堆数字，本质是很多个矩阵。「70B 模型」就是说它有 700 亿个这样的数。**权重是死的、固定的**，每次推理都得把它读一遍。\n\n**激活**\n\n数据流过模型时产生的**中间结果**。权重是固定的，激活是随着输入变的——你问的问题不同，激活就不同。\n\n**梯度**\n\n训练时算出来的「这个参数该往哪个方向调、调多少」。**只有训练有梯度，推理没有。**\n\n**FLOPs**\n\n浮点运算次数，就是「做了多少次加减乘除」。`FLOP/s`（带斜杠）是每秒能做多少次，衡量芯片多能算。\n\n**带宽**\n\n每秒能搬多少字节数据。注意它和算力是**两回事**：芯片能算得飞快，但数据喂不进来照样干等——这份笔记基本就是在讲这件事。\n\n**显存 / HBM**\n\n显卡上的内存，模型权重就住在这儿。HBM 是它的技术名（高带宽内存）。容量决定你**能不能**跑，带宽决定**跑多快**。\n\n**batch / 并发**\n\n一次同时处理多少条数据。训练时叫 batch（批大小），推理时更常说「并发」——同时在伺候多少个用户。**这个数是全篇的主角。**\n\n**bf16**\n\n一种数字格式，**每个数占 2 字节**。模型现在基本都用它存权重，所以「70B 参数」≈「140 GB」。后面所有字节数都按它算。\n\n## 0. 先说结论：那个式子\n\n做一次**权重矩阵乘**（模型里最主要的运算：把输入的一批数据乘上一个权重矩阵，Transformer 里绝大部分时间都花在这上面）：输入是 `B` 个 token 的激活 `[B, D]`（`B` 行 `D` 列的一张表），权重是 `[D, F]`。\n\n- **算力开销**：每个输出元素要做 `D` 次**乘加**（乘一下再加到累计值上，矩阵乘就是由一堆乘加组成的），一次乘加算 2 FLOPs，输出有 `B×F` 个元素 → 共 `2·B·D·F` FLOPs。\n- **搬运开销**：bf16 下每个数 2 字节。要搬的是激活 `2BD`、权重 `2DF`、结果 `2BF` 字节。（「搬运」指把数据从显存挪到芯片的计算单元里——**数据不搬过去，芯片就没法算**。）\n\n推理解码时 `B` 通常远小于 `D` 和 `F`，权重那一项 `2DF` 完全压倒另外两项。于是**算术强度**（arithmetic intensity，每搬运一字节能摊到多少次浮点运算）就是：\n\n`I = 2·B·D·F / (2·D·F) = B`\n\n（图注）算术强度 = 算力开销 ÷ 搬运开销。解码时权重那块的搬运量压倒另外两块，一约分只剩 `B`。这张图是这份笔记的地基，后面每一节都在用它。\n\n这个结果干净得有点吓人：**一次权重矩阵乘的算术强度，约等于你这一批喂进去的 token 数**。`D` 和 `F` 全约掉了——模型多大根本不影响这个比值。\n\n为什么这件事重要？因为每块加速器都有一个**临界算术强度** `I* = 峰值算力 ÷ 内存带宽`。低于它，芯片在等内存；高于它，芯片在算数。把公开规格代进去：\n\n**表 1 · 几款加速器的临界算术强度（bf16 稠密峰值 ÷ HBM 带宽，厂商公开规格，取整）**\n\n| 芯片 | bf16 峰值 | HBM 带宽 | `I*`（FLOPs/字节） |\n| --- | --- | --- | --- |\n| NVIDIA A100 80GB | 312 TFLOP/s | 2.0 TB/s | ≈ 156 |\n| NVIDIA H100 SXM | 990 TFLOP/s | 3.35 TB/s | ≈ 295 |\n| TPU v5e | 197 TFLOP/s | 820 GB/s | ≈ 240 |\n| TPU v5p | 459 TFLOP/s | 2.76 TB/s | ≈ 166 |\n\n数量级都在**一两百到三百**。结合上面那个 `I ≈ B`，直接得到一条可以贴在显示器上的经验法则：\n\n> **喂给一次矩阵乘的 token 数如果不到两三百，你买的算力就基本是浪费的——芯片大部分时间在等 HBM。**\n\n后面所有内容——为什么要 batching、为什么 GQA 能救命、为什么 decode 比 prefill 难十倍、为什么会有 continuous batching 和投机解码——**全都是这一条的推论**。这也是我认为这本书最值钱的地方：它把一堆看起来互不相干的工程 trick，还原成同一个约束下的不同解法。\n\n[⟶ 原书对应章节：Part 1 · All About Rooflines](https://jax-ml.github.io/scaling-book/roofline/)\n\n## 1. Roofline：三个上限，不是一个\n\n「性能」这个词太糊，roofline 模型把它拆成三个各自独立的物理上限：\n\n1. **算力上限**：芯片每秒能做多少次浮点运算（OPs/s）。\n2. **带宽上限**：每秒能在内存和计算单元之间搬多少字节（bytes/s）。\n3. **容量上限**：总共能放下多少字节（bytes）。\n\n前两个决定**快不快**，第三个决定**能不能跑**。一个**算子**（operator，指一次具体的运算，比如「一次矩阵乘」「一次加法」「一次 LayerNorm」——模型就是由成千上万个算子串起来的）的实际耗时是\n\n`T ≈ max( FLOPs ÷ 峰值算力 , 字节数 ÷ 带宽 )`\n\n取 `max` 而不是相加，是因为现代芯片能让搬运和计算重叠——理想情况下慢的那个把快的那个完全遮住。画成图就是一条折线：横轴算术强度，左半段是斜率为带宽的上升直线（**访存受限**），右半段是算力峰值的水平线（**算力受限**），拐点就是 `I*`。\n\n（图注）示意图，两轴都是对数，点的位置只表示量级关系。同一块芯片上，`B=1` 的解码和训练差着两三个数量级的利用率——差别不在芯片，在你喂了多少 token。\n\n### 为什么矩阵乘幸运，逐元素运算不幸\n\n把常见算子的算术强度排一排，差距是数量级级别的：\n\n**表 2 · 常见算子的算术强度量级（bf16）**\n\n| 算子 | 算术强度 | 结论 |\n| --- | --- | --- |\n| 逐元素加 / 乘 | `≈ 1/6`（读两个写一个 = 6 字节换 1 FLOP） | 永远访存受限 |\n| 激活函数、LayerNorm | `O(1)` | 永远访存受限 |\n| 权重矩阵乘（batch `B`） | `≈ B` | 取决于 batch |\n| 方阵乘 `N×N` | `≈ N/3` | `N` 够大就算力受限 |\n\n逐元素运算（对每个数各做各的，比如整个张量统一加个数、统一过一遍激活函数）的强度是个**不随规模变化的小常数**——**张量**（多维数组，模型里的数据和权重都以这个形式存在）放大一万倍，它照样是 1/6。这就是**算子融合**（fusion）唯一的存在理由：把 `norm → matmul → activation → 残差` 这一串融成一个 **kernel**（在芯片上实际跑起来的一段计算程序），中间结果留在片上不落 HBM，几个访存受限的小算子就被合并进一次搬运里。你在 XLA / torch.compile（两个深度学习编译器，分别来自 JAX/TensorFlow 阵营和 PyTorch）里看到的绝大部分优化，本质都是在做这件事。\n\n### 用它来否定想法\n\nroofline 最实用的用法其实是**快速证伪**。任何「我加个轻量模块应该不影响速度」的直觉，都可以先算一下这个模块要搬多少字节：如果它是逐元素的、又要完整读写一遍激活，那它的耗时就等于「激活字节数 ÷ 带宽」，跟它算得多不多毫无关系。很多「理论上只增加 2% FLOPs」的改动，实测掉速 30%，原因都在这。\n\n[⟶ 原书对应章节：Part 1 · All About Rooflines](https://jax-ml.github.io/scaling-book/roofline/)\n\n## 2. 硬件的心智模型：为什么长这样\n\n### 脉动阵列：把 I* 撑高的代价\n\nTPU 的核心是 **MXU**（矩阵乘单元），一个典型 128×128 的**脉动阵列**：数据从一边流进去，在阵列里逐级传递、每经过一个单元做一次乘加，从另一边流出结果。它的好处是一个数据一旦进来，会被**复用上百次**而不需要重新访存——这正是把算术强度撑到几百的硬件基础。\n\n代价是它**只擅长矩阵乘**。所以芯片旁边还得配一个 **VPU**（向量单元）处理激活、归一化这些逐元素的活。你的模型里但凡有 MXU 干不了的形状，就得掉到 VPU 上跑，算力差着一两个数量级。这解释了为什么「维度对齐到 128 的倍数」这种听起来很迷信的建议是真有效的——形状不对齐，阵列就有一部分在空转。\n\n### 内存层级：真正的战场\n\n从快到慢大致是：**寄存器 → 片上 SRAM（TPU 叫 VMEM，GPU 叫 SMEM/L2）→ HBM → 主机内存 → 别的机器**。每往下一级，容量涨一两个数量级，带宽掉一个数量级。\n\n这几个名字听着唬人，其实就是**离计算单元的远近**：寄存器紧挨着计算单元、快到几乎不要钱但只放得下几个数；**SRAM** 是刻在芯片上的高速小内存（TPU 管自己那块叫 VMEM，GPU 叫 SMEM 或 L2 缓存），几十 MB；再往外才是显存 HBM，几十上百 GB 但慢得多。可以类比成**手边 → 桌上 → 书架 → 仓库**。\n\n（图注）容量和带宽是反着走的。所有高性能 kernel 都在做同一件事：**把数据切成能塞进上面两层的 tile，搬一次，把能做的算全做完**。FlashAttention 快，不是因为 FLOPs 少，而是因为它没让 `S×S` 那个中间结果掉到 HBM 这一层。\n\n所有高性能 kernel 的写法都是同一套路：**把数据切成能塞进片上 SRAM 的 tile（小块），搬一次，在上面把所有能做的计算全做完，再搬下一块**。**FlashAttention**（一种被普遍采用的注意力加速实现）之所以快，不是因为它减少了 FLOPs（它反而增加了一点重算），而是因为它避免了把 `S×S` 那张**注意力矩阵**写回 HBM——序列有 `S` 个 token，每个 token 都要和其它所有 token 算一次相关度，于是中间会产生一张 `S×S` 的大表；序列一长这张表大得吓人（`S=8192` 时单头就是 6700 万个数）。FlashAttention 把它拆成小块、一直留在片上算完，从不整张落地。这是 roofline 思维最漂亮的一次应用：**用更多的算力换更少的搬运，在访存受限的区域里是稳赚的**。\n\n### 芯片之间：环面（torus）与树\n\n单芯片放不下模型，就得连起来。这里 TPU 和 GPU 走了两条不同的路，理解这个差别对选并行策略很关键。先解释两个词：**环面（torus）**是把芯片排成网格、再把每一行每一列的**首尾接起来**形成的环状结构（想象一张纸卷成筒、再把筒的两头接成甜甜圈），好处是任意两点之间的最远距离被砍掉一半、而且没有「边缘节点」；**NVLink** 是 NVIDIA 用来连同一台机器内几张卡的高速专线，**InfiniBand** 则是连不同机器的网络，后者比前者慢一个数量级。\n\n**表 3 · 两种互联拓扑的性格差异**\n\n| 维度 | TPU Pod（2D/3D 环面） | GPU 集群（节点内全连 + 节点间网络） |\n| --- | --- | --- |\n| 连接方式 | 每芯片只连上下左右邻居，边缘绕回 | 节点内 NVLink 全互联，节点间 InfiniBand/以太网 |\n| 带宽分布 | 相对**均匀**，没有断崖 | **陡峭**：节点内极快，出了节点掉一个数量级 |\n| 扩展性 | 加芯片同时加链路，对分带宽随规模增长 | 受限于网络层级与收敛比 |\n| 对策略的影响 | 大规模集合通信代价可预测 | 必须把重通信的并行方式**关在节点内** |\n\n（图注）这张图解释了为什么并行策略不能照搬：GPU 上那条橙色的细线是硬约束，**重通信的张量并行必须关在节点内**；TPU 的环面上没有这条线，更多是在一整片连续 mesh 上切维度。\n\n环面的关键性质是**没有「跨节点」这个断崖**。GPU 集群上你必须精心设计「什么并行放节点内、什么放节点外」，而 TPU 上更多是在一个连续的 mesh 上切维度。这也是为什么同一套并行策略从 GPU 挪到 TPU（或反过来）常常要重新调——不是软件问题，是拓扑性格不同。\n\n[⟶ 原书对应章节：Part 2 · How to Think About TPUs](https://jax-ml.github.io/scaling-book/tpus/) ｜ [Part 12 · How to Think About GPUs](https://jax-ml.github.io/scaling-book/gpus/)\n\n## 3. 通信的代价模型：四个集合操作\n\n一旦模型被切到多个芯片上，就需要**集合通信**（collective）把碎片拼回去——指的是「一群设备一起参与的、有固定套路的数据交换动作」，跟点对点发消息不同，它是全体同时进场的。只要记住四个，以及一条反直觉的结论。\n\n**表 4 · 四个集合操作（V = 完整数据体积，N = 设备数，W = 单链路带宽）**\n\n| 操作 | 做什么 | 环形算法耗时 |\n| --- | --- | --- |\n| AllGather | 每人有 `1/N`，最后每人都有全部 | `≈ V/W` |\n| ReduceScatter | 每人有全量，求和后每人留 `1/N` | `≈ V/W` |\n| AllReduce | = ReduceScatter + AllGather | `≈ 2V/W` |\n| AllToAll | 每人给每人发一份不同的数据 | `≈ V/W` 量级 |\n\n反直觉的结论在耗时那一列：**`N` 不在里面**。环形算法分 `N-1` 步，每步只传 `1/N` 的数据，乘起来 `N` 就约掉了。也就是说 **AllReduce 的代价只取决于数据体积，几乎不取决于有多少台机器参与**。这是数据并行能扩到上万卡的根本原因——否则每加一倍机器通信翻一倍，几百卡就到头了。\n\n**▸展开：为什么加机器不加通信时间？用 4 台机器走一遍**\n\n这个结论第一次看几乎不可信——「大家都要拿到全部数据，人越多不是越慢吗？」**关键在于「每人只负责一小段」。**设有 4 台机器，每台手里有一份 `V` 字节的梯度，目标是让每台最后都拿到**四份相加**的结果。\n\n先把每台机器的 `V` 切成 4 小块，编号 ①②③④。机器排成一个圈，每台只跟右邻居说话。\n\n**第一阶段：ReduceScatter（边传边加）。**第 1 拍，机器 A 把自己的①传给 B，B 收到后加到自己的①上；同时 B 把②传给 C、C 把③传给 D、D 把④传给 A——**四条线同时在用，谁也没闲着**。第 2 拍、第 3 拍重复这个动作。3 拍之后，每台机器手上都有**某一块的完整总和**（比如 D 手里的①已经是四台的①加在一起了）。\n\n**第二阶段：AllGather（把结果转一圈）。**现在每台各有一块正确答案，再沿着圈传 3 拍，每台就集齐了四块。\n\n现在算账。**每一拍只传一小块，也就是 `V/4`。**两个阶段各 3 拍，共 6 拍，每台机器总共发出 `6 × V/4 = 1.5V` 字节，约等于 `2V`。\n\n换成 100 台呢？切成 100 块，每阶段 99 拍——**拍数变多了，但每拍传的东西小了 100 倍**。总量还是 `2 × 99/100 × V ≈ 2V`。这就是 `N` 约掉的原因：**机器数同时出现在分子（拍数）和分母（每拍大小）上。**\n\n另一个容易忽略的点：**所有链路是并行工作的**。不是一台机器吭哧吭哧发给所有人，而是每台都只跟邻居收发，全场的线同时在跑。所以决定墙上时间的是「每台设备要吐出多少字节 ÷ 它那条线的带宽」，跟总人数无关。\n\n这也顺带解释了为什么 **AllReduce ≈ 2V** 而 AllGather 和 ReduceScatter 各是 `V`——因为 AllReduce 就是上面那两个阶段拼起来的。\n\n（现实里 `N` 还是会通过两个次要因素影响耗时：**延迟项**——每一拍都有固定的启动开销，拍数多了就累积；**拓扑跳数**——数据要多绕几个芯片。消息很小的时候这两项会冒头。但对训练里那些几百 MB 的梯度块，上面的体积项完全主导。）\n\n算并行策略的通信开销时，我习惯只问两个问题：**每一步要过线的字节是多少？它正比于参数量还是正比于 token 数？**下一节会看到，这个区分直接决定了策略怎么组合。\n\n[⟶ 原书对应章节：Part 3 · Sharded Matrices and How to Multiply Them](https://jax-ml.github.io/scaling-book/sharding/)\n\n## 4. Transformer 的三本账\n\n要估任何东西，先得会算这三笔。先说记号——Transformer 由 `L` 个结构相同的**层**堆起来，每层里有**注意力**和 **FFN**（前馈网络，就是两个连着的矩阵乘）两个部件：\n\n- `D` = **隐藏维度**：每个 token 在模型内部被表示成一个多长的数字向量。常见 4096、8192。**这是模型「宽度」。**\n- `F` = **FFN 中间维度**：FFN 内部先把 `D` 撑宽到 `F` 再压回来，通常 `F ≈ 4D`。\n- `L` = **层数**，模型「深度」。70B 级别通常 80 层。\n- `S` = **序列长度**：这次处理多少个 token（就是俗称的「上下文长度」）。\n- `B` = **batch**：同时处理多少条序列。\n\n### 第一本：参数量\n\n每层里，注意力的 **Q/K/V/O 四个投影**各是 `D×D`，共 `4D²`（**投影**就是「乘一个矩阵把向量变成另一个向量」；Q/K/V/O 分别叫 query、key、value、output，下面会讲它们干嘛的）；FFN 上下投影是 `2DF`，用 **SwiGLU** 这类**门控结构**（多用一个矩阵算出一组「闸门」系数去缩放另一路的输出，效果更好但多一个矩阵）则是 `3DF`。取常见的 `F ≈ 4D`（门控结构通常把 `F` 缩到 `8D/3` 以保持参数量不变），每层大约 `12D²`，全模型 `≈ 12LD²`，另加**词表嵌入** `V·D`（把每个词映射成向量的那张查找表，`V` 是词表大小，通常十几万）。\n\n### 第二本：训练算力，也就是 6ND\n\n这个著名的估算可以两行推出来。训练一步分**前向**（把数据喂进去算出答案）和**反向**（从答案的误差倒推回去，算出每个参数该怎么调）两趟。前向时每个参数对每个 token 参与一次乘加 = **2 FLOPs**；反向要算两个梯度（一个是「误差该继续往前一层传多少」，一个是「这个参数本身该调多少」），工作量约是前向的两倍 = **4 FLOPs**。合计**每参数每 token 约 6 FLOPs**：\n\n`训练总算力 ≈ 6 × 参数量 × 训练 token 数`\n\n拿它估一次真实训练：70B 模型、15T token → `6 × 70e9 × 15e12 ≈ 6.3e24` FLOPs。假设 8192 张 H100、MFU（实际算力利用率）40%：`8192 × 990e12 × 0.4 ≈ 3.2e18` FLOP/s。两者一除，**约 23 天**。用一个信封背面就得到了和公开报告同量级的答案——这就是这本书想教给你的能力。\n\n注意 `6ND` 不含注意力里那两个 `S×S` 的矩阵乘，它们是 `O(S²)` 的。序列短时可以忽略，序列一长就会反超 FFN 成为主项——长上下文训练贵得不成比例，根子在这。\n\n### 第三本：显存，以及 KV cache 为什么是主角\n\n**▸展开：注意力在干什么，以及 KV cache 是从哪冒出来的**\n\n要理解为什么 KV cache 是显存大户，得先知道注意力这一步在算什么。\n\n**注意力要解决的问题是：**模型读到「它」这个字时，得知道这个「它」指的是前面哪个东西。所以每个 token 都要回头看看前面所有 token，挑出跟自己相关的。\n\n具体做法是给每个 token 算三个向量，各由一个权重矩阵乘出来：\n\n- **Q（query，查询）**：我想找什么样的信息。\n- **K（key，键）**：我这里有什么样的信息，用来被别人匹配。\n- **V（value，值）**：如果别人匹配上我了，我实际交出去的内容。\n\n可以类比查字典：拿你的 **Q** 去和前面每个 token 的 **K** 逐个比对，算出一串「相关度打分」；打分高的说明相关，然后按这个分数**加权平均**它们的 **V**，就是这个 token 注意力的输出。前面提到那张 `S×S` 的大表，装的就是「每个 token 对每个 token 的打分」。\n\n**现在关键的一步来了。**生成第 500 个 token 时，你需要前面 499 个 token 的 K 和 V。但——**第 3 个 token 的 K 和 V，只取决于第 3 个 token 自己**，跟你现在生成到第几个毫无关系。也就是说它们**算过一次之后永远不会变**。\n\n那每生成一个字就把前面几百个 token 的 K、V 重算一遍，就是纯粹的浪费。**于是干脆把它们存下来——这就是 KV cache。**名字很直白：缓存起来的 K 和 V。\n\n代价是它**会一直长**：每多生成一个 token 就往里追加一份，每多接一个并发用户就多一整份。所以它和权重完全不同——**权重是固定的 140 GB，KV cache 是随着「聊多久 × 多少人在聊」线性膨胀的**。长上下文服务真正的显存压力全在这儿。\n\n还有一个细节：注意力不是只做一遍，而是分成多个**头**（head）并行做，每个头关注不同类型的关系，各自有自己的 Q、K、V。所以 KV cache 要按**头数**再乘一遍——下面公式里的 `H_kv` 和 `d_head`（每个头的向量长度）就是这么来的。\n\n推理时显存分两块：**权重**（固定，bf16 下 = 2 × 参数量字节）和 **KV cache**（随并发和上下文线性增长）。后者每 token 的大小是：\n\n`2（K 和 V）× L × H_kv × d_head × 2 字节`\n\n关键是 `H_kv`——KV 头的数量。**MHA**（multi-head attention，多头注意力，最原始的做法）里每个头都有自己的 K 和 V，所以它等于总头数；**GQA**（grouped-query attention，分组查询注意力）让**好几个 Q 头共用同一组 K/V**——查询还是各查各的，但被查的那份「资料」共享，于是要缓存的东西成倍减少，效果几乎没损失。这个数就掉下来了。以 Llama-3-70B 的配置（`L=80`，64 个 Q 头，`H_kv=8`，`d_head=128`）实算：\n\n**表 5 · GQA 对 KV cache 的影响（按 Llama-3-70B 结构，bf16）**\n\n| 方案 | KV 头数 | 每 token | 8K 上下文单条 |\n| --- | --- | --- | --- |\n| 若用 MHA | 64 | 2.5 MiB | 20 GiB |\n| 实际用 GQA | 8 | 320 KiB | 2.5 GiB |\n\n8 倍差距。在 8×H100（640 GB）上：权重占 140 GB，剩下约 500 GB 全给 KV，**能装下约 190 条 8K 并发**；换成 MHA 只剩 23 条。GQA 不是什么精度上的小让步，它是**让长上下文服务在经济上成立的前提**。\n\n[⟶ 原书对应章节：Part 4 · All the Transformer Math You Need to Know](https://jax-ml.github.io/scaling-book/transformers/)\n\n## 5. 训练怎么切：五种切法与它们的账单\n\n核心矛盾很简单：**单卡放不下，多卡要通信。**每种并行都是在「省多少显存」和「多花多少通信」之间选一个点。\n\n先用一句话说清五种切法各自在切什么——**它们的区别就是「拿刀往哪个方向砍」**：\n\n- **数据并行（DP）**：模型不切，每张卡都放一整份，**切的是数据**。四张卡各算四分之一的数据，算完把梯度对一下。\n- **完全分片（FSDP / ZeRO-3）**：**切参数**。每张卡只存模型的四分之一，谁要用到哪部分，临时找大家要过来拼齐，用完就扔。省显存最狠。\n- **张量并行（TP）**：**把单个矩阵横着或竖着劈开**，四张卡各算一块，拼起来才是完整结果。\n- **流水并行（PP）**：**切层**。第 1 张卡算前 20 层，算完把结果传给第 2 张卡接着算——像工厂流水线。\n- **专家并行（EP）**：只有 **MoE**（mixture of experts，混合专家：模型里养着一堆「专家」小网络，每个 token 只激活其中一两个，从而参数很多但计算不多）模型才有，**切的是专家**，每张卡管几个专家，token 要去哪个专家就把它发过去。\n\n下表把它们放在一起对比，关键看最后一列——**通信量正比于参数还是正比于 token**。表里的**「优化器态」**指训练时为每个参数额外维护的辅助数据（如动量），用 Adam 时它比参数本身还大一两倍，所以能不能分片它对显存影响很大。\n\n**表 6 · 五种并行策略（P = 参数量，N = 并行度）**\n\n| 策略 | 切什么 | 显存收益 | 每步通信 | 正比于 |\n| --- | --- | --- | --- | --- |\n| 数据并行 DP | 切 batch，模型全复制 | 无 | AllReduce 梯度 `≈ 2P` | 参数 |\n| 完全分片 FSDP / ZeRO-3 | 切参数+梯度+优化器态 | `÷N`，收益最大 | `≈ 3P` | 参数 |\n| 张量并行 TP | 切 `D`/`F` 维 | `÷N` | 每层 AllReduce 激活 | **token** |\n| 流水并行 PP | 切层 | `÷N` | 只传边界激活，极小 | token（很小） |\n| 专家并行 EP（MoE） | 切专家 | `÷N` | 两次 AllToAll | token |\n\n（图注）注意第二行和第三行：**FSDP 和 TP 的驻留情况长得一模一样**，每台设备都只有每层的四分之一。区别全在右边那一列——FSDP 的通信正比于**参数量**、每步摊一次；TP 正比于 **token 数**、而且**每层都要来一次**。这就是为什么 TP 必须关在最快的互联里，而 FSDP 可以放得更外面。\n\n### 怎么读这张表\n\n**DP 和 FSDP 的通信正比于参数量**，与 batch 无关。所以**把每卡 batch 调大，通信就被摊薄了**——这是数据并行唯一也是最重要的调参方向。反过来，卡多到每卡 batch 只剩几条时，DP 的效率会断崖式下跌。\n\n**TP 的通信正比于 token 数**，而且是**每层都要来一次**。这意味着它对链路延迟极其敏感，一旦跨出高速域（GPU 的节点、TPU 的一小片 mesh）立刻崩盘。所以铁律是：**TP 只在最快的那一层互联里用，并行度一般不超过单节点卡数（如 8）。**\n\n**▸展开：一个矩阵劈成两半，为什么还能算对？以及那次 AllReduce 是哪来的**\n\n「把矩阵切开分给几张卡」听起来很悬——结果还能对吗？答案是能，而且有**两种切法**，代价完全不同。这是理解 TP 的关键。\n\n设要算 `Y = X · W`，`X` 是输入，`W` 是权重矩阵。\n\n**切法一：竖着切（按列）。**把 `W` 从中间竖着劈成左右两半 `W₁`、`W₂`。卡 1 算 `X·W₁`，卡 2 算 `X·W₂`。两边算出来的正好是最终结果的**左半边和右半边**，各自完整、拼起来就完事——**全程不需要通信**。\n\n**切法二：横着切（按行）。**把 `W` 横着劈成上下两半，同时把 `X` 竖着劈成两半。卡 1 算 `X₁·W₁`，卡 2 算 `X₂·W₂`。这次两边算出来的都是**整个结果的形状，但都只是「一部分贡献」**——真正的答案是这两个加起来。**于是必须做一次 AllReduce 把它们相加。**\n\n看出门道了吗：**竖着切免费，横着切要通信。**那为什么不全用竖着切？因为 FFN 是**两个矩阵乘连在一起**的（先撑宽到 `F`，再压回 `D`）。妙处在于：\n\n- 第一个矩阵**竖着切** → 免费，输出天然按列分好；\n- 这个分好的输出，正好就是第二个矩阵**横着切**所需要的输入形状 → 直接接上，中间不用重排；\n- 只在第二个矩阵之后**付一次 AllReduce**。\n\n所以一层 FFN 只付一次通信，而不是两次。注意力那边同理，按**头**切——每张卡管几个完整的头，最后 O 投影时汇总一次。\n\n**那为什么每层都躲不掉？**因为层与层之间夹着 LayerNorm、激活函数这些**非线性**运算。非线性的意思是「不能先各算各的再相加」——必须先把完整的结果拼齐，才能往下走。所以每一层结尾都得同步一次，`L` 层就是 `L` 次。\n\n这也解释了那条铁律：这些 AllReduce 传的是**激活**（正比于 token 数），而且一层一次、密集发生，任何一点链路延迟都会被乘上 `L` 倍放大。放进 NVLink 内部（几百 GB/s）没问题，一旦跨到机器之间（几十 GB/s）就是灾难。\n\n**PP 通信最省**，但它有独有的问题——**流水气泡**（bubble，指流水线开头和结尾那段「后面的人还没活干 / 前面的人已经干完」的空转时间）。`N` 个阶段、`M` 个**微批次**（把一批数据再切成更小的小份，一份份地送进流水线——不切的话流水线上永远只有一件工件，后面三个阶段全在等）时，空转比例约 `(N-1)/(M+N-1)`。要把气泡压到 10% 以下，微批次数得是阶段数的十倍左右，这又反过来要求全局 batch 足够大。PP 省的是带宽，花的是调度复杂度。\n\n（图注）气泡的绝对大小只由阶段数决定（永远是 `N−1` 拍），所以**唯一的解法是把微批次数堆上去把它摊薄**——而这又要求全局 batch 足够大。这就是 PP 那条「省带宽、花调度」的代价具体长什么样。\n\n### 组合起来的次序\n\n实践中这几种是叠着用的（所谓 3D/4D 并行），排布次序几乎总是按**互联速度从快到慢**来分配：\n\n1. **最内层（节点内 / mesh 内小片）→ TP**：它最吃带宽，必须占最快的线。\n2. **中间层 → FSDP**：通信量中等且可与计算重叠。\n3. **最外层（跨机架 / 跨集群）→ PP**：通信最少，扛得住慢链路。\n4. MoE 的 **EP** 通常和 TP 同层或稍外。\n\n把这个次序记住，比记住任何具体配置都有用——换了硬件，按互联层级重新套一遍就行。\n\n[⟶ 原书对应章节：Part 5 · How to Parallelize a Transformer for Training](https://jax-ml.github.io/scaling-book/training/) ｜ [Part 6 · Training LLaMA 3 on TPUs](https://jax-ml.github.io/scaling-book/applied-training/)\n\n## 6. 推理是另一个世界\n\n这是我认为最容易被低估的一章。**推理不是「训练去掉反向」**——它内部还分成两个瓶颈完全相反的阶段。\n\n先说这两个阶段是什么。你给模型发一段话，它的处理分成两步：\n\n- **Prefill（预填充）**：把你输入的**整段提示词一次性读进去**，建立起前面说的 KV cache。这一步一次处理成百上千个 token，所以矩阵很大、芯片很忙。它决定了你按下回车后**多久看到第一个字**。\n- **Decode（解码）**：开始**一个字一个字往外吐**。每吐一个字都要把整个模型重新过一遍，但这一遍只处理 1 个 token。它决定了字**往外冒得快不快**。\n\n行业里给这两件事各起了个缩写：**TTFT**（time to first token，首字延迟）和 **TPOT**（time per output token，每个字的间隔）。前者由 prefill 决定，后者由 decode 决定。\n\n**表 7 · Prefill 与 Decode 是两种不同的负载**\n\n| 维度 | Prefill（读提示词） | Decode（逐字生成） |\n| --- | --- | --- |\n| 一次处理 | 整个 prompt，几百上千 token | 每条序列 1 个 token |\n| 算术强度 | 高（`≈` prompt 长度） | 低（`≈` 并发数） |\n| 瓶颈 | **算力受限** | **访存受限** |\n| 决定的指标 | 首字延迟 TTFT | 吐字速度 TPOT |\n| 加卡有用吗 | 有用 | 只在能提高并发时有用 |\n\n回到开头那个式子 `I ≈ B`：decode 时的 `B` 就是**当前同时在生成的序列条数**。单条请求 `B=1`，算术强度 1，而芯片需要两三百——**算力利用率不到 1%**。这时候你每生成一个 token，都要把**整个模型的权重完整读一遍**，只为了做那么一点点乘法。\n\n由此可以直接推出 decode 的速度上限，而且这个估算准得惊人：\n\n`每 token 耗时 ≈ 模型字节数 ÷ HBM 带宽`\n\n70B 模型 bf16 = 140 GB，8×H100 聚合带宽约 26.8 TB/s → 约 5.2 ms/token，**约 190 token/s**，且这个数**在并发拉满之前几乎不随并发变化**（因为读权重的开销被所有序列共享）。这解释了两件事：为什么量化到 int8/fp8 能几乎线性地提升解码速度（字节数减半，时间减半），以及为什么单用户体验到的速度提不上去时，加卡往往没用——你需要的是**把更多请求塞进同一次权重读取里**。\n\n（图注）橙色那条在两边一样长，这就是全部问题所在：**decode 每吐一个字，都要把整个模型完整读一遍**。continuous batching、PagedAttention、GQA、投机解码看着是四件事，其实都在做同一件——**往那条橙色的读取里多塞几个 token**。\n\n### 于是所有推理优化都指向同一个方向\n\n- **Continuous batching（连续批处理）**：不等一整批做完，谁生成完了就立刻换新请求进来，让 `B` 时刻保持高位。对比一下：老做法是「凑够 8 个人一起发车，全部到站才发下一趟」，中间有人早早下车了座位也空着；新做法是**有人下车就马上让下一个人补上**。这是吞吐提升最大的单项优化。\n- **PagedAttention（分页注意力）**：KV cache 按小页分配，而不是一上来就按「这个对话最长可能到 8000 字」预留一大块。后者会造成大量**碎片**（占着没用满的空间），前者用多少给多少 → 同样显存能装更多并发 → `B` 更大。思路是从操作系统的虚拟内存分页借来的。\n- **GQA / MQA**：见上一节，KV 小了并发就能大。（MQA 是 multi-query attention，GQA 的极端版——**所有** Q 头只共享一组 K/V。）\n- **量化**：把权重从 bf16 的 2 字节压成 int8 的 1 字节、甚至 fp8/int4 更少（用更粗的精度存同一个数，略损效果换体积）。直接砍掉「模型字节数」这一项，而那正是 decode 耗时公式的分子。\n- **投机解码**（speculative decoding，也叫推测解码）：用一个小模型先草拟 `k` 个 token，大模型**一次性并行验证**这几个。它不减少总 FLOPs（反而增加），但把 decode 的 `B` 从 1 变成 `k`——**在访存受限区里，这些额外的算力是免费的**。这是「用算力换搬运」思路的又一次胜利，下面展开讲。\n- **Prefill / Decode 分离部署**：两个阶段瓶颈相反，混在一起会互相拖累（有人发来一篇长文档做 prefill，会把同一台机器上所有人的吐字都卡住）。拆到不同机器上，各自按各自的瓶颈配硬件。\n\n**▸展开：投机解码为什么能「白嫖」？——它其实是在花你本来就浪费掉的算力**\n\n投机解码第一眼看着像作弊：**多算了一堆东西，反而更快了？**要理解它，得先接受前面那个结论——decode 时你的芯片**算力利用率不到 1%**，99% 的时间在等 HBM 把权重搬过来。\n\n**⚠️ 这里的「利用率」千万别看 `nvidia-smi` 那个百分比。**那一栏（GPU-Util，等价于 DCGM 的 `SM_ACTIVE`）量的是**「这段时间里有没有 kernel 在跑」**，不是「算力用了几成」。decode 时 kernel 一直在跑——只不过它在**原地等内存**——所以这个数会显示 **90~100%**，而真实的算力利用率不到 1%。**这是整个性能调优里最容易骗人的一个数字**，看着满载，其实全在空转。\n\n要判断「还有没有闲置算力」，得看这两个之一：**MFU**（实测 FLOP/s ÷ 峰值 FLOP/s），或者 profiler 里的 **Tensor Core 活跃度**（DCGM 的 `PIPE_TENSOR_ACTIVE`、Nsight 里的 tensor pipe active）。这两个才反映矩阵乘单元真正在干活的比例。\n\n换句话说：**你已经付钱买了那些算力，但一直没用上。**投机解码就是去把这块闲置的产能利用起来。\n\n**它怎么运作：**\n\n1. 找一个又小又快的「草稿模型」（比如同系列的 1B 小模型），让它**连着猜 5 个 token**。它便宜，猜 5 个几乎不花时间。\n2. 把这 5 个候选**一次性**塞给大模型。注意——大模型这一次前向要处理 5 个 token，而不是 1 个。**但它读权重的次数还是一次。**\n3. 大模型顺便就算出了「在每个位置上我自己会选什么」。逐个比对：从头开始，猜对的直接采纳，**一直到第一个猜错的地方为止**，错的那个用大模型自己的答案替换。\n4. 假设前 3 个猜对了：这一轮就**一口气产出了 4 个 token**，而代价只是**一次**权重读取。\n\n**关键的账在这里。**回忆 decode 的耗时公式：`每步耗时 ≈ 模型字节数 ÷ 带宽`——它**跟这一步处理几个 token 无关**，因为瓶颈是搬权重，不是算数。所以：\n\n- 老办法：一次权重读取 → 1 个 token。\n- 投机解码：一次权重读取 → 平均 2～3 个 token。\n\n那多出来的计算量呢？确实多了 5 倍，**但它是从那 99% 的闲置算力里出的，不占用瓶颈资源**，所以基本不体现在耗时上。这就是「免费」的含义——不是没有成本，而是**成本花在了你本来就在浪费的那一项上**。\n\n**还有一个常被误解的点：输出质量不会下降。**因为最终采纳哪个 token 是**大模型说了算**的，草稿模型只负责提议。猜错了就丢掉重来，所以结果和不用投机解码时在统计上是一致的——它是纯粹的加速，不是精度换速度。\n\n**那是不是「只要还有闲置算力就一定赚」？不是。**有闲置算力是**必要条件**，不是充分条件。还有两件事能把收益吃光：\n\n- **接受率 α**：草稿模型猜得准不准。设每个 token 被接受的概率是 `α`、一次草拟 `k` 个，那么一轮平均能产出 `(1−α^(k+1))/(1−α)` 个 token。`α=0.7、k=4` 时约 **2.8 个**；`α=0.3` 时只剩 **1.4 个**——猜不准的话，多算的全白算。\n- **草稿模型自己的搬运成本**：它也要读自己那份权重，而且是**连着跑 `k` 次**（自回归地猜）。用 1B 草稿配 70B 大模型，这部分只占 `4/70 ≈ 6%`，基本白送；但用 8B 草稿配 70B，就是 `4/8.75 ≈ 46%` 的额外开销——这已经不是零头了。\n\n把两边乘起来：`α=0.7` + 1B 草稿 ≈ **2.6×** 提速；换成 8B 草稿 ≈ **1.9×**；如果 `α` 掉到 0.3 又配了个 8B 的重草稿，`1.43 ÷ 1.46 ≈ 0.98`——**白忙一场甚至倒亏**。所以调它的两个旋钮就是「草稿够不够准」和「草稿够不够轻」。\n\n另一头，什么时候它整体失效？**当你的并发已经很高时。**回到 `I ≈ B`：`B` 逼近脊点那两三百之后，芯片已经接近算力受限，闲置算力没了，投机解码就从「白嫖」变成「真花钱」。所以它主要用在**低并发、追求单用户速度**的场景——聊天产品有用，离线批量跑基本用不上。\n\n最后是**延迟与吞吐的取舍**（**延迟**=单个用户等多久，**吞吐**=整台机器每秒能服务多少 token）：加大并发能提高吞吐，但排队和单步耗时会让单用户变慢。这两者构成一条**帕累托前沿**（指一条「已经没法白赚」的边界——落在上面时，想让任何一项变好就必然要牺牲另一项），**没有普适最优点**——聊天产品往左选低延迟，批量离线任务往右选高吞吐。先明确 **SLA**（service level agreement，你对用户承诺的服务指标，比如「95% 的请求首字在 1 秒内」），再选工作点。\n\n[⟶ 原书对应章节：Part 7 · All About Transformer Inference](https://jax-ml.github.io/scaling-book/inference/) ｜ [Part 8 · Serving LLaMA 3-70B on TPUs](https://jax-ml.github.io/scaling-book/applied-inference/)\n\n## 7. 落到代码：profiling 与 JAX\n\n纸面估算的价值，在于它给你一个**可以被证伪的预期**。真正的工作流是：**先估算 → 再测量 → 差距超过 2 倍就说明有你没想到的东西**。\n\n**profiling**（性能剖析）就是用工具录一段程序的运行过程，看每一微秒花在哪个算子上——相当于给程序做一次心电图。看 profile 时我通常按这个顺序问：\n\n1. **MFU 是多少？**（model FLOPs utilization，实测 FLOP/s ÷ 芯片峰值，也就是「这些卡有几成力气真用上了」。）训练能到 40–50% 算健康，低于 25% 一定有事。\n2. **时间花在哪类算子上？**如果大量时间在逐元素算子上，说明融合没做好。\n3. **通信和计算重叠了吗？**看 collective 是否和计算 kernel 并行。理想情况下传数据的同时芯片还在算别的；没重叠说明卡在了某个必须等所有人到齐的**同步点**上。\n4. **有没有意外的排布转换？**同一份数据在显存里怎么摆（哪一维在前、切在哪张卡上）叫它的**排布**。当上下游算子对排布的要求对不上时，框架会**偷偷插入一次重排**把数据搬来搬去——它不出现在你的代码里，却实实在在吃带宽。这类开销最阴险。\n\n**▸展开：不装 profiler，30 秒判断自己是不是访存受限**\n\n先重复一遍那个陷阱：**`nvidia-smi` 显示 100% 完全不能说明算力用满了。**它只表示「有 kernel 在跑」，而 decode 时 kernel 一直在跑、一直在等内存。**看到 100% 是正常现象，不是没有余量的证据。**\n\n**方法一：手算 MFU（不需要任何工具）。**推理时每个参数每个 token 约 2 FLOPs（只有前向），所以：\n\n`实测 FLOP/s ≈ 2 × 参数量 × 每秒产出 token 数`\n\n举例：70B 模型跑在 8×H100 上，实测总吞吐 500 token/s。\n 实测算力 = `2 × 70e9 × 500 = 7e13` = 70 TFLOP/s。\n 峰值 = `8 × 990e12 ≈ 7.9e15`。\n **MFU ≈ 0.9%** —— 算力有 99% 在闲着，投机解码这类「花算力换搬运」的手段有巨大空间。\n\n**方法二：加并发看吞吐（最实用，也不用工具）。**把并发翻一倍，看总 token/s：\n\n- **接近翻倍** → 你在访存受限区，权重读取被更多请求摊薄了，**还有余量**。\n- **基本不动** → 撞到算力天花板了，真的满了。\n\n因为在访存受限区，每步耗时由「读一遍权重」决定，**跟这步捎带处理几个 token 几乎无关**——所以加并发是近乎免费的。这条一测就知道。\n\n**方法三：真要看指标，看这两个。**DCGM 里同时盯 `PIPE_TENSOR_ACTIVE`（矩阵乘单元活跃度）和 `DRAM_ACTIVE`（显存活跃度）：\n\n- **显存高、张量低** → 访存受限。这是 decode 的典型指纹。\n- **张量高** → 算力受限，此时才是真的满了。\n\n而 `SM_ACTIVE`（也就是 `nvidia-smi` 那个数）在两种情况下都会很高，**所以它区分不出这两者，参考价值最低**。\n\n**方法四：如果你在用 vLLM，它直接把答案报给你。**OpenAI 兼容服务默认开着 Prometheus 端点，`curl localhost:8000/metrics` 就能看到（`--disable-log-stats` 会关掉）。最值钱的是这一个：\n\n`vllm:iteration_tokens_total` —— 每个 engine step 实际处理了多少 token 的直方图。**这就是本文开头那个 `I ≈ B` 里的 `B`，等于直接读出了你的算术强度。**把它的均值和脊点那 150~300 一比，是不是访存受限当场就有答案，连算都不用算。\n\n另外几个配着看：`vllm:num_requests_running`（当前并发）、`vllm:generation_tokens`（算吞吐用，配合上面手算 MFU）、`vllm:kv_cache_usage_perc`（KV 还剩多少空间，决定你还能不能往上加并发）。\n\n做投机解码的话还有 `vllm:spec_decode_*` 一族，可以直接量出接受率而不用猜（不同版本字段名有出入，早期版本有现成的 `draft_acceptance_rate`，新版是按草稿位置分桶的计数，得自己除一下）。真正的验收还是 A/B 打开前后的 `vllm:request_time_per_output_token_seconds`——**那才是用户体感的吐字速度**。\n\nJAX 这边值得学的是它的**声明式分片**：你先把所有卡组织成一个逻辑网格（**mesh**，比如把 32 张卡看成 4×8 的一张网，两个轴各起个名字），然后用 `jax.sharding` 描述「这个张量的这一维切在 mesh 的哪个轴上」，编译器自己推导需要插哪些集合通信。好处是**并行策略变成了几行配置而不是一次重写**，坏处是你必须能看懂它推导出来的结果——而看懂它，靠的正是前面几节那套代价模型。\n\n[⟶ 原书对应章节：Part 9 · How to Profile TPU Programs](https://jax-ml.github.io/scaling-book/profiling/) ｜ [Part 10 · Programming TPUs in JAX](https://jax-ml.github.io/scaling-book/jax-stuff/)\n\n## 8. 怎么配合原书读\n\n原书全部 13 章都在[这里](https://jax-ml.github.io/scaling-book/)免费公开，附带大量图示和**带答案的习题**——习题是精华，这份笔记完全没有覆盖，强烈建议直接做。章节对照：\n\n**表 8 · 原书章节与本文各节的对应关系**\n\n| 原书章节 | 本文对应 |\n| --- | --- |\n| [Part 0 · 引言](https://jax-ml.github.io/scaling-book/) | §0 |\n| [Part 1 · Rooflines](https://jax-ml.github.io/scaling-book/roofline/) | §0、§1 |\n| [Part 2 · TPUs](https://jax-ml.github.io/scaling-book/tpus/) | §2 |\n| [Part 3 · 分片矩阵](https://jax-ml.github.io/scaling-book/sharding/) | §3 |\n| [Part 4 · Transformer 数学](https://jax-ml.github.io/scaling-book/transformers/) | §4 |\n| [Part 5 · 训练并行](https://jax-ml.github.io/scaling-book/training/) | §5 |\n| [Part 6 · 训练 LLaMA 3](https://jax-ml.github.io/scaling-book/applied-training/) | §4（`6ND` 实算） |\n| [Part 7 · 推理](https://jax-ml.github.io/scaling-book/inference/) | §6 |\n| [Part 8 · 服务 LLaMA 3-70B](https://jax-ml.github.io/scaling-book/applied-inference/) | §6 |\n| [Part 9 · Profiling](https://jax-ml.github.io/scaling-book/profiling/) | §7 |\n| [Part 10 · JAX 编程](https://jax-ml.github.io/scaling-book/jax-stuff/) | §7 |\n| [Part 11 · 结语与延伸](https://jax-ml.github.io/scaling-book/conclusion/) | — |\n| [Part 12 · GPUs](https://jax-ml.github.io/scaling-book/gpus/) | §2 |\n\n如果只有一小时，我的建议是：**读 Part 1，然后跳到 Part 7**。roofline 给你工具，推理那章让你看到这个工具能拆开多少个平时想不明白的现象。中间几章更像参考手册，等真的要动手切模型时再回头查。\n\n以上是我自己的理解与取舍，出错的部分算我的。原书写得非常好，也非常慷慨地免费公开了——真想学明白，请去读[原书](https://jax-ml.github.io/scaling-book/)，顺手给作者一个 star。"
+  },
+  {
+   "slug": "harness-continual-learning",
+   "title": "Harness 持续学习：把持续学习的对象从模型参数挪到 harness",
+   "type": "论文译介",
+   "authorship": "third_party",
+   "url": "https://lonloop.com/collection/harness-continual-learning/",
+   "added": "2026-08-24",
+   "summary": "模型一个字节都没动，改一次 prompt / 记忆 / 技能 / 路由，就能让三周前已经稳定的行为失效——作者把它命名为「harness 级遗忘」，并用「提案 → 评估 → 提交」三道闸把它管起来。最反直觉的一张表：完全不设限的自我更新，最终表现反而最差。",
+   "original": {
+    "title": "Harness Continual Learning: Continual Adaptation Beyond Model Parameters",
+    "author": "Borui Kang、Jinrui Gu、Junhan Lv、Wenbin Li、Lei Wang、Yang Gao",
+    "source": "arXiv:2608.19013 · cs.LG / cs.AI",
+    "published": "2026-08-19",
+    "url": "https://arxiv.org/abs/2608.19013",
+    "available": true,
+    "notice": "本文是对上述英文论文的中文译介，按原文章节顺序（§1–§5）逐节展开，公式改写为文字叙述，实验数据表按原表如实转录。力求忠实，但表述经过重写，不是逐句全文转载；细节与准确措辞请以英文原文为准。 原文采用 arXiv 默认的 perpetual non-exclusive license（非 CC 协议），该协议只授权 arXiv 分发，并未授予第三方转载权，因此这里不镜像论文原图——四张图请直接看 arXiv 的 HTML 版。版权归原作者所有，如作者认为不妥请联系删除。"
+   }
+  },
+  {
+   "slug": "managed-agents",
+   "title": "规模化 Managed Agents：把「大脑」和「双手」解耦",
+   "type": "中文译介",
+   "authorship": "third_party",
+   "url": "https://lonloop.com/collection/managed-agents/",
+   "added": "2026-08-21",
+   "summary": "harness 里编码的全是「模型自己做不到什么」的假设，而模型每升级一次就过期一批。Anthropic 把 agent 拆成 session / harness / sandbox 三个接口，让容器和 harness 都从「宠物」变成「牲畜」——附带把 p50 首字延迟砍掉约 60%。含原文全部架构图。",
+   "original": {
+    "title": "Scaling Managed Agents: Decoupling the brain from the hands",
+    "author": "Lance Martin、Gabe Cemaj、Michael Cohen（Anthropic）",
+    "source": "anthropic.com/engineering",
+    "published": "2026-04-08",
+    "url": "https://www.anthropic.com/research/managed-agents",
+    "available": true,
+    "notice": "本文是对上述英文原文的中文译介与要点梳理，按原文章节顺序逐节展开，并保留原文全部架构图；力求忠实，但表述经过重写，不是逐句全文转载。原文与配图版权归 Anthropic 所有，细节与准确措辞请以英文原文为准。如版权方认为不妥，请联系删除。"
+   }
+  },
+  {
+   "slug": "xianyu-jingji",
+   "title": "真实中国：中国小县城沉浮录",
+   "type": "X 长文",
+   "authorship": "third_party",
+   "url": "https://lonloop.com/collection/xianyu-jingji/",
+   "added": "2026-07-01",
+   "summary": "近三千个县、五亿人：从「公务员经济」、土地财政杠杆，到教育塌陷与「县城婆罗门」，拆解中国县域经济走向「漫长黄昏」的深层逻辑——以及没有背景的年轻人，到底该不该回县城。",
+   "original": {
+    "title": null,
+    "author": "天机奇谈 · @tun2049",
+    "source": "X 长文原文（原文已删除）",
+    "published": "2026-06-28",
+    "url": "https://x.com/tun2049",
+    "available": false,
+    "notice": "本文为转载存档，仅供打不开原站的朋友阅读；版权归原作者所有，如有侵权请联系删除。"
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "home",
+   "title": "lonX · AI Application & Backend Engineer",
+   "url": "https://lonloop.com/",
+   "description": "lonX — AI 应用 / 后端研发工程师。专注 LLM Agent 与 Claude Code 生态。",
+   "pages": []
+  },
+  {
+   "id": "changelog",
+   "title": "更新日志",
+   "url": "https://lonloop.com/changelog/",
+   "description": "lonloop.com 最近多了什么：新板块、新文章、新游戏，按时间倒序。",
+   "pages": []
+  },
+  {
+   "id": "radar",
+   "title": "雷达",
+   "url": "https://lonloop.com/radar/",
+   "description": "lonX 的雷达 —— AI Agent 生态里值得一看的开源项目、工具与好文，附上一句话讲清它做什么、为什么值得收藏。",
+   "pages": []
+  },
+  {
+   "id": "collection",
+   "title": "收藏夹",
+   "url": "https://lonloop.com/collection/",
+   "description": "lonX 的收藏夹 —— 把值得一读的好内容做成中文译介与镜像存档，标注原作者与来源，方便打不开原站的朋友直接读全文；另有我自己写的读书笔记，原文不转载。",
+   "pages": [
+    {
+     "title": "真实中国：中国小县城沉浮录",
+     "url": "https://lonloop.com/collection/xianyu-jingji/",
+     "description": "转自 天机奇谈(@tun2049) 的 X 长文《真实中国：中国小县城沉浮录》，镜像存档于 lonX 收藏夹，方便打不开原站的朋友阅读。"
+    },
+    {
+     "title": "规模化 Managed Agents：把「大脑」和「双手」解耦",
+     "url": "https://lonloop.com/collection/managed-agents/",
+     "description": "Anthropic 工程博客《Scaling Managed Agents: Decoupling the brain from the hands》中文译介 —— harness 会随模型变强而过时，所以要围绕 session / harness / sandbox 三个稳定接口设计元框架。含原文全部架构图。"
+    },
+    {
+     "title": "Harness 持续学习：把持续学习的对象从模型参数挪到 harness",
+     "url": "https://lonloop.com/collection/harness-continual-learning/",
+     "description": "arXiv:2608.19013《Harness Continual Learning: Continual Adaptation Beyond Model Parameters》中文译介 —— 模型冻结不动，改的是 prompt / 记忆 / 技能 / 路由；一次 harness 更新就能让此前稳定的行为失效，作者把它命名为 harness 级遗忘，并用「提案—评估—提交」三道闸把它管起来。"
+    },
+    {
+     "title": "把大模型跑起来要算几笔账：《How to Scale Your Model》精读笔记",
+     "url": "https://lonloop.com/collection/scaling-book-notes/",
+     "description": "读 Google DeepMind《How to Scale Your Model》时自己整理的一份中文笔记。不是译文——从「算术强度 ≈ 一次矩阵乘里的 token 数」这一个式子出发，串起 roofline、TPU 内存层级、collective 代价模型、Transformer 的参数/算力/显存三本账，以及训练怎么切、推理为什么是另一个世界。"
+    }
+   ]
+  },
+  {
+   "id": "travel",
+   "title": "旅行",
+   "url": "https://lonloop.com/travel/",
+   "description": "lonX 的旅行攻略 —— 走过的路线整理成对下一个人有用的东西：怎么排、每天看什么、容易踩的坑，不是流水账游记。",
+   "pages": [
+    {
+     "title": "贵阳两日：周五晚到、周日 18:00 赶高铁的市区＋青岩花溪路线",
+     "url": "https://lonloop.com/travel/guiyang-2-days/",
+     "description": "周五晚上落地、周日 18:00 去贵阳北站的贵阳周末：周六青岩古镇、夜郎谷、黔灵山、东山寺日落，晚上甲秀楼、青云市集、双子塔；周日地质博物馆、省博物馆、观山湖公园，下午民生路、文昌阁、天主堂。逐时时间轴、预约提醒、吃什么、住哪里。"
+    }
+   ]
+  },
+  {
+   "id": "games",
+   "title": "游戏",
+   "url": "https://lonloop.com/games/",
+   "description": "lonX 的游戏角 —— 浏览器里直接玩的原创小游戏。",
+   "pages": [
+    {
+     "title": "锈火突击 RUSTFIRE",
+     "url": "https://lonloop.com/games/rustfire/",
+     "description": "锈火突击：一款原创像素风横版射击小游戏。跑动射击、扔手雷、救出被关起来的小螺丝，打倒齿轮军团的巨型钻颚机。浏览器直接玩，支持手机触屏。"
+    },
+    {
+     "title": "星陨峡谷 · 原创 5v5 MOBA",
+     "url": "https://lonloop.com/games/starfall/",
+     "description": "星陨峡谷：在浏览器里玩的原创 5v5 MOBA。三路兵线、防御塔、野怪与河道巨兽，六位原创英雄，手机触屏与键鼠都能玩。"
+    },
+    {
+     "title": "落日狂飙 · 原创开放世界赛车",
+     "url": "https://lonloop.com/games/sundown/",
+     "description": "落日狂飙：在浏览器里玩的原创开放世界赛车。环岛海岸公路、山道、盐滩越野，漂移连击、测速区、飞坡，还有警车追逐。键盘、手柄、手机触屏都能玩。"
+    },
+    {
+     "title": "露珠庭院 · 原创草坪塔防",
+     "url": "https://lonloop.com/games/dewguard/",
+     "description": "露珠庭院：在浏览器里玩的原创草坪塔防。收集露珠、种下八种守护植物，挡住一波波来犯的发条虫。十个关卡加无尽模式，手机和电脑都能玩。"
+    },
+    {
+     "title": "管浪 · 巨浪冲浪",
+     "url": "https://lonloop.com/games/bigwave/",
+     "description": "管浪：在浏览器里玩的 3D 巨浪冲浪。钻进浪管、压尾减速、从浪顶冲出去转体。一个 WebGL2 网页，没有游戏引擎，手机和电脑都能玩。"
+    }
+   ]
+  },
+  {
+   "id": "mcp",
+   "title": "MCP 接口",
+   "url": "https://lonloop.com/mcp/",
+   "description": "lonloop.com 的公开只读 MCP 接口：让 Claude Code 等 AI 客户端直接查询这个站上已发布的项目、雷达和文章。无需登录，附连接方法。",
+   "pages": []
+  },
+  {
+   "id": "japanese",
+   "title": "日语",
+   "url": "https://lonloop.com/japanese/",
+   "description": "为中文母语者整理的日语学习路线：先把入门做扎实——假名、发音、声调、寒暄、数字、第一句话；初级上（约 N5）第一批已上线动词、形容词、助词、常用汉字。每条音频与声调标注都经过机器多重校验，后续按 JLPT N5→N1 逐步补全。",
+   "pages": [
+    {
+     "title": "学习方法",
+     "url": "https://lonloop.com/japanese/method/",
+     "description": "日语入门怎么学最有效：间隔重复与提取练习（证据最强的两种方法）、多说话人听辨训练（HVPT）、影子跟读、分级阅读；每条附研究出处，并说明证据的边界。"
+    },
+    {
+     "title": "日语全景：开始之前要知道的事",
+     "url": "https://lonloop.com/japanese/intro/",
+     "description": "学日语之前先建立全局印象：平假名、片假名、汉字三种文字各管什么；以「拍」为单位的节奏；高低型声调；主宾谓语序与助词；敬体；以及中文母语者的汉字优势与陷阱。"
+    },
+    {
+     "title": "平假名·清音",
+     "url": "https://lonloop.com/japanese/hiragana/",
+     "description": "46 个平假名清音：男女声发音、笔顺动画、字源（由哪个汉字草书而来）、IPA、输入法拼法与例词，每条音频都经过语音识别校验。"
+    },
+    {
+     "title": "浊音·半浊音",
+     "url": "https://lonloop.com/japanese/dakuon/",
+     "description": "平假名浊音与半浊音（が・ざ・だ・ば・ぱ行）：声带振动的清浊对立、じ＝ぢ・ず＝づ 及其写法规则，配男女声音频与清浊听辨练习。"
+    },
+    {
+     "title": "拗音",
+     "url": "https://lonloop.com/japanese/youon/",
+     "description": "日语拗音（きゃ・しゅ・ちょ 等 33 个）：小写的ゃゅょ与前一个假名合成一拍；病院/美容院、今日/器用等一拍两拍对比听辨。"
+    },
+    {
+     "title": "促音·拨音·长音",
+     "url": "https://lonloop.com/japanese/special-morae/",
+     "description": "日语特殊拍：促音っ、拨音ん、长音各占一拍。拍的概念、ん的发音变体、长音的写法规则（現代仮名遣い），以及おばさん/おばあさん、過去/括弧等长短对比听辨。"
+    },
+    {
+     "title": "片假名与外来语",
+     "url": "https://lonloop.com/japanese/katakana/",
+     "description": "片假名：与平假名同一套读音、另一套字形。易混字（シ/ツ、ソ/ン）的笔顺区别、长音符ー、外来语特殊组合（ファ、ティ等，依《外来語の表記》），配音频与听辨练习。"
+    },
+    {
+     "title": "中文母语者发音要点",
+     "url": "https://lonloop.com/japanese/pronunciation/",
+     "description": "中文（普通话）母语者学日语发音最常见的问题与练法：清浊与送气、长短音、促音、拨音、把四声带进日语、n/l 不分、う和お、元音清化——每条依据日本语教育界的实证研究。"
+    },
+    {
+     "title": "声调（アクセント）入门",
+     "url": "https://lonloop.com/japanese/accent/",
+     "description": "东京音高低声调入门：高低两级、重音核（下降处）、平板/头高/中高/尾高四种类型与编号，助词如何区分尾高与平板；每个例词都经两部词典核对，并附由音频实测的音高曲线。"
+    },
+    {
+     "title": "寒暄语与课堂用语",
+     "url": "https://lonloop.com/japanese/greetings/",
+     "description": "日语最常用的寒暄语与课堂/求助用语：早上好、谢谢、对不起、开动了、我出门了、辛苦了……每句配男女声音频，并说明什么场合用、对谁用。"
+    },
+    {
+     "title": "数字",
+     "url": "https://lonloop.com/japanese/numbers/",
+     "description": "日语数字 0 到一万：4/7/9/0 的两种读法、百与千的音变（さんびゃく・ろっぴゃく・はっぴゃく・さんぜん・はっせん）、一万要说いちまん；男女声音频与听数字练习。"
+    },
+    {
+     "title": "第一句日语：自我介绍",
+     "url": "https://lonloop.com/japanese/first-sentences/",
+     "description": "日语第一个句型「AはBです」：主题助词は（读 wa）、疑问助词か、所属助词の、否定「じゃありません」，以及完整的自我介绍，配男女声音频。"
+    },
+    {
+     "title": "初级上（约 JLPT N5）",
+     "url": "https://lonloop.com/japanese/n5/",
+     "description": "日语初级上（约 JLPT N5）第一批 4 课：动词的三类与基本活用、い形容词与な形容词、15 个核心助词、103 个常用汉字。每个活用形都由程序生成并经形态分析器反向核对，汉字读音核对 KANJIDIC2 与文化厅《常用漢字表》，音频全部经过读音校验。"
+    },
+    {
+     "title": "动词：三类动词与基本活用",
+     "url": "https://lonloop.com/japanese/n5/verbs/",
+     "description": "日语 N5 动词：怎么判断五段/一段/不规则三类（含 帰る 入る 走る 知る 切る 要る 等例外），ます形四种形式、辞书形、ない形、て形与た形的音便规则；39 个常用动词的活用表，每个形式都有男女声音频，并经形态分析器反向核对。"
+    },
+    {
+     "title": "形容词：い形容词与な形容词",
+     "url": "https://lonloop.com/japanese/n5/adjectives/",
+     "description": "日语 N5 形容词：い形容词与な形容词怎么区分（きれい、有名、嫌い是な形容词），现在/否定/过去/过去否定、敬体、连体与て形的变化，いい→よくない/よかった 的特殊变化；39 个常用形容词的活用表与男女声音频，经形态分析器反向核对。"
+    },
+    {
+     "title": "助词：N5 的 15 个核心助词",
+     "url": "https://lonloop.com/japanese/n5/particles/",
+     "description": "日语 N5 助词：は が を に で へ と も の から まで や か ね よ 的用法；中文母语者最容易混的 は/が、に/で、へ/に、を＋移动动词、と/や；助词は・へ・を读 wa・e・o。例句只用 N5 词汇，每句配男女声音频，并用音素识别确认助词读音。"
+    },
+    {
+     "title": "常用汉字：N5 阶段的 103 个字",
+     "url": "https://lonloop.com/japanese/n5/kanji/",
+     "description": "日语 N5 阶段 103 个常用汉字：音读与训读（只列 KANJIDIC2 与文化厅《常用漢字表》都收录的读音，标出本阶段要会的）、中文意思、笔顺动画、N5 例词与男女声音频，以及日本字形与简体字的差异（気/气、書/书、読/读……）。"
+    },
+    {
+     "title": "练习",
+     "url": "https://lonloop.com/japanese/practice/",
+     "description": "日语假名与 N5 词汇（动词、形容词、汉字例词）间隔重复练习：认读（看字写读音）与听辨（听音选字）两种模式，由 FSRS 算法安排复习时间，数据只保存在本机浏览器。"
+    },
+    {
+     "title": "校验报告",
+     "url": "https://lonloop.com/japanese/verification/",
+     "description": "日语入门板块的校验报告：字源三方核对、笔顺双数据集核对、声调双词典核对，以及每条合成音频的语音识别反向转写、音素识别和逐拍音高实测结果；列出所有被拦下的错误。"
+    },
+    {
+     "title": "参考资料与版权",
+     "url": "https://lonloop.com/japanese/sources/",
+     "description": "日语板块使用的资料、数据与许可：官方规范（現代仮名遣い、常用漢字表）、语音学文献、教学研究、词典数据（UniDic、Kanjium、KANJIDIC2、JMdict）、N5 清单（Waller）、笔顺数据（KanjiVG）、字形对照（OpenCC、Unihan）、间隔重复算法（ts-fsrs）与语音合成（Microsoft、VOICEVOX）。"
+    }
+   ]
+  },
+  {
+   "id": "english",
+   "title": "英语：听力与口语 12 周",
+   "url": "https://lonloop.com/english/",
+   "description": "为在新加坡工作的中文母语工程师设计的 12 周英语听说课程：每天 40 分钟的精听听写、跟读、口语输出和表达复习，配上经过校验的多口音音频。",
+   "pages": [
+    {
+     "title": "精听：听写与跟读",
+     "url": "https://lonloop.com/english/listen/",
+     "description": "逐句听写和跟读：美、英、澳、印、新加坡口音的工作场景句子，自动比对，标出没听出的词。"
+    },
+    {
+     "title": "口语：4/3/2 与 AI 陪练",
+     "url": "https://lonloop.com/english/speak/",
+     "description": "口语输出练习：4/3/2 限时复述、录音回听、AI 语音陪练提示词、每周基准录音。"
+    },
+    {
+     "title": "表达：间隔重复",
+     "url": "https://lonloop.com/english/phrases/",
+     "description": "工作和面试中最常用的英语表达，用 FSRS 间隔重复记住，看中文、说英文。"
+    },
+    {
+     "title": "发音与连读",
+     "url": "https://lonloop.com/english/sounds/",
+     "description": "中文母语者最容易听错、说错的音：连读、弱读、吞音、闪音，以及十组最小对立词。"
+    },
+    {
+     "title": "外部资源",
+     "url": "https://lonloop.com/english/resources/",
+     "description": "经过核实的成熟英语学习工具：精听材料、泛听播客、AI 口语陪练、发音工具、真人老师和免费测试。"
+    },
+    {
+     "title": "学习方法与依据",
+     "url": "https://lonloop.com/english/method/",
+     "description": "这套课程为什么这样安排：听力是解码问题、口语靠自动化和语块；每天怎么练、12 周怎么推进、音频怎么校验。"
+    }
+   ]
+  }
+ ]
+}

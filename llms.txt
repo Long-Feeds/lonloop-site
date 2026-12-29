@@ -1,0 +1,74 @@
+# lonX (lonloop.com)
+
+> Personal site of lonX, an engineer building LLM agents, tools around Claude Code, and backend systems. Projects, notes, a curated radar of AI-agent tooling, free language courses, and original browser games.
+
+Most pages are written in Chinese; the home page, changelog and search page also have an English version (`?lang=en`). Every page listed here is static HTML and reads without JavaScript, except the games, the practice tools and search.
+
+## Start here
+
+- [Home](https://lonloop.com/): Selected projects, writing and recent work: AI agents, LLM applications and backend systems.
+- [Changelog](https://lonloop.com/changelog/): what is new on the site, newest first.
+- [JSON Feed](https://lonloop.com/feed.json): writing, every radar pick in full, and new sections, with dates. The easiest way to read the radar.
+- [RSS](https://lonloop.com/feed.xml): the same items as RSS 2.0.
+
+## Projects
+
+- [Daily Tools](https://long-feeds.github.io/daily-tools/): 156 small browser tools that an agent picked, built, tested and shipped, June to November 2026.
+- [Decoding Claude Code](https://long-feeds.github.io/claude-code-book/): a 12-chapter source-level study of the Claude Code CLI, in Chinese.
+- [Always-On Agent Kit](https://long-feeds.github.io/feishu-claude-landing/): templates and a playbook for agents that run for months.
+
+## Writing and picks
+
+- [Collection](https://lonloop.com/collection/): Chinese digests and archived copies of articles worth reading, credited to their authors, plus original reading notes.
+- [The rise and fall of China's small counties (archived article)](https://lonloop.com/collection/xianyu-jingji/): An archived long-form article by @tun2049 on the economics of Chinese county towns. In Chinese. Added 2026-07-01.
+- [Scaling Managed Agents (digest)](https://lonloop.com/collection/managed-agents/): Chinese digest of Anthropic's engineering post on decoupling the brain from the hands: session, harness and sandbox as three stable interfaces. Added 2026-08-21.
+- [Harness Continual Learning (paper digest)](https://lonloop.com/collection/harness-continual-learning/): Chinese digest of arXiv:2608.19013: continual learning applied to an agent's harness (prompts, memory, skills, routing) instead of model weights. Added 2026-08-24.
+- [Reading notes: How to Scale Your Model](https://lonloop.com/collection/scaling-book-notes/): Original notes in Chinese, not a translation: roofline, collective communication, Transformer budgets, sharding, and why inference is a different world. Seven hand-drawn diagrams. Added 2026-08-25.
+- [Radar](https://lonloop.com/radar/): Open-source projects, tools, frameworks and reads around AI agents, each with what it does and why it was saved.
+
+## Courses
+
+- [Japanese](https://lonloop.com/japanese/): A Japanese course for Chinese speakers, from kana to about JLPT N5, with verified audio.
+- [How to study Japanese](https://lonloop.com/japanese/method/): Spaced repetition, retrieval practice, listening training and shadowing, with the evidence for each.
+- [Japanese at a glance](https://lonloop.com/japanese/intro/): Three scripts, mora timing, pitch accent, word order: what to know before starting.
+- [Hiragana](https://lonloop.com/japanese/hiragana/): The 46 basic hiragana: audio, stroke order, origins and example words.
+- [Voiced and semi-voiced kana](https://lonloop.com/japanese/dakuon/): Dakuon and handakuon, with voicing contrast listening drills.
+- [Contracted sounds (yōon)](https://lonloop.com/japanese/youon/): Kya, shu, cho and the rest, with one-mora versus two-mora listening pairs.
+- [Special morae](https://lonloop.com/japanese/special-morae/): Double consonants, the moraic n, and long vowels, each worth one beat.
+- [Katakana and loanwords](https://lonloop.com/japanese/katakana/): Katakana, its look-alikes, and the extended combinations used for loanwords.
+- [Pronunciation for Mandarin speakers](https://lonloop.com/japanese/pronunciation/): The usual trouble spots for Mandarin speakers and how to practise them.
+- [Pitch accent](https://lonloop.com/japanese/accent/): Tokyo pitch accent: the four patterns, the downstep, and how particles reveal it.
+- [Greetings and classroom phrases](https://lonloop.com/japanese/greetings/): Everyday greetings and phrases for asking for help, and when to use them.
+- [Numbers](https://lonloop.com/japanese/numbers/): Zero to ten thousand, double readings and sound changes.
+- [First sentences](https://lonloop.com/japanese/first-sentences/): A wa B desu, questions, possession, negation, and a self-introduction.
+- [Elementary Japanese (about JLPT N5)](https://lonloop.com/japanese/n5/): Verbs, adjectives, particles and kanji for the first stage after kana.
+- [Verbs and basic conjugation](https://lonloop.com/japanese/n5/verbs/): The three verb classes, exceptions, and the core forms.
+- [I-adjectives and na-adjectives](https://lonloop.com/japanese/n5/adjectives/): How to tell them apart and conjugate both.
+- [15 core particles](https://lonloop.com/japanese/n5/particles/): Wa, ga, o, ni, de, e, to, mo and more, with the pairs Chinese speakers mix up.
+- [103 kanji for N5](https://lonloop.com/japanese/n5/kanji/): Readings, meanings, stroke order and example words.
+- [Japanese practice](https://lonloop.com/japanese/practice/): Flash cards for kana and N5 vocabulary, scheduled with FSRS.
+- [Verification report](https://lonloop.com/japanese/verification/): How the readings, stroke orders, accents and audio were checked.
+- [Sources and licences](https://lonloop.com/japanese/sources/): References, data sets and licences behind the Japanese section.
+- [English: 12 weeks of listening and speaking](https://lonloop.com/english/): A listening and speaking course for Chinese-speaking engineers, 40 minutes a day.
+- [Dictation and shadowing](https://lonloop.com/english/listen/): Sentence-by-sentence dictation in American, British, Australian, Indian and Singaporean accents.
+- [Speaking practice](https://lonloop.com/english/speak/): Timed 4/3/2 retelling, recording, and prompts for AI voice partners.
+- [Phrases with spaced repetition](https://lonloop.com/english/phrases/): The phrases most used in meetings and at work, scheduled with FSRS.
+- [Sounds and connected speech](https://lonloop.com/english/sounds/): Linking, weak forms, dropped sounds, flaps, and minimal pairs.
+- [English learning resources](https://lonloop.com/english/resources/): Checked external material: podcasts, AI speaking partners, pronunciation tools, tests.
+- [How the English course works](https://lonloop.com/english/method/): Why the course is arranged this way and how the audio is verified.
+
+## Optional
+
+- [Travel](https://lonloop.com/travel/): Routes turned into guides: how to order the days, what to see, where people trip up.
+- [Guiyang in two days](https://lonloop.com/travel/guiyang-2-days/): A weekend itinerary for Guiyang and Qingyan: hour-by-hour timeline, museum booking steps, food.
+- [Games](https://lonloop.com/games/): Original games that run in the browser, with nothing to install.
+- [RUSTFIRE](https://lonloop.com/games/rustfire/): Pixel-art run-and-gun: grenades, rescues and a giant drill-jawed boss.
+- [STARFALL RIFT](https://lonloop.com/games/starfall/): A 5v5 MOBA against bots: three lanes, towers, jungle camps and six original heroes.
+- [SUNDOWN RUSH](https://lonloop.com/games/sundown/): Open-world 3D racing on an island: drifts, jumps, off-road, and police chases.
+- [DEWGUARD](https://lonloop.com/games/dewguard/): Lawn tower defense: plant eight guardians against waves of wind-up bugs. Ten levels plus endless mode.
+- [BIG WAVE](https://lonloop.com/games/bigwave/): 3D surfing: stall for the barrel, stay in it, then launch off the lip.
+
+## Notes
+
+- Archived and digested articles in the collection belong to their original authors; each page names and links the source. Cite the original, not this copy.
+- Reading notes, radar comments and courses are lonX's own.

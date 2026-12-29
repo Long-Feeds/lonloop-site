@@ -1,0 +1,62 @@
+/* Site search: the magnifier in every top nav, the dialog it opens, and the same
+   result list on /search/. Source file, not generated. Pages link it with ?v=<hash>
+   (stamped by scripts/site/build.py), because .css is browser-cached for four hours.
+   Tokens carry fallbacks: /games/ defines only part of the shared palette. */
+.sx-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:33px;
+  margin-left:auto;border-radius:999px;border:1px solid transparent;color:var(--muted,#9aa3b2);
+  text-decoration:none;transition:color .15s ease,border-color .15s ease,background .15s ease}
+.sx-btn:hover{color:var(--txt,#e7eaf0);background:var(--chip,#1b2130);border-color:var(--line,#222838)}
+.sx-btn svg{display:block;width:18px;height:18px}
+.nav-right .sx-btn{margin-left:0}
+
+/* Sub-pages: brand … tabs, magnifier on one row; below 605px the tabs take their own
+   row and the magnifier stays with the brand, the shape the home page already has. */
+.topnav>.tabs{margin-left:auto}
+.topnav>.tabs+.sx-btn{margin-left:-8px}
+@media (max-width:605px){
+  .topnav>.tabs{order:1;flex-basis:100%;margin-left:0}
+  .topnav>.tabs+.sx-btn,.nav-right .sx-btn{margin-left:auto}
+}
+@media (max-width:723px){html:lang(en) .nav-right .sx-btn{margin-left:auto}}
+
+.sx-dialog{position:fixed;inset:0 0 auto 0;width:min(640px,calc(100vw - 32px));max-width:none;max-height:min(680px,calc(100dvh - 96px));
+  margin:72px auto 0;padding:0;overflow:hidden;color:var(--txt,#e7eaf0);background:var(--bg2,#11141b);
+  border:1px solid #33405e;border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55);font-size:15px;line-height:1.6}
+.sx-dialog[open]{display:flex;flex-direction:column}
+.sx-dialog::backdrop{background:rgba(5,7,11,.72)}
+.sx-bar{display:flex;align-items:center;gap:10px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line,#222838)}
+.sx-bar svg{flex:none;width:18px;height:18px;color:var(--dim,#808999)}
+.sx-input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--txt,#e7eaf0);background:none;border:0;padding:6px 0;appearance:none}
+.sx-input:focus{outline:none}
+.sx-input::placeholder{color:var(--dim,#808999);opacity:1}
+.sx-input::-webkit-search-cancel-button{display:none}
+.sx-close{flex:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted,#9aa3b2);cursor:pointer;
+  background:var(--chip,#1b2130);border:1px solid var(--line,#222838);border-radius:8px;padding:5px 10px}
+.sx-close:hover{color:var(--txt,#e7eaf0)}
+.sx-body{overflow-y:auto;overscroll-behavior:contain;padding:8px}
+.sx-status{color:var(--dim,#808999);font-size:13px;padding:6px 10px}
+.sx-list{list-style:none;margin:0;padding:0}
+.sx-hit{display:block;padding:11px 12px;border-radius:12px;text-decoration:none;color:inherit}
+.sx-hit:hover,.sx-hit:focus{background:var(--card,#151924)}
+.sx-hit:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:-2px}
+.sx-t{display:flex;align-items:baseline;gap:8px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.sx-k{flex:none;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;
+  color:var(--accent,#7c9cff);background:rgba(124,156,255,.12);border:1px solid rgba(124,156,255,.25)}
+.sx-h{color:var(--accent2,#5be0c8);font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.sx-x{color:var(--muted,#9aa3b2);font-size:13.5px;overflow-wrap:anywhere}
+.sx-hit mark{color:var(--txt,#e7eaf0);background:rgba(124,156,255,.28);border-radius:3px}
+.sx-foot{display:flex;flex-wrap:wrap;gap:4px 16px;padding:9px 18px;border-top:1px solid var(--line,#222838);color:var(--dim,#808999);font-size:12.5px}
+.sx-foot a{margin-left:auto;color:var(--muted,#9aa3b2);text-decoration:none}
+.sx-foot a:hover{color:var(--accent,#7c9cff)}
+
+/* /search/ */
+.sx-page .sx-bar{background:var(--bg2);border:1px solid var(--line);border-radius:14px}
+.sx-page .sx-bar:focus-within{border-color:var(--accent)}
+.sx-page .sx-body{overflow:visible;padding:12px 0}
+.sx-page .sx-status{padding:4px 12px 10px}
+
+@media (max-width:560px){
+  .sx-dialog{width:100vw;max-height:100dvh;margin:0;border-width:0 0 1px;border-radius:0 0 16px 16px}
+  .sx-keys{display:none}
+}
+@media print{.sx-btn{display:none}}

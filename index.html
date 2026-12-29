@@ -10,6 +10,8 @@
 <meta name="theme-color" content="#0b0d12" />
 <link rel="canonical" href="https://lonloop.com/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title="lonX · RSS" href="/feed.xml" />
+<link rel="alternate" type="application/feed+json" title="lonX · JSON Feed" href="/feed.json" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
@@ -252,12 +254,16 @@
      every width 300–1200 in Chromium and WebKit with 559 / 677: the toggle
      rides the brand's row everywhere, 0 floats in either language; zh 441–559
      and en 565–677 keep all six tabs on one row below it (nav 127.8px). Six
-     tabs no longer fit one row at 390 in Chinese (5+1, zh 377–440). */
-  @media (max-width:559px){
+     tabs no longer fit one row at 390 in Chinese (5+1, zh 377–440).
+     2026-12-29: the search button (36px plus the 10px gap, search.css) joined the
+     row, which moves both breakpoints up by 46px: 605 / 723. On phones it rides the
+     brand's row beside the toggle. The two numbers also appear in search.css (sub-page
+     nav) and scripts/site/templates/base.html. */
+  @media (max-width:605px){
     .nav-right{display:contents}
     .topnav .tabs{order:1;flex-basis:100%}
   }
-  @media (max-width:677px){
+  @media (max-width:723px){
     html:lang(en) .nav-right{display:contents}
     html:lang(en) .topnav .tabs{order:1;flex-basis:100%}
   }
@@ -592,6 +598,8 @@
   footer a{color:var(--muted);text-decoration:none}
   footer a:hover{color:var(--accent)}
 </style>
+<link rel="stylesheet" href="/search/search.css?v=1996b626" />
+<script src="/search/search.js?v=a7897ac5" defer></script>
 </head>
 <body>
   <nav class="topnav">
@@ -605,6 +613,7 @@
         <a href="/japanese/" class="tab" data-i18n="nav.japanese">日语</a>
         <a href="/games/" class="tab" data-i18n="nav.games">游戏</a>
       </div>
+      <a class="sx-btn" href="/search/" aria-label="搜索" title="搜索 ( / )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></a>
       <!-- The toggle's spoken name starts with the word it shows (2026-11-24):
            "EN, switch to English" / 「中，切换到中文」, not "Switch to English" alone.
            WCAG 2.5.3 (Label in Name, level A): a voice-control user reads "EN" off
@@ -840,7 +849,7 @@
              all three numbers off the repo tree on every daily sweep.) -->
 
         <article class="card">
-          <h3 class="name">Daily Tools <span class="badge">LIVE</span></h3>
+          <h3 class="name" id="daily-tools">Daily Tools <span class="badge">LIVE</span></h3>
           <p class="desc" data-i18n="daily.desc">2026 年 6 月至 11 月，agent 自主选题、编码、测试、部署了 156 个零后端自包含的小工具——从 <a href="https://long-feeds.github.io/daily-tools/tools/2026-09-27-combustion-lab/" target="_blank" rel="noopener">GRI&#8209;Mech&nbsp;3.0 燃烧化学</a>、<a href="https://long-feeds.github.io/daily-tools/tools/2026-10-11-jq-lab/" target="_blank" rel="noopener">jq&nbsp;1.7.1 解释器</a>到<a href="https://long-feeds.github.io/daily-tools/tools/2026-10-19-sky-lab/" target="_blank" rel="noopener">全天星图</a>，分别对拍 Cantera、真 jq 与 JPL&nbsp;DE440，领域几乎不重样；每个都自带集成测试，真实 Chromium 跑通才允许上线。</p>
           <div class="tags" data-i18n="daily.tags">自主选题 · 零后端自包含 · Playwright 集成测试 · 无人值守五个月</div>
           <div class="actions">
@@ -863,7 +872,7 @@
              chapter the headline claim lives in — same move as the Agent Kit card.
              Re-sync only if those chapters change. -->
         <article class="card">
-          <h3 class="name"><span data-i18n="book.name">解密 Claude Code</span> <span class="badge">LIVE</span></h3>
+          <h3 class="name" id="claude-code-book"><span data-i18n="book.name">解密 Claude Code</span> <span class="badge">LIVE</span></h3>
           <p class="desc" data-i18n="book.desc">从泄露的 CLI bundle 里逆向出 Anthropic agent 的真实实现：子 agent 如何派生、隔离与继承父上下文，流式主循环怎么用异步生成器串起来，工具入参又在哪一层被 Zod 严格模式拦下。</p>
           <div class="tags" data-i18n="book.tags">Agent 生命周期 · worktree 隔离 · AsyncGenerator 流式 · Zod 严格边界</div>
           <div class="actions">
@@ -895,7 +904,7 @@
              thing to machines via codeRepository and was dropped for the same
              reason — url already points at the live page. -->
         <article class="card">
-          <h3 class="name">Always-On Agent Kit <span class="badge">LIVE</span></h3>
+          <h3 class="name" id="agent-kit">Always-On Agent Kit <span class="badge">LIVE</span></h3>
           <p class="desc" data-i18n="kit.desc">让 Claude Code agent 跑数月而非数分钟：把常驻 agent 真正需要的五套运行系统做成可直接套用的模板与 playbook，每条都抽取自一支每天真实开火的 agent 舰队。</p>
           <div class="tags" data-i18n="kit.tags">记忆协议 · 反馈闭环 · 状态去重 · 护栏 · 防僵尸运维</div>
           <div class="actions">
@@ -952,7 +961,7 @@
     <section class="section">
       <h2>Writing</h2>
       <article class="card card-writing">
-        <h3 class="name"><span data-i18n="book.name">解密 Claude Code</span></h3>
+        <h3 class="name" id="writing-book"><span data-i18n="book.name">解密 Claude Code</span></h3>
         <p class="desc" data-i18n="writing.desc">《解密 Claude Code：Anthropic CLI 源码深度解析》—— 基于 2026 年 3 月泄露的 CLI 源码，用 12 章逐层还原 Anthropic agent 的真实实现；每处引用都标注文件路径与行号，只写代码能证实的结论。</p>
         <!-- A chip is a label on a link: it is named by the chapter it opens, not by
              what an earlier survey chapter called that subsystem. 2026-09-20: 08 read
@@ -1024,7 +1033,7 @@
            LIVE uses because 非译文 is the same kind of marker and is the single most
            load-bearing word on this card. -->
       <article class="card card-writing">
-        <h3 class="name"><span data-i18n="notes.name">《How to Scale Your Model》精读笔记</span> <span class="badge" data-i18n="notes.badge">非译文</span></h3>
+        <h3 class="name" id="writing-notes"><span data-i18n="notes.name">《How to Scale Your Model》精读笔记</span> <span class="badge" data-i18n="notes.badge">非译文</span></h3>
         <p class="desc" data-i18n="notes.desc">读 Google DeepMind《How to Scale Your Model》时自己整理的中文笔记：从「一次权重矩阵乘的算术强度 ≈ 这一批的 token 数」这一个式子出发，推出 roofline 的三个上限、四种集合通信各自的代价、Transformer 的参数 / 算力 / 显存三本账，以及训练怎么切、推理为什么是另一个世界。九节、七张自绘示意图，不镜像原书任何插图，每节末尾直达原书对应章节。</p>
         <div class="tags" data-i18n="notes.tags">算术强度 · roofline · collective 代价模型 · 并行切分 · prefill / decode 分离</div>
         <div class="actions">
@@ -1048,6 +1057,9 @@
     <footer>
       <span>© <span id="y"></span> lonX · Built with Claude Code</span>
       <span>
+        <a href="/changelog/" data-i18n="foot.changelog">更新日志</a> ·
+        <a href="/feed.xml">RSS</a> ·
+        <a href="/mcp/">MCP</a> ·
         <a href="https://github.com/Long-Feeds" target="_blank" rel="noopener">GitHub</a> ·
         <!-- same Cloudflare opt-out as the hero link — see the comment there. This one
              keeps its "Email" label either way, but without the markers its href still
@@ -1072,6 +1084,7 @@
         'nav.travel': 'Travel',
         'nav.japanese': 'Japanese',
         'nav.games': 'Games',
+        'foot.changelog': 'Changelog',
         'hero.tagline': 'Engineer building the LLM\u2011agent & Claude\u00a0Code ecosystem',
         'hero.intro': 'Focused on AI agents / LLM applications and backend systems. I like turning working ideas into things that are genuinely usable, maintainable, and production-ready — from an auto-built tools site to deep dives into Claude Code’s source.',
         // an array, not a string: odd items are the words of the n-th <a> in the zh

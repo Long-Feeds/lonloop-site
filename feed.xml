@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>lonX</title>
+    <link>https://lonloop.com/</link>
+    <description>lonloop.com 的更新：文章与笔记、雷达收藏、新板块。</description>
+    <language>zh-cn</language>
+    <lastBuildDate>Tue, 29 Dec 2026 12:00:00 +0800</lastBuildDate>
+    <atom:link href="https://lonloop.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>新游戏：管浪</title>
+      <link>https://lonloop.com/games/bigwave/</link>
+      <guid isPermaLink="true">https://lonloop.com/games/bigwave/</guid>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 +0800</pubDate>
+      <category>游戏</category>
+      <description>&lt;p&gt;3D 巨浪冲浪。压尾减速等浪管罩过来，在管里待得越久分越高，再从浪顶冲出去转体。一局一两分钟，手机和电脑都能玩。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>可以让 AI 直接查这个站了</title>
+      <link>https://lonloop.com/mcp/</link>
+      <guid isPermaLink="true">https://lonloop.com/mcp/</guid>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 +0800</pubDate>
+      <category>本站</category>
+      <description>&lt;p&gt;多了一个公开、只读的 MCP 接口。在 Claude Code 等客户端里加一行配置，就能查这里的项目、雷达和文章。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>站内搜索、订阅源和更新日志</title>
+      <link>https://lonloop.com/search/</link>
+      <guid isPermaLink="true">https://lonloop.com/search/</guid>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 +0800</pubDate>
+      <category>本站</category>
+      <description>&lt;p&gt;全站可以搜了：按 / 或 ⌘K，或者点右上角的放大镜，中文英文都行。想跟更新，可以订 RSS 或 JSON Feed；想知道这里最近变了什么，看这一页。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>新游戏：露珠庭院</title>
+      <link>https://lonloop.com/games/dewguard/</link>
+      <guid isPermaLink="true">https://lonloop.com/games/dewguard/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0800</pubDate>
+      <category>游戏</category>
+      <description>&lt;p&gt;草坪塔防。收集露珠，种下八种守护植物，挡住一波波上了发条的铁皮虫。十关，外加无尽模式。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>开了「游戏」板块，第一款是锈火突击</title>
+      <link>https://lonloop.com/games/rustfire/</link>
+      <guid isPermaLink="true">https://lonloop.com/games/rustfire/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0800</pubDate>
+      <category>游戏</category>
+      <description>&lt;p&gt;浏览器里直接玩的原创小游戏，不用安装。锈火突击是像素风横版射击：扔手雷、救小螺丝、打倒巨型钻颚机。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>新游戏：星陨峡谷</title>
+      <link>https://lonloop.com/games/starfall/</link>
+      <guid isPermaLink="true">https://lonloop.com/games/starfall/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0800</pubDate>
+      <category>游戏</category>
+      <description>&lt;p&gt;5v5 MOBA。三路兵线、防御塔、野区和河道巨兽，从六位英雄里选一个，和四个电脑队友推掉对面的水晶。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>新游戏：落日狂飙</title>
+      <link>https://lonloop.com/games/sundown/</link>
+      <guid isPermaLink="true">https://lonloop.com/games/sundown/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0800</pubDate>
+      <category>游戏</category>
+      <description>&lt;p&gt;3D 开放世界赛车。在鸣沙岛上随便开，参加公路、环道、山道和越野比赛，开太快会被警车追。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Awesome AI Motion</title>
+      <link>https://lonloop.com/radar/#r-awesome-ai-motion</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-awesome-ai-motion</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;观默（@guanmo_ai）维护的 AI 动效作品画廊：2,000+ 条用 AI 做出来的动画、交互演示与短片，按产品宣传、知识讲解、短动效、像素与角色、3D 与交互、叙事短片、音乐与歌词分好类，页内直接播放、搜索与筛选；每条链回原帖，不少附了原作者的提示词与源码。整份数据（data/cases.json）随仓库开源，MIT。&lt;/p&gt;&lt;p&gt;怎么用 · 做视频找风格参考的第一站：挑一条喜欢的，把链接连同「照这个风格讲某某概念」交给 coding agent，让它拆了再仿。&lt;/p&gt;&lt;p&gt;&lt;a href="https://guanmo-ai.github.io/awesome-ai-motion/"&gt;guanmo-ai.github.io ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：awesome-opus5-5-videos</title>
+      <link>https://lonloop.com/radar/#r-awesome-opus5-5-videos</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-awesome-opus5-5-videos</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;用 Claude Opus 5.5 做出来的爆款视频合集，每条附作者公开的提示词（没公开的附原帖）——全部是让模型把动画写成代码（HTML / Canvas / SVG / Three.js 等），不是视频模型生成的。700+ 条提示词以 prompts/ 与 data/videos.json 开源，其中 400+ 条在姊妹站 Skillry 上有人用同样的提示词重做，原作与重做版并排播放。MIT，1.7 万+ star。&lt;/p&gt;&lt;p&gt;怎么用 · 抄一段提示词交给自己的 agent 跑，再和原作、Skillry 重做版三方对照——同样的提示词每次出片都不一样，对照着看最能校准预期。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/yihui-dev/awesome-opus5-5-videos"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：我是如何借助 AI 制作一支长视频的</title>
+      <link>https://lonloop.com/radar/#r-how-i-made-a-long-video-with-ai</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-how-i-made-a-long-video-with-ai</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;Ploto 的长文，完整复盘一支 46 分钟 AI 科普动画怎么做出来。这类动画多半不是视频模型「生成」的，而是 Claude Code 写代码画的：平面走 Canvas / Remotion / Manim，立体用 Python 驱动 Blender，同一时间点每次渲出的画面完全一致，说改哪就只动哪。风格靠拆参考片——先稀疏抽帧过一遍，再按前后帧差把变化快的段落抽密细看。长片按关键帧切段渲染，改哪帧只重渲它两侧的段。人只把守立项、剧本冻结、风格冻结、关键静帧、动画初版、成片放行这几道审阅关，审片另派独立代理或换别家模型挑毛病。文末附了账：30 秒短片约 1,600 万 token，46 分钟长片约 38.9 亿 token。&lt;/p&gt;&lt;p&gt;为什么收藏 · 「人当导演兼主编、agent 当整个制作组」的完整样本——分段审阅关与跨模型审片，可以直接搬进自建 agent 车队的产出质检。&lt;/p&gt;&lt;p&gt;&lt;a href="https://ploto.me/posts/how-i-made-a-long-video-with-ai/"&gt;ploto.me ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>开了「英语」板块：12 周听说课程</title>
+      <link>https://lonloop.com/english/</link>
+      <guid isPermaLink="true">https://lonloop.com/english/</guid>
+      <pubDate>Fri, 27 Nov 2026 12:00:00 +0800</pubDate>
+      <category>英语</category>
+      <description>&lt;p&gt;每天 40 分钟，精听听写、跟读、口语输出和表达复习。五种口音的音频，每条都经过校验；练习记录只留在你的浏览器里。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>日语：初级上（约 N5）第一批四课</title>
+      <link>https://lonloop.com/japanese/n5/</link>
+      <guid isPermaLink="true">https://lonloop.com/japanese/n5/</guid>
+      <pubDate>Sun, 01 Nov 2026 12:00:00 +0800</pubDate>
+      <category>日语</category>
+      <description>&lt;p&gt;动词、形容词、15 个核心助词、103 个常用汉字，练习页也加了对应的卡组。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>开了「日语」板块</title>
+      <link>https://lonloop.com/japanese/</link>
+      <guid isPermaLink="true">https://lonloop.com/japanese/</guid>
+      <pubDate>Sat, 31 Oct 2026 12:00:00 +0800</pubDate>
+      <category>日语</category>
+      <description>&lt;p&gt;写给中文母语者的入门课，共 11 课：假名、发音、声调、寒暄、数字、第一句话。带间隔重复练习，音频怎么校验的也公开了。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>新攻略：贵阳两日</title>
+      <link>https://lonloop.com/travel/guiyang-2-days/</link>
+      <guid isPermaLink="true">https://lonloop.com/travel/guiyang-2-days/</guid>
+      <pubDate>Tue, 20 Oct 2026 12:00:00 +0800</pubDate>
+      <category>旅行</category>
+      <description>&lt;p&gt;一个周末的贵阳：青岩古镇、黔灵山、老城夜景和两座博物馆，附逐时时间轴和预约步骤。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>开了「旅行」板块</title>
+      <link>https://lonloop.com/travel/</link>
+      <guid isPermaLink="true">https://lonloop.com/travel/</guid>
+      <pubDate>Sat, 26 Sep 2026 12:00:00 +0800</pubDate>
+      <category>旅行</category>
+      <description>&lt;p&gt;把走过的路线整理成攻略：怎么排、看什么、哪里容易踩坑。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>把大模型跑起来要算几笔账：《How to Scale Your Model》精读笔记</title>
+      <link>https://lonloop.com/collection/scaling-book-notes/</link>
+      <guid isPermaLink="true">https://lonloop.com/collection/scaling-book-notes/</guid>
+      <pubDate>Tue, 25 Aug 2026 12:00:00 +0800</pubDate>
+      <category>收藏夹</category>
+      <category>读书笔记</category>
+      <description>&lt;p&gt;一个式子撑起半本书：权重矩阵乘的算术强度约等于这一批的 token 数——模型多大都约掉了。而芯片需要两三百才不空转。理解了这一条，roofline、GQA、continuous batching、投机解码、prefill/decode 分离，全都是同一个约束下的不同解法。非译文，是我自己的理解与取舍，每节附原书对应章节直达链接。&lt;/p&gt;&lt;p&gt;原书 · jax-ml.github.io · Austin et al., Google DeepMind, 2025（免费公开）&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Harness 持续学习：把持续学习的对象从模型参数挪到 harness</title>
+      <link>https://lonloop.com/collection/harness-continual-learning/</link>
+      <guid isPermaLink="true">https://lonloop.com/collection/harness-continual-learning/</guid>
+      <pubDate>Mon, 24 Aug 2026 12:00:00 +0800</pubDate>
+      <category>收藏夹</category>
+      <category>论文译介</category>
+      <description>&lt;p&gt;模型一个字节都没动，改一次 prompt / 记忆 / 技能 / 路由，就能让三周前已经稳定的行为失效——作者把它命名为「harness 级遗忘」，并用「提案 → 评估 → 提交」三道闸把它管起来。最反直觉的一张表：完全不设限的自我更新，最终表现反而最差。&lt;/p&gt;&lt;p&gt;来源 · arxiv.org · Harness Continual Learning: Continual Adaptation Beyond Model Parameters&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>规模化 Managed Agents：把「大脑」和「双手」解耦</title>
+      <link>https://lonloop.com/collection/managed-agents/</link>
+      <guid isPermaLink="true">https://lonloop.com/collection/managed-agents/</guid>
+      <pubDate>Fri, 21 Aug 2026 12:00:00 +0800</pubDate>
+      <category>收藏夹</category>
+      <category>中文译介</category>
+      <description>&lt;p&gt;harness 里编码的全是「模型自己做不到什么」的假设，而模型每升级一次就过期一批。Anthropic 把 agent 拆成 session / harness / sandbox 三个接口，让容器和 harness 都从「宠物」变成「牲畜」——附带把 p50 首字延迟砍掉约 60%。含原文全部架构图。&lt;/p&gt;&lt;p&gt;来源 · anthropic.com · Scaling Managed Agents: Decoupling the brain from the hands&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：hubo</title>
+      <link>https://lonloop.com/radar/#r-hubo</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-hubo</guid>
+      <pubDate>Mon, 27 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;把周伯通的「双手互搏」搬进 coding agent：不是一个 agent 自己审自己，而是实现方与审查方两个持久角色在同一会话里对抗——实现方交代码与验证证据，审查方独立只读、只认真实 diff 与证据，回编号成条的 findings；另有协调方在中间传话，把没结掉的意见带进下一轮。循环不会自己提前收工：要么每条 finding 都被 reconcile，要么撞上只有人能拍板的产品 / 需求 / 技术方向问题。此外还有「主审 ↔ 抬杠审」模式，专门打掉误报、补回漏检；两者都必须显式调用，平时的提示词不受影响。形态是挂进 coding agent 的插件 / 技能而非独立工具，Claude Code、Codex、GitHub Copilot CLI、OpenClaw、OpenCode 等各给了一行安装命令。MIT；从首版到 v0.4.6 全部发在 2026-07-25 – 07-29，2026-10-18 核时其后再无新提交，27 star——当思路参照物读，别当在维护的依赖。&lt;/p&gt;&lt;p&gt;为什么收藏 · 对抗式 self-play review 的思路，可借鉴进自建 agent 车队的 code-review 环节。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/h0ngcha0/hubo"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：worktrunk</title>
+      <link>https://lonloop.com/radar/#r-worktrunk</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-worktrunk</guid>
+      <pubDate>Mon, 27 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;Rust 写的 Git worktree 管理 CLI，专为「同时跑多个 AI 编码 agent」设计：一条命令给每个 agent 开一棵独立 worktree + 分支，各自在自己的工作树里改代码互不踩踏，跑完再合并回主干。6k+ star，官网 worktrunk.dev。&lt;/p&gt;&lt;p&gt;为什么收藏 · 多 agent 并行开发时的 worktree 编排层——重度用 Claude Code 最先撞到的就是这道墙。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/max-sixty/worktrunk"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：LLM Inference Handbook</title>
+      <link>https://lonloop.com/radar/#r-handbook</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-handbook</guid>
+      <pubDate>Thu, 23 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;Modular（Mojo 语言 / MAX 推理平台背后的公司）出的开放在线手册，自我定位「技术词典 + 指南 + 参考书」三合一，专治 LLM 推理知识的碎片化——它散在论文、厂商博客、GitHub issue 和 Discord 里，而且大多默认你已经懂半个栈。七大板块：推理基础与指标（TTFT / ITL / TPOT，以及为什么 goodput 比裸吞吐更重要）→ 部署规划（选模型、选 GPU、选推理框架，显存怎么算，Serverless 还是自托管，BYOC 与本地部署）→ 模型准备（量化 / 微调 / 蒸馏）→ 模型交互（OpenAI 与 Anthropic 兼容 API、function calling、结构化输出、MCP）→ 推理优化（continuous batching、chunked prefill、PagedAttention、prefix caching、KV cache offloading、投机解码、prefill-decode 分离、并行策略与推理路由）→ kernel 优化（GPU 架构基础、FlashAttention）→ 基础设施与运维（分布式推理、快速扩缩容、可观测性、多云跨区、成本）。配 20+ 个可上手玩的交互件：批处理策略模拟器、延迟时间线、上下文窗口模拟器、GPU 显存与 KV cache 计算器、Top-p vs Top-k 对比等。Apache-2.0 开源。&lt;/p&gt;&lt;p&gt;怎么用 · 当体系化查阅书使：先顺着目录读一遍建立全局，之后遇到具体问题（选卡、算显存、要不要上投机解码）再回来查对应章节。对 agent 也友好——任意页面网址后加 .md 就能取 Markdown 原文，站点还提供 llms.txt 全站索引。&lt;/p&gt;&lt;p&gt;&lt;a href="https://handbook.modular.com/"&gt;handbook.modular.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>自托管的 World Monitor 仪表板</title>
+      <link>https://lonloop.com/worldmonitor/</link>
+      <guid isPermaLink="true">https://lonloop.com/worldmonitor/</guid>
+      <pubDate>Wed, 22 Jul 2026 12:00:00 +0800</pubDate>
+      <category>本站</category>
+      <description>&lt;p&gt;开源的全球动态看板 World Monitor，在这里放了一份可以直接打开的中文版。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：LiteLLM</title>
+      <link>https://lonloop.com/radar/#r-litellm</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-litellm</guid>
+      <pubDate>Tue, 21 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;开源 AI 网关：一个 OpenAI 兼容端点接进 100+ 家模型（OpenAI / Anthropic / Gemini / Bedrock / Azure / VertexAI / vLLM / NIM…），内置成本追踪、负载均衡、自动 fallback 与重试、预算与限速、缓存和 guardrails，可当 proxy 自托管。仓库简介那句「Rust core with Python SDK」从 v1.110.0 起兑现在 Router 上：管负载均衡、fallback 与重试的这层 Router 只剩 Rust core，但每次实际调用仍交回 Python 执行。发布版的路由表把 chat completions、embeddings、responses 都留在 Python，必须走 Rust 的只有 OCR、Bedrock 语音转写，以及经 Anthropic、Azure AI、Bedrock 与 Vertex AI 调用 Claude 的 messages 接口（不看 LITELLM_RUST 开关）。选型时，性能仍按 Python 网关评估。以上按 2026-12-02 的上游与发布版 v1.112.0 核过。Google ADK 与 OpenAI Agents SDK 各自仓库里都带着一个 LiteLLM 适配器（LiteLlm / LitellmModel），两家模型厂自己的 agent SDK 都拿它接别家模型。5 万+ star，几乎每天都在更新。&lt;/p&gt;&lt;p&gt;为什么收藏 · 摆在自建 agent 车队前面做统一模型接入层，和同在这页的 agent-vault 凭证代理天然配套。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/BerriAI/litellm"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：LLM Stats</title>
+      <link>https://lonloop.com/radar/#r-llm-updates</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-llm-updates</guid>
+      <pubDate>Tue, 21 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;模型发布与质量漂移的追踪站：时间线按天列出各家新版本，逐条标出所属机构、是否开源；Quality Changes 面板拿 sigma 归一化对着每个模型自己的基线看，把「悄悄变差」量成数，而不是靠体感。另有横向对比、竞技场，以及 API Provider 的价格 / 延迟 / 上下文上限面板。给 agent 用的入口在 /developer：同一批数据 REST 与 MCP 都开，MCP 侧走一键 OAuth 直接接进 Claude Code / Cursor / Windsurf，不必自己搬 key。上游自报收录 380+ 模型、50+ 基准，并声明分数是 source-verified 而非厂商自报。2026-09-18 核：时间线 392 条发布记录、近 30 天质量面板 0 升 0 降、免费档单日 250 次数据响应。注意数据 API 实际挂在 api.zeroeval.com 域名下，不是本站域名。&lt;/p&gt;&lt;p&gt;为什么收藏 · 选型阶段的数据源：LiteLLM / OmniRoute 解决「接得上」，这里解决「该接哪个」。&lt;/p&gt;&lt;p&gt;&lt;a href="https://llm-stats.com/llm-updates"&gt;llm-stats.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：OmniRoute</title>
+      <link>https://lonloop.com/radar/#r-omniroute</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-omniroute</guid>
+      <pubDate>Tue, 21 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;同样是自托管 AI 网关，但更偏「智能选模型」：本地 proxy + OpenAI 兼容端点，BYOK 聚合数百家 provider（含一批带免费额度的），原生对接 Claude Code / Codex / Cursor / Cline / Copilot；差异化在路由策略（成本优先、剩余额度优先、多模型 + 裁判、实时打分自动选，2026-10-20 核时上游列了 20 种）和内置的 prompt 压缩（与同页收录的 headroom 同路）。MIT，TypeScript，5 万+ star。2026-10-21 仓库从作者个人账号转进赞助方 Cheaper Inference 的组织，这家模型 API 转售商在 OmniRoute 里有一等支持。README 里部分指标偏营销口径、免费额度聚合也较脆弱，按需取用。&lt;/p&gt;&lt;p&gt;为什么收藏 · 和 LiteLLM 并存的另一半：LiteLLM 是生产级接入基础设施，它是 coding-agent 优先、自带压缩的日用款。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/cheaper-inference/OmniRoute"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：agent-vault</title>
+      <link>https://lonloop.com/radar/#r-agent-vault</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-agent-vault</guid>
+      <pubDate>Tue, 07 Jul 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;面向 AI agent 的 HTTP 凭证代理 + 保险库，支持 Claude Code、OpenClaw、Hermes 及自建 harness。agent 不再直接持有 API key，改为经 vault 代理鉴权访问，可拦截 prompt injection 导致的密钥外泄。Go 实现，Infisical 出品，2k+ star。2026-11-03 上游在 README 顶部加了声明：这个开源独立版已不再推荐用于任何场景，个人项目也一样，新部署请改用 Infisical 平台内置的 Agent Vault。&lt;/p&gt;&lt;p&gt;为什么收藏 · 给自建的 agent 车队做统一凭证管理与最小权限。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Infisical/agent-vault"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>真实中国：中国小县城沉浮录</title>
+      <link>https://lonloop.com/collection/xianyu-jingji/</link>
+      <guid isPermaLink="true">https://lonloop.com/collection/xianyu-jingji/</guid>
+      <pubDate>Wed, 01 Jul 2026 12:00:00 +0800</pubDate>
+      <category>收藏夹</category>
+      <category>X 长文</category>
+      <description>&lt;p&gt;近三千个县、五亿人：从「公务员经济」、土地财政杠杆，到教育塌陷与「县城婆罗门」，拆解中国县域经济走向「漫长黄昏」的深层逻辑——以及没有背景的年轻人，到底该不该回县城。&lt;/p&gt;&lt;p&gt;来源 · x.com · X 长文原文&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：OpenMontage</title>
+      <link>https://lonloop.com/radar/#r-openmontage</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-openmontage</guid>
+      <pubDate>Sat, 27 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;号称全球首个开源 agentic 视频制作系统：上游自报 10+ 条流水线、100+ 个生产工具、700+ 个 agent 技能与知识文件，把视频生产整条做成多 agent 自动化流程。收藏当天登上 GitHub Trending 日榜前列（当日新增约 1,674 star），此后一路涨到 5 万+。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/OpenMontageInc/OpenMontage"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：AI Berkshire</title>
+      <link>https://lonloop.com/radar/#r-ai-berkshire</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-ai-berkshire</guid>
+      <pubDate>Fri, 26 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;基于 Claude Code 的价值投资研究 Skill 合集：把巴菲特、芒格、段永平、李录四位的方法论结构化成多 Agent 并行 + 对抗式投研，主打「一个人 + Claude = 一个投研团队」。1.5 万+ star。README 自报的实盘收益附有免责声明，姑且参考。&lt;/p&gt;&lt;p&gt;为什么收藏 · 拆它的 skill 结构，喂给自己的投研管线。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/xbtlin/ai-berkshire"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Flue</title>
+      <link>https://lonloop.com/radar/#r-flue</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-flue</guid>
+      <pubDate>Fri, 26 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>框架</category>
+      <description>&lt;p&gt;Astro 团队开源的 TypeScript agent harness，自我定位「不是又一个 SDK」：session、tools、SKILL.md 技能、sandbox、subagents、durable execution 全部内置，模型直接写成 anthropic/claude-sonnet，可本地 CLI 跑也可部署到 runtime。8k+ star。&lt;/p&gt;&lt;p&gt;为什么收藏 · 多 agent 编排的 TS 原生底座参考，和 Omnigent 对照着看。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/withastro/flue"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：headroom</title>
+      <link>https://lonloop.com/radar/#r-headroom</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-headroom</guid>
+      <pubDate>Fri, 19 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;AI Agent 的「上下文压缩层」：prompt、工具输出、日志、RAG、对话历史送进 LLM 之前先压一道，答案不变。上游自带一份种子固定、可离线复跑的基准，2026-09-06 核时 agent 场景省 21%–57%（代码搜索最低，SRE 事故排查最高）；重复的 JSON 数组与日志行另算，上游自述能到 90%。接入方式——库调用、本地 proxy 零改码、headroom wrap 一键包裹（Claude Code / Codex 等；Cursor 上游标的是「手工配置」，仍要自己填 base URL）、MCP server。实现是 Python 编排 + Rust 引擎：统计分析器判定 JSON 数组可压性后做抽取式 k-split、AST 级代码压缩、可逆压缩（原文落本地、prompt 里只留 hash 标记，模型要时再取回）、以及护住 provider KV-cache 前缀的告警器。Apache-2.0，6 万+ star。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/headroomlabs-ai/headroom"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：VoxCPM2</title>
+      <link>https://lonloop.com/radar/#r-voxcpm</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-voxcpm</guid>
+      <pubDate>Mon, 15 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;OpenBMB（MiniCPM 团队）开源的 2B 参数 Tokenizer-Free TTS，扩散自回归架构：支持 30 语种 + 自动语种识别、用自然语言描述做「声音设计」、可控音色克隆（情感 / 语速 / 表达）、48kHz 录音棚级音质，4090 上 RTF≈0.3 实时流式。Apache-2.0，代码与权重全开源，3 万+ star。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/OpenBMB/VoxCPM"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Omnigent</title>
+      <link>https://lonloop.com/radar/#r-omnigent</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-omnigent</guid>
+      <pubDate>Sun, 14 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>框架</category>
+      <description>&lt;p&gt;Databricks AI 团队、Neon 与社区贡献者共同开源的多 agent meta-harness（Apache-2.0）：统一界面架在 Claude Code、Codex、Pi 及自定义 agent 之上，用「策略」而不是 prompt 做管控，live session 跨终端 / Web / 手机同步并支持实时协作；可以只跑在自己机器上，也可以把会话放进 Modal、E2B、Daytona 等云沙箱，不必一直开着电脑。&lt;/p&gt;&lt;p&gt;为什么收藏 · 做「不止 Claude Code」的多 agent 系统时，可复用的编排、管控与跨端协作底座。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/omnigent-ai/omnigent"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Phistory</title>
+      <link>https://lonloop.com/radar/#r-phistory</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-phistory</guid>
+      <pubDate>Sun, 14 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>工具</category>
+      <description>&lt;p&gt;自动归档各家 agent CLI / coding harness（Claude Code、Codex、OpenClaw、Hermes、Kimi、opencode、Pi 等）每个版本的 system prompt 快照与 diff，可逐版本对比提示词和 tool schema 的演变。右上角的「Trace」视图更易读。研究 coding agent 内部机制、追 Claude Code 提示词变更时很趁手。&lt;/p&gt;&lt;p&gt;&lt;a href="https://phistory.cc"&gt;phistory.cc ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Stanford CS25 V6：从表示学习到世界模型</title>
+      <link>https://lonloop.com/radar/#r-yt-gbd7iujkw08</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-yt-gbd7iujkw08</guid>
+      <pubDate>Sun, 14 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;斯坦福公开课 Transformers United V6 的一讲（2026-04-09，Brown 大学 Hazel Nam &amp;amp; Lucas Maes 主讲，约 71 分钟）：世界模型如何从「重建」转向「隐空间预测」（JEPA）。课程主页 web.stanford.edu/class/cs25。&lt;/p&gt;&lt;p&gt;&lt;a href="https://www.youtube.com/watch?v=GBd7iuJkW08"&gt;youtube.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：去 Reddit 看副业的「过程与复盘」</title>
+      <link>https://lonloop.com/radar/#r-2064644357374833098</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-2064644357374833098</guid>
+      <pubDate>Fri, 12 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;一个我实测下来方向性成立的观察：Reddit 的投票制 + 没有粉丝关注机制，天然难长出引流经济，所以副业内容更偏过程、细节、失败与复盘。r/juststart 的月榜几乎全是 journey 帖（「affiliate 站 6 周只赚 €19，下一步？」「建站第 18 个月日志」）。&lt;/p&gt;&lt;p&gt;怎么用 · 直接进 r/juststart、r/EntrepreneurRideAlong 按 top / month 排；泛区水帖偏多，且营销号也在涌入，老帖普遍比新帖可信。&lt;/p&gt;&lt;p&gt;&lt;a href="https://x.com/NoraX2026/status/2064644357374833098"&gt;x.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Agentic Engineering Patterns</title>
+      <link>https://lonloop.com/radar/#r-agentic-engineering-patterns</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-agentic-engineering-patterns</guid>
+      <pubDate>Fri, 12 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;Simon Willison 的开放在线书：如何用好 Claude Code、Codex 这类 coding agent，拿到可靠、可维护、能上线的结果。核心立场很明确——Agentic Engineering ≠ Vibe Coding。作者开篇帖里说的是「希望每周加 1–2 章」；实际节奏是 2 月底起四周内密集写出 15 章，此后到 2026-09-04 只在 4 月补过 1 章。当已成型的参考书读，别当追更中的连载。上面这个节奏原数自每章页脚的 Created 日期，上游已在 2026-09-17 核时撤掉页脚；改用每章仍带的 og:updated_time 复核——「改过」不会早于「写出来」，据此仍能框住分布：2026-09-24 实测 15 章的最后改动都停在 3 月 21 日及以前、另一章停在 4 月 18 日，与上面两个数相符；且快照之后无一章被动过。&lt;/p&gt;&lt;p&gt;&lt;a href="https://simonwillison.net/guides/agentic-engineering-patterns/"&gt;simonwillison.net ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Trellis</title>
+      <link>https://lonloop.com/radar/#r-trellis</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-trellis</guid>
+      <pubDate>Fri, 12 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>框架</category>
+      <description>&lt;p&gt;给 Claude Code、Codex、Cursor 等 coding agent 装一层「留在仓库里的工程约束」：约定、任务与记忆都写进仓库根下的 .trellis/——spec/ 存团队约定，每次会话按需注入、不必重复交代；tasks/ 存任务的 PRD、实现与评审上下文和状态；workspace/ 的 journal 记住上次干到哪。三者都随仓库走，一个人调顺的规矩全队可用。干活时是一条带闸的循环，每段自动调起对应的 skill 或子 agent：brainstorm 一次只问一个问题问出 PRD → implement 照 PRD 写代码、不替你 git commit → check 拿 diff 对着 spec 复核并跑 lint / 类型检查 / 测试、能自修就自修 → finish 把这轮新学到的规矩回写进 spec。另有 trellis ablate / restore，能把项目里 Trellis 的那套整体临时摘掉再精确还原，上游给的用法就是拿它做「用 / 不用」的对照。AGPL-3.0，1.4 万+ star。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/mindfold-ai/Trellis"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：Claude Code 作者的 28 分钟 Prompting 实战教程</title>
+      <link>https://lonloop.com/radar/#r-2063286718480949499</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-2063286718480949499</guid>
+      <pubDate>Tue, 09 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;来自 Claude Code 作者本人的实战讲解：CLAUDE.md 该怎么写、记忆快捷方式怎么用、如何跑并行会话。&lt;/p&gt;&lt;p&gt;&lt;a href="https://x.com/precisox/status/2063286718480949499"&gt;x.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>雷达：MoneyPrinterTurbo</title>
+      <link>https://lonloop.com/radar/#r-moneyprinterturbo</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-moneyprinterturbo</guid>
+      <pubDate>Tue, 09 Jun 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>项目</category>
+      <description>&lt;p&gt;给一个主题或关键词，整条短视频流水线自己跑完：AI 写脚本 → 配音 → 匹配素材 → 生成字幕 → 配乐 → 合成成片，竖屏 / 横屏 / 方形都出，还能一键发到 TikTok、Instagram、YouTube Shorts。每一段都可换件：脚本模型接 Kimi、Claude、Gemini 等，也认 OpenRouter、Ollama、LiteLLM 这类网关；素材自己传或取 Pexels、Pixabay 的免费库存，也能走文生视频；配音有免费的 Edge TTS 打底。入口里 AI Agent 和 WebUI、API、CLI 并排——把一份 SKILL.md 的地址丢给能读技能文档的 agent，装环境、填配置、出片全都由它自己做完。MIT，12 万+ star；本段描述按 2026-11-26 的上游 README 核过，当时最近一版是 2026-11-23 发的 v1.3.11。自述页里穿插了不少赞助与推广链接，挑接入方式时留个心。&lt;/p&gt;&lt;p&gt;为什么收藏 · 脚本 / 配音 / 素材 / 字幕 / 配乐 / 发布每一段都能单独换件，是这条链上最完整的公开参照物；而「把一份 SKILL.md 丢给 agent、让它自己跑完」正是这页在追的那条线。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/harry0703/MoneyPrinterTurbo"&gt;github.com ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

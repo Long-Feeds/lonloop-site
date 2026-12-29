@@ -1,4 +1,7 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
+import { ENGINES, EngineSim } from './engine.js?v=72e19145';
+
+const ENGINE_VOL = 0.3;
 export function createAudio() {
   let ctx = null, master, eng = null, music = null;
   const A = {
@@ -17,6 +20,8 @@ export function createAudio() {
     setMusic(on) { A.musicOn = on; if (music) music.setOn(on); },
     update(st) { if (eng) eng.update(st); if (music) music.tick(); },
     sfx(name, v = 1) { if (ctx) playSfx(name, v); },
+    // 试听一种声浪（只在暂停 / 车库里有效）
+    preview(key) { if (ctx) A._pv = { key, t: ctx.currentTime, r: 0.13 }; },
     mute(m) { if (master) master.gain.value = m ? 0 : 0.7; },
   };
 
@@ -28,30 +33,36 @@ export function createAudio() {
   function noiseSrc() { const s = ctx.createBufferSource(); s.buffer = A._nb || (A._nb = noiseBuf()); s.loop = true; return s; }
 
   function buildEngine() {
-    const o1 = ctx.createOscillator(); o1.type = 'sawtooth';
-    const o2 = ctx.createOscillator(); o2.type = 'square';
-    const o3 = ctx.createOscillator(); o3.type = 'sine';
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
-    const g = ctx.createGain(); g.gain.value = 0;
-    const g2 = ctx.createGain(); g2.gain.value = 0.35;
-    o1.connect(lp); o2.connect(g2); g2.connect(lp); o3.connect(lp); lp.connect(g); g.connect(master);
-    o1.start(); o2.start(); o3.start();
+    // 声浪：在音频线程里逐样本合成；不支持 AudioWorklet 的浏览器退回主线程
+    const eOut = ctx.createGain(); eOut.gain.value = ENGINE_VOL; eOut.connect(master);
+    let send = () => {}, last = null; const post = (m) => { last = { ...last, ...m, shift: 0 }; send(m); };
+    const fallback = () => {
+      const sim = new EngineSim(ctx.sampleRate), sp = ctx.createScriptProcessor(1024, 1, 2);
+      sp.onaudioprocess = (e) => sim.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), 1024);
+      send = (m) => { if (m.key && m.key !== sim.key) sim.set(m.key); if (m.shift) sim.shift(); if (m.rpm !== undefined) Object.assign(sim.t, m); };
+      sp.connect(eOut); A._sp = sp; A.engineMode = 'script'; if (last) send(last);
+    };
+    // 版本号跟着本模块走，和其他脚本一起换新
+    if (ctx.audioWorklet) ctx.audioWorklet.addModule(new URL('./engine.js' + new URL(import.meta.url).search, import.meta.url)).then(() => {
+      const n = new AudioWorkletNode(ctx, 'sundown-engine', { numberOfInputs: 0, outputChannelCount: [2] });
+      n.connect(eOut); send = (m) => n.port.postMessage(m); A.engineMode = 'worklet'; if (last) send(last);
+    }).catch(fallback); else fallback();
     // tyres
     const tn = noiseSrc(); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 4;
     const tg = ctx.createGain(); tg.gain.value = 0; tn.connect(bp); bp.connect(tg); tg.connect(master); tn.start();
     // wind
     const wn = noiseSrc(); const wl = ctx.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 600;
     const wg = ctx.createGain(); wg.gain.value = 0; wn.connect(wl); wl.connect(wg); wg.connect(master); wn.start();
-    // 电车：电机啸叫 + 减速齿轮声，随车速升高
-    const e1 = ctx.createOscillator(), e2 = ctx.createOscillator(), e3 = ctx.createOscillator(); e1.type = 'sine'; e2.type = 'triangle'; e3.type = 'sawtooth';
-    const eg = ctx.createGain(), eg3 = ctx.createGain(), el = ctx.createBiquadFilter(); eg.gain.value = 0; eg3.gain.value = 0.16; el.type = 'lowpass'; el.frequency.value = 1800;
-    e1.connect(eg); e2.connect(eg); e3.connect(eg3); eg3.connect(el); el.connect(eg); eg.connect(master); e1.start(); e2.start(); e3.start();
+    // 电机原声：压低、压闷的和声加一点气流感，不再有尖锐啸叫
+    const eg = ctx.createGain(), el = ctx.createBiquadFilter(); eg.gain.value = 0; el.type = 'lowpass'; el.frequency.value = 500; el.Q.value = 0.4; el.connect(eg); eg.connect(master);
+    const em = [[1, 'triangle', 0.5, -5], [1, 'triangle', 0.5, 6], [1.5, 'sine', 0.32, 0], [2.005, 'sine', 0.2, 0], [0.5, 'sine', 0.5, 0]].map(([k, type, v, det]) => { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = type; o.detune.value = det; q.gain.value = v; o.connect(q); q.connect(el); o.start(); return [o, k]; });
+    const an = noiseSrc(), ab = ctx.createBiquadFilter(), ag = ctx.createGain(); ab.type = 'bandpass'; ab.Q.value = 1.2; ag.gain.value = 0.25; an.connect(ab); ab.connect(ag); ag.connect(eg); an.start();
     // 警笛：远处长鸣（wail），贴近切急促（yelp）；带左右声像、距离低通和多普勒
     const mkSiren = (det) => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 700; o.detune.value = det; o.start(); return o; };
     const s1 = mkSiren(0), s2 = mkSiren(-26), sl = ctx.createBiquadFilter(), sb = ctx.createBiquadFilter(), sg = ctx.createGain(), sp = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
     const sm = ctx.createGain(); sm.gain.value = 0.4; sl.type = 'lowpass'; sl.frequency.value = 1500; sb.type = 'peaking'; sb.frequency.value = 1100; sb.gain.value = 8; sg.gain.value = 0;
     s1.connect(sl); s2.connect(sm); sm.connect(sl); sl.connect(sb); sb.connect(sg); sg.connect(sp); sp.connect(master);
-    let phase = 0, phase2 = 0, lastT = 0, thr = 0;
+    let phase = 0, phase2 = 0, lastT = 0, thr = 0, gear = 1, blip = 0;
     // 直升机：低频噪声按桨叶频率切成一下一下
     const hn = noiseSrc(), hf = ctx.createBiquadFilter(), hc = ctx.createGain(), hg = ctx.createGain(), hl = ctx.createOscillator(), hlg = ctx.createGain();
     hf.type = 'lowpass'; hf.frequency.value = 260; hc.gain.value = 0.5; hl.type = 'sawtooth'; hl.frequency.value = 13; hlg.gain.value = 0.5; hl.connect(hlg); hlg.connect(hc.gain); hg.gain.value = 0;
@@ -59,13 +70,19 @@ export function createAudio() {
     eng = {
       update(st) {
         const t = ctx.currentTime;
-        const ev = !!st.ev, f = 38 + st.rpm * 150 * (st.engineMul || 1), dt = Math.min(0.1, t - lastT); lastT = t;
-        const w = 160 + st.speed * 21; e1.frequency.setTargetAtTime(w, t, 0.04); e2.frequency.setTargetAtTime(w * 1.5 + 4, t, 0.04); e3.frequency.setTargetAtTime(48 + st.speed * 2.1, t, 0.05);
-        eg.gain.setTargetAtTime(st.paused || !ev ? 0 : Math.min(1, st.speed / 6) * (0.012 + st.throttle * 0.03) + st.throttle * 0.008, t, 0.06);
-        if (st.turbo && !st.paused && thr > 0.5 && st.throttle < 0.2 && st.rpm > 0.55) A.sfx('blow'); thr = st.throttle;
-        o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 0.25, t, 0.03);
-        lp.frequency.setTargetAtTime(400 + st.throttle * 1600 + st.rpm * 900, t, 0.05);
-        g.gain.setTargetAtTime(st.paused || ev ? 0 : 0.05 + st.throttle * 0.07 + st.rpm * 0.03, t, 0.05);
+        const dt = Math.min(0.1, t - lastT); lastT = t;
+        // 声浪：车库 / 暂停菜单里可以单独试听（轰两脚油门）
+        let key = st.sound, on = st.paused ? 0 : 1, rpm = st.rpm, th = st.throttle, spd = st.speed; const pv = A._pv;
+        if (pv) { const p = t - pv.t; if (p > 3.4 || !st.paused) A._pv = null; else { key = pv.key; on = p < 3 ? 1 : 0; th = (p > 0.35 && p < 0.75) || (p > 1.25 && p < 2) ? 1 : 0; pv.r += ((th ? 1 : 0.13) - pv.r) * (1 - Math.exp(-dt * (th ? 4.2 : 2.6))); rpm = pv.r; spd = pv.r * 60; gear = 0; } }
+        const ice = !!ENGINES[key];
+        if (!pv && ice && st.gear > gear && gear > 0 && th > 0.3) post({ shift: 1 });
+        if (!pv && st.gear < gear && st.gear > 0 && th < 0.2) blip = 0.13; gear = pv ? 0 : st.gear; // 降挡补一脚油
+        if (blip > 0) { blip -= dt; th = Math.max(th, 0.5); }
+        post({ key: ice ? key : undefined, rpm, thr: th, on: ice ? on : 0 });
+        // 电机
+        const w = 62 + spd * 2.7; for (const [o, k] of em) o.frequency.setTargetAtTime(w * k, t, 0.06); ab.frequency.setTargetAtTime(500 + spd * 14, t, 0.1);
+        el.frequency.setTargetAtTime(280 + spd * 6 + th * 260, t, 0.08);
+        eg.gain.setTargetAtTime(ice || !on ? 0 : Math.min(1, spd / 5) * (0.03 + th * 0.045) + th * 0.01, t, 0.09);
         tg.gain.setTargetAtTime(st.paused ? 0 : Math.min(0.16, st.skid * 0.16), t, 0.05);
         bp.frequency.setTargetAtTime(1200 + st.speed * 6, t, 0.1);
         wg.gain.setTargetAtTime(st.paused ? 0 : Math.min(0.12, st.speed * st.speed * 0.000025), t, 0.1);
@@ -105,7 +122,6 @@ export function createAudio() {
       case 'lose': [392, 330, 262].forEach((f, i) => tone(f, 'square', 0.3, 0.08, i * 0.16)); break;
       case 'wanted': tone(500, 'sawtooth', 0.2, 0.08); tone(400, 'sawtooth', 0.25, 0.08, 0.18); break;
       case 'horn': tone(392, 'square', 0.35, 0.09); tone(494, 'square', 0.35, 0.07); break;
-      case 'blow': noiseHit(0.22, 0.12, 3200, 'bandpass'); break;
       case 'burst': noiseHit(0.12, 0.6, 1400); noiseHit(0.9, 0.12, 2600, 'highpass'); break;
       case 'radio': noiseHit(0.07, 0.1, 2400, 'bandpass'); tone(1250, 'square', 0.05, 0.025, 0.06); break;
       case 'trap': tone(1800, 'sine', 0.08, 0.12); tone(2400, 'sine', 0.1, 0.1, 0.07); break;

@@ -1,7 +1,7 @@
 // 落日狂飙 — 车型数据与低多边形车模
 import * as THREE from '../vendor/three.module.min.js';
-import { mergeGeos } from './world.js?v=2d587466';
-import { buildModelCar } from './carmodel.js?v=2d587466';
+import { mergeGeos } from './world.js?v=72e19145';
+import { buildModelCar } from './carmodel.js?v=72e19145';
 
 // 没有原厂色卡的原创车用这一组
 export const COMMON_PAINTS = [['天空蓝', 0x3fb4ff], ['日落橙', 0xe0592a], ['赛道红', 0xd8262e], ['柠檬黄', 0xf6c83b], ['森林绿', 0x0d5a3a], ['霞光紫', 0x6b4f86], ['珍珠白', 0xf0f1f1], ['曜石黑', 0x0a0b0e]];

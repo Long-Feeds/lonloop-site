@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF } from './world.js?v=2d587466';
+import { HALF } from './world.js?v=72e19145';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -60,7 +60,7 @@ export function createHUD(world) {
       g.font = `600 ${s * 0.07}px system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.65)';
       g.fillText('km/h', cx + s * 0.03, cy + s * 0.13);
       g.font = `800 ${s * 0.11}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffb347';
-      g.fillText(car.gear === 0 ? 'R' : car.spec.ev ? 'D' : String(car.gear), cx, cy + s * 0.32);
+      g.fillText(car.gear === 0 ? 'R' : car.spec.ev && !car.vgear ? 'D' : String(car.gear), cx, cy + s * 0.32);
     },
     drawMinimap(state) {
       const s = mini.width, g = mg, P = state.player;

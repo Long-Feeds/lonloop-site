@@ -1,5 +1,6 @@
 // 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
-import { clamp, lerp } from './noise.js?v=2d587466';
+import { VGEARS } from './engine.js?v=72e19145';
+import { clamp, lerp } from './noise.js?v=72e19145';
 
 export const G = 24;
 const H = 1 / 120;
@@ -14,7 +15,7 @@ export class Vehicle {
     this.heading = 0; this.yawRate = 0;
     this.pitch = 0; this.roll = 0;
     this.steerVis = 0; this.wheelSpin = 0;
-    this.contact = true; this.airTime = 0; this.maxAir = 0;
+    this.contact = true; this.airTime = 0; this.maxAir = 0; this.jumping = false; this.lastRamp = null;
     this.drifting = false; this.driftTime = 0; this.slip = 0;
     this.nitro = 0.6; this.nitroOn = false;
     this.onRoad = true; this.inWater = 0;
@@ -31,7 +32,7 @@ export class Vehicle {
     const g = this.world.groundInfo(x, z);
     this.x = x; this.z = z; this.y = g.y; this.heading = heading;
     this.vx = Math.sin(heading) * speed; this.vz = Math.cos(heading) * speed; this.vy = 0;
-    this.yawRate = 0; this.groundPrev = g.y; this.contact = true; this.airTime = 0; this.drifting = false; this.inWater = 0;
+    this.yawRate = 0; this.groundPrev = g.y; this.contact = true; this.airTime = 0; this.jumping = false; this.lastRamp = null; this.drifting = false; this.inWater = 0;
     this.pitch = this.roll = 0; this.delta = this.ax = this.ay = 0; this.simGear = 1; Object.keys(this.sus).forEach((k) => (this.sus[k] = 0));
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
@@ -160,15 +161,20 @@ export class Vehicle {
     // vertical
     const g2 = W.groundInfo(this.x, this.z);
     this.gi = g2;
+    // 地面高度突变（路肩、草地接缝、从侧面压上坡台）只是台阶，不能换算成向上的速度，否则车会被弹上天
+    const hs = Math.hypot(this.vx, this.vz), dG = g2.y - this.groundPrev, slopeVy = Math.abs(dG) > hs * h * 0.5 + 0.01 ? 0 : clamp(dG / h, -30, 30);
+    if (this.lastRamp && !g2.ramp) this.jumping = true; // 只有飞坡台能让车真正离地
     this.vy -= G * h;
+    if (this.jumping) this.vy = Math.min(this.vy, 8);
+    else if (this.y - g2.y < 1.5) this.vy = Math.min(this.vy, slopeVy - 4); // 贴地：坡顶和下坡都压住
+    else this.vy = Math.min(this.vy, 0);
     this.y += this.vy * h;
     if (this.y <= g2.y) {
-      const slopeVy = clamp((g2.y - this.groundPrev) / h, -30, 30);
       const fall = this.vy - slopeVy;
       if (this.airTime > 0.25 && this.onEvent) this.onEvent('land', { air: this.airTime, fall, maxAir: this.maxAir });
       if (fall < -10) { const k = 0.92; this.vx *= k; this.vz *= k; }
       this.y = g2.y;
-      this.vy = slopeVy;
+      this.vy = slopeVy; this.jumping = false;
       this.airTime = 0; this.maxAir = 0;
     } else if (this.y - g2.y > 0.6) {
       if (this.airTime === 0 && this.onEvent) this.onEvent('takeoff', { ramp: this.lastRamp });
@@ -286,8 +292,18 @@ export class Vehicle {
       if (n < T.length && v > T[n - 1] * 0.985 && !this.drifting) { n++; this.shiftT = s.sim.shift ?? 0.14; } else if (n > 1 && v < T[n - 2] * (inp.throttle > 0 ? 0.72 : 0.6)) n--;
       this.simGear = g = n; rpm = clamp(v / T[n - 1], 0.14, 1); if (this.shiftT > 0) rpm *= 0.8; if (this.airTime > 0.1) rpm = Math.min(1, rpm + 0.25);
     }
-    if (s.ev) { g = 1; rpm = clamp(0.12 + 0.88 * v / top, 0.12, 1); }
-    if (inp.throttle <= 0) rpm *= 0.85;
+    if (s.ev && !this.vgear) { g = 1; rpm = clamp(0.12 + 0.88 * v / top, 0.12, 1); }
+    else if (s.ev) {
+      // 电车开了模拟声浪：配一套虚拟挡位，只影响声音和仪表，动力照旧
+      let n = this.simGear; const T = (k) => VGEARS[k - 1] * s.top;
+      if (n < VGEARS.length && v > T(n) * 0.985 && !this.drifting) n++; else if (n > 1 && v < T(n - 1) * (inp.throttle > 0 ? 0.74 : 0.62)) n--;
+      this.simGear = g = n; rpm = clamp(v / T(n), 0.13, 1); if (this.airTime > 0.1 || (this.drifting && inp.throttle > 0)) rpm = Math.min(1, rpm + 0.2);
+    }
+    if (!s.ev || this.vgear) {
+      if (this.frozen) rpm = 0.13 + 0.62 * inp.throttle; // 发车倒数时原地轰油门
+      else if (g === 1) rpm = Math.max(rpm, 0.13 + 0.42 * inp.throttle); // 起步半联动，不会憋着
+    }
+    if (inp.throttle <= 0) rpm *= 0.95;
     if (this.forwardSpeed < -0.5) { g = 0; rpm = clamp(0.3 + -this.forwardSpeed / 15, 0.3, 0.8); }
     this.gear = g; this.rpm += (rpm - this.rpm) * Math.min(1, dt * 10);
   }

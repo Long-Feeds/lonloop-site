@@ -64,6 +64,12 @@ const SETS = {
   zeekr001: { hood: (g, x, y, w, h) => { g.save(); g.translate(x, y); g.scale(w / 100, h / 100); for (const [c, d, l] of [['#eef0f2', 3, 9], ['#22252a', 0, 9]]) { g.translate(d, d); g.strokeStyle = c; g.lineWidth = l; g.stroke(new Path2D('M36 10H10V88H48V50M64 88H90V10H52V50')); g.translate(-d, -d); } g.restore(); }, tail: word('ZEEKR', { color: '#f4f6f8', gap: 0.55, weight: 0.17 }), tailL: [word('极氪', { color: '#737a81', weight: 0.12, gap: 0.3 }), word('001 FR', { color: '#737a81', weight: 0.18 })] },
   tank300: { hood: (g, x, y, w, h) => { g.save(); g.translate(x, y); g.scale(w / 100, h / 126); const m = g.createLinearGradient(0, 0, 100, 126); m.addColorStop(0, '#f4f6f8'); m.addColorStop(0.45, '#a9afb6'); m.addColorStop(0.55, '#e3e6ea'); m.addColorStop(1, '#8d939a'); g.fillStyle = m; g.fillRect(-2, -2, 104, 130); g.fillStyle = '#101214'; g.fill(new Path2D('M16 40H37V112H24Z')); g.fill(new Path2D('M84 40H63V112H76Z')); g.fillRect(0, 22, 100, 5); g.restore(); }, tailU: [word('TANK', { color: CHROME, gap: 0.5, weight: 0.27 }), () => {}], tailL: [word('坦克 300', { color: CHROME, weight: 0.17, gap: 0.3 }), () => {}] },
   hongguang: { nose: (...a) => wuling(...a), tail: (...a) => wuling(...a), tailL: [word('五菱宏光', { color: DARK, weight: 0.11, gap: 0.3 }), word('S', { color: RED, slant: 0.2 })], side: word('DVVT', { color: DARK, slant: 0.2 }) },
+  mc750s: {},
+  revuelto: {},
+  sf90: {},
+  lynk07gt: {},
+  et5t: {},
+  rs6: {},
 };
 const CAPS = { su7: SETS.su7.hood, ultra: SETS.ultra.hood, yu7gt: SETS.yu7gt.hood, lynk03: lynk };
 

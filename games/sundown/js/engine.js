@@ -11,7 +11,7 @@ export const ENGINES = {
   v12: { name: 'V12 自吸', note: '最顺最细，高转像唱歌', bank: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], idle: 850, red: 8900, tau: 0.46, bite: 0.9, head: [285, 296], tail: [98, 101], rH: 0.52, rT: 0.28, body: [[190, 1, 3], [960, 2, 6], [2900, 1.4, 3]], uneven: [1, 0.9, 0.97, 0.88, 0.95, 0.92, 1, 0.86, 0.96, 0.91, 0.98, 0.89], air: 0.7, turbo: 0, pop: 0.45, lp: 9000, gain: 1.0, drv: 0.7 },
 };
 // 「按车匹配」：燃油车用自己的缸数，电车各配一套
-export const MATCH = { lynk03: 'i4', gt3rs: 'f6', su7: 'f6', yu7gt: 'v8', ultra: 'v12', u9: 'v10', zeekr001: 'v8', tank300: 'i4', hongguang: 'i4' };
+export const MATCH = { mc750s: 'v8', revuelto: 'v12', sf90: 'v8', lynk07gt: 'i4', et5t: 'f6', rs6: 'v8', lynk03: 'i4', gt3rs: 'f6', su7: 'f6', yu7gt: 'v8', ultra: 'v12', u9: 'v10', zeekr001: 'v8', tank300: 'i4', hongguang: 'i4' };
 // 模拟换挡：各挡极速占车速上限的比例。只影响声音和仪表，不影响电车的动力
 export const VGEARS = [0.17, 0.29, 0.43, 0.59, 0.78, 1.04];
 

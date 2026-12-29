@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF } from './world.js?v=9948eb16';
+import { HALF, M } from './world.js?v=4e946838';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -22,7 +22,7 @@ export function createHUD(world) {
       const s = small ? 130 : 190;
       if (s !== lastSize) { fit(speedo, s, s); fit(mini, s, s); fit(isle, small ? 84 : 116, small ? 84 : 116); lastSize = s; }
     },
-    toast(html, cls = '') {
+    toast(html, cls = '') { html = world.txt(html);
       const el = document.createElement('div');
       el.className = 'toast ' + cls; el.innerHTML = html;
       toastBox.appendChild(el);
@@ -30,11 +30,11 @@ export function createHUD(world) {
       setTimeout(() => el.classList.add('out'), 2600);
       setTimeout(() => el.remove(), 3100);
     },
-    big(text, cls = '') {
+    big(text, cls = '') { text = world.txt(text);
       const el = $('bigmsg'); el.className = 'show ' + cls; el.textContent = text;
       clearTimeout(H._bt); H._bt = setTimeout(() => (el.className = ''), 1400);
     },
-    radio(text, who) { const el = $('radio'); el.classList.toggle('tel', !!who); el.firstElementChild.textContent = who || '警用频道'; $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
+    radio(text, who) { text = world.txt(text); const el = $('radio'); el.classList.toggle('tel', !!who); el.firstElementChild.textContent = who || '警用频道'; $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
     drawSpeedo(car, kmh) {
       const s = speedo.width, g = sg, cx = s / 2, cy = s / 2, r = s * 0.42;
       g.clearRect(0, 0, s, s);
@@ -110,8 +110,8 @@ export function createHUD(world) {
     },
     // 全岛小图：北朝上固定不动，你的箭头在上面实时移动，圆圈是旁边小地图的可视范围
     drawIsle(state) {
-      const s = isle.width, g = ig, P = state.player, E = HALF * 0.8, k = s / (E * 2), X = (v) => (v + E) * k, mc = world.mapCanvas.width;
-      g.clearRect(0, 0, s, s); g.drawImage(world.mapCanvas, mc * 0.1, mc * 0.1, mc * 0.8, mc * 0.8, 0, 0, s, s);
+      const s = isle.width, g = ig, P = state.player, E = HALF * (M.sea ? 0.8 : 1), k = s / (E * 2), X = (v) => (v + E) * k, mc = world.mapCanvas.width, mo = M.sea ? 0.1 : 0;
+      g.clearRect(0, 0, s, s); g.drawImage(world.mapCanvas, mc * mo, mc * mo, mc * (1 - mo * 2), mc * (1 - mo * 2), 0, 0, s, s);
       const tr = state.trail; if (tr && tr.length > 2) { g.strokeStyle = 'rgba(255,190,90,.95)'; g.lineWidth = 1.6 * dpr; g.lineJoin = 'round'; g.beginPath(); tr.forEach((p, i) => (i ? g.lineTo(X(p[0]), X(p[1])) : g.moveTo(X(p[0]), X(p[1])))); g.lineTo(X(P.x), X(P.z)); g.stroke(); }
       const W = state.traffic.wanted; if (W.stars > 0) for (const u of state.traffic.units) if (u.mode === 'chase') { g.fillStyle = (performance.now() / 200 | 0) % 2 ? '#ff3344' : '#3f7bff'; g.beginPath(); g.arc(X(u.x), X(u.z), 2.4 * dpr, 0, 7); g.fill(); }
       const A = state.events.active; if (A && A.nextCp) { g.fillStyle = '#ff8a3a'; g.beginPath(); g.arc(X(A.nextCp.x), X(A.nextCp.z), 3 * dpr, 0, 7); g.fill(); }

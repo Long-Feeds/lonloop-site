@@ -40,6 +40,11 @@ body.nohud #speedfx{display:none}
 .logo .l2{margin-top:8px;font-size:clamp(13px,2.4vmin,19px);letter-spacing:.7em;color:#ffd2a8;font-weight:700}
 .tagline{color:#f0dcd0;font-size:15px;letter-spacing:.14em}
 .title-btns{display:flex;gap:12px;flex-wrap:wrap}
+.maps{display:flex;gap:10px;flex-wrap:wrap}
+.maps button{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(20,14,28,.45);color:#fff;text-align:left;font:inherit;cursor:pointer}
+.maps button.on{border-color:var(--o);background:rgba(255,138,58,.2)}
+.maps img{width:54px;height:54px;border-radius:9px;object-fit:cover}
+.maps b{display:block;font-size:14px}.maps small{font-size:11.5px;color:#e8c9b8}
 .title-credits{color:#e8c9b8;font-size:13.5px}
 .back-link{color:#cdb3c4;font-size:13px;text-decoration:none}
 @keyframes logoIn{from{transform:translateX(-40px);opacity:0;filter:blur(8px)}to{transform:none;opacity:1}}

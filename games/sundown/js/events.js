@@ -1,10 +1,10 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=9948eb16';
-import { carContact } from './traffic.js?v=9948eb16';
-import { createMissions } from './missions.js?v=9948eb16';
-import { splinePoints, DESERT, TOWN } from './world.js?v=9948eb16';
-import { clamp, wrapAngle } from './noise.js?v=9948eb16';
+import { CARS, buildCar } from './cars.js?v=4e946838';
+import { carContact } from './traffic.js?v=4e946838';
+import { createMissions } from './missions.js?v=4e946838';
+import { splinePoints, DESERT, TOWN, M } from './world.js?v=4e946838';
+import { clamp, wrapAngle } from './noise.js?v=4e946838';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
@@ -41,10 +41,10 @@ function makeRoute(pts, closed, laps, latA) {
   return { pts, cum, dx, dz, len, closed, laps, spd, n, latA };
 }
 function roadSlice(road, start, dir, meters) {
-  const pts = [];
+  const pts = [], lat = road.kind === 'expwy' ? 6.8 * dir : 0; // 高速上走自己这一侧
   let i = start, acc = 0;
   while (acc < meters && pts.length < road.n + 2) {
-    pts.push({ x: road.x[i], z: road.z[i] });
+    pts.push({ x: road.x[i] - road.dz[i] * lat, z: road.z[i] + road.dx[i] * lat });
     const j = road.closed ? (i + dir + road.n) % road.n : i + dir;
     if (j < 0 || j >= road.n) break;
     acc += Math.hypot(road.x[j] - road.x[i], road.z[j] - road.z[i]);
@@ -87,7 +87,7 @@ export function createEvents(scene, world, game) {
   const defs = [
     { id: 'coast', name: '海岸公路赛', type: '公路冲刺', color: 0xff8a3a, reward: 1.2,
       desc: '沿着环岛海岸公路一路向东北，全程约 3.2 公里，有长直道也有临海急弯。',
-      route: () => makeRoute(roadSlice(coast, (coastJ + 12) % coast.n, -1, 3200), false, 1, 15) },
+      route: () => makeRoute(M.sea ? roadSlice(coast, (coastJ + 12) % coast.n, -1, 3200) : roadSlice(coast, 60, 1, 3200), false, 1, 15) },
     { id: 'town', name: '港湾镇环道赛', type: '城市环道 · 3 圈', color: 0x5fc8ff, reward: 1.0,
       desc: '绕港湾镇环路跑 3 圈，四个直角弯，注意路边的锥桶和路灯。',
       route: () => makeRoute(roadSlice(town, townStart, 1, 99999), true, 3, 13) },
@@ -100,6 +100,7 @@ export function createEvents(scene, world, game) {
     { id: 'chase', name: '警网突围', type: '五星追捕 · 60 秒', color: 0xff3d5a, reward: 1.0, chase: true,
       desc: '三星通缉起步，20 秒后升到四星、出动直升机，42 秒后五星全岛围堵。坚持 60 秒不被抓就算赢，撞毁警车、冲过路障有额外奖金。' },
   ];
+  for (const d of defs) for (const k of ['name', 'desc', 'type']) d[k] = world.txt(d[k]);
   // start markers
   const markerPos = {
     coast: (() => { const r = defs[0].route(); return { x: r.pts[0].x, z: r.pts[0].z, h: Math.atan2(r.dx[0], r.dz[0]) }; })(),
@@ -135,7 +136,7 @@ export function createEvents(scene, world, game) {
     g.add(p1, p2, beam, cam);
     g.position.set(road.x[i], road.y[i], road.z[i]); g.rotation.y = Math.atan2(road.dx[i], road.dz[i]);
     scene.add(g);
-    traps.push({ id: 'trap-' + traps.length, name, road, i, x: road.x[i], z: road.z[i], dx: road.dx[i], dz: road.dz[i], last: null });
+    traps.push({ id: 'trap-' + traps.length, name: world.txt(name), road, i, x: road.x[i], z: road.z[i], dx: road.dx[i], dz: road.dz[i], last: null });
   }
   function bestStraight(road, from, to, w) { let b = from, bv = 1e9; for (let i = from; i < to; i += 5) { const v = straightness(road, i, w); if (v < bv) { bv = v; b = i; } } return b; }
   const cN = coast.n;
@@ -178,7 +179,7 @@ export function createEvents(scene, world, game) {
     const sx = r.x - r.dx * 40 + -r.dz * (road.width / 2 + 2), sz = r.z - r.dz * 40 + r.dx * (road.width / 2 + 2), sy = world.groundY(sx, sz);
     post.position.set(sx, sy + 1.5, sz); board.position.set(sx, sy + 3.2, sz); board.rotation.set(0, Math.atan2(r.dx, r.dz), Math.PI / 4);
     scene.add(post, board);
-    signs.push({ id: 'sign-' + signs.length, name, ramp: r });
+    signs.push({ id: 'sign-' + signs.length, name: world.txt(name), ramp: r });
   }
   addSign(0, bestStraight(coast, Math.floor(cN * 0.75), Math.floor(cN * 0.95), 25), '海崖飞跃');
   addSign(6, Math.floor(saltRoad.n * 0.62), '盐滩飞跃');
@@ -187,7 +188,7 @@ export function createEvents(scene, world, game) {
   // ---------- drift zones ----------
   const zones = [];
   function addZone(road, i0, i1, name) {
-    zones.push({ id: 'zone-' + zones.length, name, road, i0, i1 });
+    zones.push({ id: 'zone-' + zones.length, name: world.txt(name), road, i0, i1 });
     for (const i of [i0, i1]) {
       for (const sd of [-1, 1]) {
         const x = road.x[i] + -road.dz[i] * (road.width / 2 + 1.2) * sd, z = road.z[i] + road.dx[i] * (road.width / 2 + 1.2) * sd;
@@ -271,7 +272,7 @@ export function createEvents(scene, world, game) {
     },
     placeRacer(r) {
       const A = this.active, o = routeAt(A.route, r.d, r.off, this._o);
-      r.x = o.x; r.z = o.z; r.y = world.groundY(o.x, o.z); r.h = Math.atan2(o.dx, o.dz); r.i = o.i;
+      r.x = o.x; r.z = o.z; r.y = world.groundY(o.x, o.z, r.v ? r.y : undefined); r.h = Math.atan2(o.dx, o.dz); r.i = o.i;
       r.mesh.position.set(r.x, r.y + 0.045, r.z); r.mesh.rotation.set(0, r.h, 0);
       const wheels = r.mesh.userData.wheels; r.spin = (r.spin || 0) + r.v * (game.simDt || 0.016) / 0.36; wheels.forEach((w) => (w.spin.rotation.x = r.spin));
     },

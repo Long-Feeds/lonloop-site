@@ -209,6 +209,8 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="theme-color" content="#0b0d12" />
 <link rel="canonical" href="https://lonloop.com/english/{path}" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title="lonX · RSS" href="/feed.xml" />
+<link rel="alternate" type="application/feed+json" title="lonX · JSON Feed" href="/feed.json" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="lonX" />
 <meta property="og:title" content="{title} · 英语 · lonX" />
@@ -219,6 +221,8 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="en-data" content="/english/data/course.json?v={dv}" />
 <link rel="stylesheet" href="/english/assets/en.css?v={cv}" />
+<link rel="stylesheet" href="/search/search.css?v={scv}" />
+<script src="/search/search.js?v={sjv}" defer></script>
 </head>
 <body>
   <nav class="topnav">
@@ -231,6 +235,7 @@ LAYOUT = """<!DOCTYPE html>
       <a href="/japanese/" class="tab">日语</a>
       <a href="/english/" class="tab" aria-current="{cur}">英语</a>
     </div>
+    <a class="sx-btn" href="/search/" aria-label="搜索" title="搜索 ( / )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></a>
   </nav>
   <nav class="subnav" aria-label="英语板块">
 {subnav}
@@ -240,7 +245,7 @@ LAYOUT = """<!DOCTYPE html>
   </main>
   <footer class="site-foot">
     <span>© <span id="y"></span> lonX · Built with Claude Code</span>
-    <span><a href="/english/method/">方法与校验</a> · <a href="/english/resources/">外部资源</a></span>
+    <span><a href="/english/method/">方法与校验</a> · <a href="/english/resources/">外部资源</a> · <a href="/changelog/">更新日志</a></span>
     <span class="lic">音频由 Microsoft 神经网络语音合成（edge-tts），每条都经过 Whisper 反向听写校验后才发布；练习记录和录音只保存在你自己的浏览器里，不会上传。</span>
   </footer>
   <noscript><p class="en">这一板块的练习需要 JavaScript。</p></noscript>
@@ -270,6 +275,8 @@ def write_assets(data):
         open(p, "w", encoding="utf-8").write(s)
         ver[f] = h(s)
     ver["css"] = h(open(os.path.join(adir, "en.css"), "rb").read())
+    for x in ("css", "js"):  # the shared site search lives outside this section
+        ver["search." + x] = h(open(os.path.join(ROOT, "search", "search." + x), "rb").read())
     ddir = os.path.join(OUT, "data")
     os.makedirs(ddir, exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -284,6 +291,7 @@ def write_pages(ver):
         url = "/english/" + (path + "/" if path else "")
         sub = "\n".join(f'    <a href="{u}"{" aria-current=\"page\"" if u == url else ""}>{t}</a>' for u, t in SUBNAV)
         html = LAYOUT.format(title=title, desc=desc, path=(path + "/" if path else ""), dv=ver["data"], cv=ver["css"],
+                             scv=ver["search.css"], sjv=ver["search.js"],
                              cur="page" if not path else "true", subnav=sub, body=body, script=script, sv=ver[script])
         d = os.path.join(OUT, path)
         os.makedirs(d, exist_ok=True)

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{TITLE}} · lonX</title>
+<meta name="description" content="{{DESC}}" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d12" />
+{{ROBOTS}}<link rel="canonical" href="https://lonloop.com{{PATH}}" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title="lonX · RSS" href="/feed.xml" />
+<link rel="alternate" type="application/feed+json" title="lonX · JSON Feed" href="/feed.json" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="lonX" />
+<meta property="og:title" content="{{TITLE}} · lonX" />
+<meta property="og:description" content="{{DESC}}" />
+<meta property="og:url" content="https://lonloop.com{{PATH}}" />
+<meta property="og:image" content="https://lonloop.com/og.png" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  /* tokens, nav and footer: the same values as index.html and radar.css */
+  :root{
+    --bg:#0b0d12; --bg2:#11141b; --card:#151924; --line:#222838;
+    --txt:#e7eaf0; --muted:#9aa3b2; --dim:#808999;
+    --accent:#7c9cff; --accent2:#5be0c8; --chip:#1b2130;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2030 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+  .topnav{max-width:880px;width:100%;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+  .topnav .brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--txt)}
+  .topnav .brand .dot{color:var(--accent)}
+  .topnav .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .topnav .tab{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;white-space:nowrap;transition:color .15s ease,background .15s ease}
+  .topnav .tab:hover{color:var(--txt)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .lang-toggle{font:inherit;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;
+    letter-spacing:.02em;line-height:1;padding:8px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--chip);transition:color .15s ease,border-color .15s ease}
+  .lang-toggle:hover{color:var(--txt);border-color:var(--accent)}
+  /* same breakpoints as the home page; see the measurements in index.html */
+  @media (max-width:605px){
+    .nav-right{display:contents}
+    .topnav .tabs{order:1;flex-basis:100%}
+  }
+  @media (max-width:723px){
+    html:lang(en) .nav-right{display:contents}
+    html:lang(en) .topnav .tabs{order:1;flex-basis:100%}
+  }
+  .shell{max-width:880px;margin:0 auto;width:100%;flex:1;padding:40px 24px 96px}
+  .page-head{margin-bottom:30px}
+  .page-head .eyebrow{color:var(--accent2);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+  .page-head h1{font-size:clamp(30px,6vw,44px);line-height:1.2;letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
+  .page-head p{color:var(--muted);font-size:16px;max-width:640px}
+  .site-foot{max-width:880px;margin:0 auto;width:100%;padding:26px 24px 40px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--dim);font-size:13.5px}
+  .site-foot a{color:var(--muted);text-decoration:none}
+  .site-foot a:hover{color:var(--accent)}
+{{CSS}}</style>
+<link rel="stylesheet" href="/search/search.css?v={{CSS_V}}" />
+<script src="/search/search.js?v={{JS_V}}" defer></script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/">lonX<span class="dot">.</span></a>
+    <div class="nav-right">
+      <div class="tabs">
+        <a href="/" class="tab" data-en="Home">主页</a>
+        <a href="/collection/" class="tab" data-en="Collection">收藏夹</a>
+        <a href="/radar/" class="tab" data-en="Radar">雷达</a>
+        <a href="/travel/" class="tab" data-en="Travel">旅行</a>
+        <a href="/japanese/" class="tab" data-en="Japanese">日语</a>
+        <a href="/games/" class="tab" data-en="Games">游戏</a>
+      </div>
+      <a class="sx-btn" href="/search/" aria-label="搜索" title="搜索 ( / )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></a>
+      <button type="button" id="langToggle" class="lang-toggle" aria-label="EN, switch to English">EN</button>
+    </div>
+  </nav>
+
+  <main class="shell">
+{{MAIN}}
+  </main>
+
+  <footer class="site-foot">
+    <span>© <span id="y"></span> lonX · Built with Claude Code</span>
+    <span><a href="/changelog/" data-en="Changelog">更新日志</a> · <a href="/feed.xml">RSS</a> · <a href="https://github.com/Long-Feeds" target="_blank" rel="noopener">GitHub</a></span>
+  </footer>
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+    /* Language: Chinese ships in the markup, English sits beside it in data-en.
+       Same contract as the home page: ?lang=en or #en wins, then localStorage. */
+    (function () {
+      var els = Array.prototype.slice.call(document.querySelectorAll('[data-en]')), btn = document.getElementById('langToggle');
+      var title = document.title, titleEn = {{TITLE_EN_JS}};
+      els.forEach(function (n) { n._zh = n.textContent; });
+      function set(lang, save) {
+        var en = lang === 'en';
+        document.documentElement.lang = en ? 'en' : 'zh-CN';
+        document.title = en ? titleEn : title;
+        els.forEach(function (n) { n.textContent = en ? n.getAttribute('data-en') : n._zh; });
+        btn.textContent = en ? '中' : 'EN';
+        btn.setAttribute('aria-label', en ? '中，切换到中文' : 'EN, switch to English');
+        if (save) try { localStorage.setItem('lang', en ? 'en' : 'zh'); } catch (e) {}
+      }
+      btn.addEventListener('click', function () { set(document.documentElement.lang === 'en' ? 'zh' : 'en', true); });
+      var want = new URLSearchParams(location.search).get('lang') || (location.hash === '#en' ? 'en' : '');
+      try { want = want || localStorage.getItem('lang'); } catch (e) {}
+      if (want === 'en') set('en', false);
+    })();
+  </script>
+</body>
+</html>

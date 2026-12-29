@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>更新日志 · lonX</title>
+<meta name="description" content="lonloop.com 最近多了什么：新板块、新文章、新游戏，按时间倒序。" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="canonical" href="https://lonloop.com/changelog/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title="lonX · RSS" href="/feed.xml" />
+<link rel="alternate" type="application/feed+json" title="lonX · JSON Feed" href="/feed.json" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="lonX" />
+<meta property="og:title" content="更新日志 · lonX" />
+<meta property="og:description" content="lonloop.com 最近多了什么：新板块、新文章、新游戏，按时间倒序。" />
+<meta property="og:url" content="https://lonloop.com/changelog/" />
+<meta property="og:image" content="https://lonloop.com/og.png" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  /* tokens, nav and footer: the same values as index.html and radar.css */
+  :root{
+    --bg:#0b0d12; --bg2:#11141b; --card:#151924; --line:#222838;
+    --txt:#e7eaf0; --muted:#9aa3b2; --dim:#808999;
+    --accent:#7c9cff; --accent2:#5be0c8; --chip:#1b2130;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2030 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+  .topnav{max-width:880px;width:100%;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+  .topnav .brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--txt)}
+  .topnav .brand .dot{color:var(--accent)}
+  .topnav .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .topnav .tab{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;white-space:nowrap;transition:color .15s ease,background .15s ease}
+  .topnav .tab:hover{color:var(--txt)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .lang-toggle{font:inherit;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;
+    letter-spacing:.02em;line-height:1;padding:8px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--chip);transition:color .15s ease,border-color .15s ease}
+  .lang-toggle:hover{color:var(--txt);border-color:var(--accent)}
+  /* same breakpoints as the home page; see the measurements in index.html */
+  @media (max-width:605px){
+    .nav-right{display:contents}
+    .topnav .tabs{order:1;flex-basis:100%}
+  }
+  @media (max-width:723px){
+    html:lang(en) .nav-right{display:contents}
+    html:lang(en) .topnav .tabs{order:1;flex-basis:100%}
+  }
+  .shell{max-width:880px;margin:0 auto;width:100%;flex:1;padding:40px 24px 96px}
+  .page-head{margin-bottom:30px}
+  .page-head .eyebrow{color:var(--accent2);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+  .page-head h1{font-size:clamp(30px,6vw,44px);line-height:1.2;letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
+  .page-head p{color:var(--muted);font-size:16px;max-width:640px}
+  .site-foot{max-width:880px;margin:0 auto;width:100%;padding:26px 24px 40px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--dim);font-size:13.5px}
+  .site-foot a{color:var(--muted);text-decoration:none}
+  .site-foot a:hover{color:var(--accent)}
+  .subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .subs a{font-size:13.5px;font-weight:600;text-decoration:none;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px;transition:color .15s ease,border-color .15s ease}
+  .subs a:hover{color:var(--txt);border-color:var(--accent)}
+  .month{margin-top:44px}
+  .month h2{font-size:14px;letter-spacing:.08em;color:var(--dim);font-weight:700;margin-bottom:6px}
+  .entry{display:grid;grid-template-columns:64px 1fr;gap:4px 20px;padding:18px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+  .entry time{color:var(--dim);font-size:13px;line-height:28px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .entry h3{font-size:17.5px;line-height:28px;font-weight:700}
+  .entry h3 a{text-decoration:none}
+  .entry h3 a:hover{color:var(--accent)}
+  .entry.new time::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--accent2);vertical-align:2px}
+  .entry p{color:var(--muted);font-size:15px;margin-top:4px;max-width:640px}
+  @media (max-width:560px){.entry{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="/search/search.css?v=1996b626" />
+<script src="/search/search.js?v=a7897ac5" defer></script>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/">lonX<span class="dot">.</span></a>
+    <div class="nav-right">
+      <div class="tabs">
+        <a href="/" class="tab" data-en="Home">主页</a>
+        <a href="/collection/" class="tab" data-en="Collection">收藏夹</a>
+        <a href="/radar/" class="tab" data-en="Radar">雷达</a>
+        <a href="/travel/" class="tab" data-en="Travel">旅行</a>
+        <a href="/japanese/" class="tab" data-en="Japanese">日语</a>
+        <a href="/games/" class="tab" data-en="Games">游戏</a>
+      </div>
+      <a class="sx-btn" href="/search/" aria-label="搜索" title="搜索 ( / )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></a>
+      <button type="button" id="langToggle" class="lang-toggle" aria-label="EN, switch to English">EN</button>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <div class="page-head">
+      <div class="eyebrow">Changelog</div>
+      <h1 data-en="Changelog">更新日志</h1>
+      <p><span data-en="What is new on this site, newest first; a green dot marks a first appearance. Small fixes happen most days and are left out.">这个站最近多了些什么，新的在前，带绿点的是第一次出现的东西。小修小补几乎天天有，就不一一列了。</span></p>
+      <p class="subs"><a href="/feed.xml" data-en="RSS">RSS 订阅</a><a href="/feed.json">JSON Feed</a></p>
+    </div>
+    <section class="month">
+      <h2 data-en="December 2026">2026 年 12 月</h2>
+      <article class="entry new" id="2026-12-29-2">
+        <time datetime="2026-12-29">12-29</time>
+        <div>
+          <h3><a href="/search/" data-en="Site search, feeds and this changelog">站内搜索、订阅源和更新日志</a></h3>
+          <p data-en="Search the whole site in Chinese or English: press / or ⌘K, or use the magnifier in the top bar. Follow along by RSS or JSON Feed, or read what changed on this page.">全站可以搜了：按 / 或 ⌘K，或者点右上角的放大镜，中文英文都行。想跟更新，可以订 RSS 或 JSON Feed；想知道这里最近变了什么，看这一页。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-12-29">
+        <time datetime="2026-12-29">12-29</time>
+        <div>
+          <h3><a href="/games/bigwave/" data-en="New game: Big Wave">新游戏：管浪</a></h3>
+          <p data-en="3D surfing. Stall until the barrel closes over you, stay in as long as you dare, then launch off the lip. A run takes a minute or two, on phones and desktops.">3D 巨浪冲浪。压尾减速等浪管罩过来，在管里待得越久分越高，再从浪顶冲出去转体。一局一两分钟，手机和电脑都能玩。</p>
+        </div>
+      </article>
+      <article class="entry update" id="2026-12-21-5">
+        <time datetime="2026-12-21">12-21</time>
+        <div>
+          <h3><a href="/games/starfall/" data-en="Starfall Rift has a new soundscape">星陨峡谷换了一整套声音</a></h3>
+          <p data-en="Abilities, towers, jungle camps and the river each have their own sounds, and you can hear where they come from. Music, effects and ambience have separate volume controls.">技能、防御塔、野怪和河道都有了自己的音效，听得出从哪边传来；音乐、音效、环境声的音量可以分开调。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-12-21-4">
+        <time datetime="2026-12-21">12-21</time>
+        <div>
+          <h3><a href="/games/dewguard/" data-en="New game: Dewguard">新游戏：露珠庭院</a></h3>
+          <p data-en="Lawn tower defense. Collect dew, plant eight kinds of guardians and hold off waves of wind-up tin bugs. Ten levels plus an endless mode.">草坪塔防。收集露珠，种下八种守护植物，挡住一波波上了发条的铁皮虫。十关，外加无尽模式。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-12-21-3">
+        <time datetime="2026-12-21">12-21</time>
+        <div>
+          <h3><a href="/games/sundown/" data-en="New game: Sundown Rush">新游戏：落日狂飙</a></h3>
+          <p data-en="Open-world 3D racing. Roam an island, enter road, circuit, mountain and off-road races, and expect the police if you go too fast.">3D 开放世界赛车。在鸣沙岛上随便开，参加公路、环道、山道和越野比赛，开太快会被警车追。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-12-21-2">
+        <time datetime="2026-12-21">12-21</time>
+        <div>
+          <h3><a href="/games/starfall/" data-en="New game: Starfall Rift">新游戏：星陨峡谷</a></h3>
+          <p data-en="A 5v5 MOBA with three lanes, towers, a jungle and a river beast. Pick one of six heroes and take the enemy crystal with four bot teammates.">5v5 MOBA。三路兵线、防御塔、野区和河道巨兽，从六位英雄里选一个，和四个电脑队友推掉对面的水晶。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-12-21">
+        <time datetime="2026-12-21">12-21</time>
+        <div>
+          <h3><a href="/games/rustfire/" data-en="A Games section, opening with Rustfire">开了「游戏」板块，第一款是锈火突击</a></h3>
+          <p data-en="Original games that run in the browser, nothing to install. Rustfire is a pixel-art run-and-gun: throw grenades, free the little screws, bring down the giant drill.">浏览器里直接玩的原创小游戏，不用安装。锈火突击是像素风横版射击：扔手雷、救小螺丝、打倒巨型钻颚机。</p>
+        </div>
+      </article>
+      <article class="entry update" id="2026-12-05">
+        <time datetime="2026-12-05">12-05</time>
+        <div>
+          <h3><a href="/radar/" data-en="Three AI-video picks on the Radar">雷达新增三条 AI 视频相关收藏</a></h3>
+          <p data-en="Two collections of examples, and one full write-up of making a long video with AI.">两个案例合集，和一篇用 AI 做长视频的完整复盘。</p>
+        </div>
+      </article>
+    </section>
+    <section class="month">
+      <h2 data-en="November 2026">2026 年 11 月</h2>
+      <article class="entry update" id="2026-11-30">
+        <time datetime="2026-11-30">11-30</time>
+        <div>
+          <h3><a href="/#daily-tools" data-en="Daily Tools reaches a stopping point">Daily Tools 告一段落</a></h3>
+          <p data-en="Between June 21 and November 27, a new tool shipped on 152 of 160 days, 156 in all. The daily run ends here; every tool still works.">从 6 月 21 日到 11 月 27 日，160 天里有 152 天上线了新工具，一共 156 款。日更停在这里，工具都还能用。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-11-27">
+        <time datetime="2026-11-27">11-27</time>
+        <div>
+          <h3><a href="/english/" data-en="An English section: 12 weeks of listening and speaking">开了「英语」板块：12 周听说课程</a></h3>
+          <p data-en="Forty minutes a day of dictation, shadowing, speaking and phrase review, for Chinese speakers. Verified audio in five accents, and your progress stays in your browser.">每天 40 分钟，精听听写、跟读、口语输出和表达复习。五种口音的音频，每条都经过校验；练习记录只留在你的浏览器里。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-11-01">
+        <time datetime="2026-11-01">11-01</time>
+        <div>
+          <h3><a href="/japanese/n5/" data-en="Japanese: the first four elementary lessons (about N5)">日语：初级上（约 N5）第一批四课</a></h3>
+          <p data-en="Verbs, adjectives, 15 core particles and 103 kanji, with matching decks on the practice page.">动词、形容词、15 个核心助词、103 个常用汉字，练习页也加了对应的卡组。</p>
+        </div>
+      </article>
+    </section>
+    <section class="month">
+      <h2 data-en="October 2026">2026 年 10 月</h2>
+      <article class="entry update" id="2026-10-31-2">
+        <time datetime="2026-10-31">10-31</time>
+        <div>
+          <h3><a href="/japanese/hiragana/" data-en="Japanese: human recordings">日语：假名有了真人录音</a></h3>
+          <p data-en="Where a reliable recording exists, kana and words now play a human voice first, with synthesized audio filling the gaps.">能找到可靠录音的假名和单词，现在默认先放真人发音，合成语音作补充。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-10-31">
+        <time datetime="2026-10-31">10-31</time>
+        <div>
+          <h3><a href="/japanese/" data-en="A Japanese section">开了「日语」板块</a></h3>
+          <p data-en="Eleven beginner lessons for Chinese speakers: kana, pronunciation, pitch accent, greetings, numbers and first sentences. It has spaced-repetition practice and a public report on how the audio was checked.">写给中文母语者的入门课，共 11 课：假名、发音、声调、寒暄、数字、第一句话。带间隔重复练习，音频怎么校验的也公开了。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-10-20">
+        <time datetime="2026-10-20">10-20</time>
+        <div>
+          <h3><a href="/travel/guiyang-2-days/" data-en="New guide: Guiyang in two days">新攻略：贵阳两日</a></h3>
+          <p data-en="A weekend in Guiyang: Qingyan old town, Qianling Hill, the old city at night and two museums, with an hourly timeline and booking steps. In Chinese.">一个周末的贵阳：青岩古镇、黔灵山、老城夜景和两座博物馆，附逐时时间轴和预约步骤。</p>
+        </div>
+      </article>
+    </section>
+    <section class="month">
+      <h2 data-en="September 2026">2026 年 9 月</h2>
+      <article class="entry new" id="2026-09-26">
+        <time datetime="2026-09-26">09-26</time>
+        <div>
+          <h3><a href="/travel/" data-en="A Travel section">开了「旅行」板块</a></h3>
+          <p data-en="Routes turned into guides: how to order the days, what to see, where people trip up.">把走过的路线整理成攻略：怎么排、看什么、哪里容易踩坑。</p>
+        </div>
+      </article>
+      <article class="entry update" id="2026-09-18">
+        <time datetime="2026-09-18">09-18</time>
+        <div>
+          <h3><a href="/radar/" data-en="LLM Stats joins the Radar">雷达新增 LLM Stats</a></h3>
+          <p data-en="A timeline that tracks model releases across labs.">一条追踪各家模型发布的时间线。</p>
+        </div>
+      </article>
+    </section>
+    <section class="month">
+      <h2 data-en="August 2026">2026 年 8 月</h2>
+      <article class="entry new" id="2026-08-25">
+        <time datetime="2026-08-25">08-25</time>
+        <div>
+          <h3><a href="/collection/scaling-book-notes/" data-en="Original notes on How to Scale Your Model">原创笔记：《How to Scale Your Model》精读</a></h3>
+          <p data-en="Starting from one equation: how training gets sharded, and why inference is a different world. Nine sections and seven diagrams, written in Chinese, not a translation.">从一个式子出发，讲清训练怎么切、推理为什么是另一个世界。九节、七张自己画的图，不是译文。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-08-24">
+        <time datetime="2026-08-24">08-24</time>
+        <div>
+          <h3><a href="/collection/harness-continual-learning/" data-en="Paper digest: Harness Continual Learning">论文译介：Harness 持续学习</a></h3>
+          <p data-en="The model has not changed by a byte, yet one prompt edit can make an agent forget old skills. A paper on keeping that in check, digested in Chinese.">模型一个字节没动，改一次提示词就可能让它忘掉旧本事。这篇论文讲怎么管住这种遗忘。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-08-21">
+        <time datetime="2026-08-21">08-21</time>
+        <div>
+          <h3><a href="/collection/managed-agents/" data-en="Digest: Scaling Managed Agents">译介：规模化 Managed Agents</a></h3>
+          <p data-en="A Chinese digest of Anthropic&#x27;s engineering post on separating an agent&#x27;s brain from its hands behind three stable interfaces.">Anthropic 工程博客的中文译介：把 agent 的「大脑」和「双手」拆开，用三个稳定接口应对模型升级。</p>
+        </div>
+      </article>
+    </section>
+    <section class="month">
+      <h2 data-en="July 2026">2026 年 7 月</h2>
+      <article class="entry update" id="2026-07-29">
+        <time datetime="2026-07-29">07-29</time>
+        <div>
+          <h3><a href="/radar/" data-en="Four more picks on the Radar">雷达新增四条</a></h3>
+          <p data-en="LiteLLM, OmniRoute, worktrunk and hubo.">LiteLLM、OmniRoute、worktrunk 和 hubo。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-07-22">
+        <time datetime="2026-07-22">07-22</time>
+        <div>
+          <h3><a href="/worldmonitor/" data-en="A self-hosted World Monitor dashboard">自托管的 World Monitor 仪表板</a></h3>
+          <p data-en="A copy of World Monitor, the open-source global events dashboard, served here in Chinese.">开源的全球动态看板 World Monitor，在这里放了一份可以直接打开的中文版。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-07-20-2">
+        <time datetime="2026-07-20">07-20</time>
+        <div>
+          <h3><a href="/radar/" data-en="A Radar section">开了「雷达」板块</a></h3>
+          <p data-en="Open-source projects, tools and reads around AI agents, each with what it does and why it was saved.">AI Agent 生态里值得一看的开源项目、工具和文章，每条写清它做什么、为什么存下来。</p>
+        </div>
+      </article>
+      <article class="entry update" id="2026-07-20">
+        <time datetime="2026-07-20">07-20</time>
+        <div>
+          <h3><a href="/#claude-code-book" data-en="Decoding Claude Code, chapter by chapter">主页加上「解密 Claude Code」全书目录</a></h3>
+          <p data-en="The home page now lists the book&#x27;s 12 chapters, each a direct link.">12 章可以逐章点进去读。</p>
+        </div>
+      </article>
+      <article class="entry update" id="2026-07-12">
+        <time datetime="2026-07-12">07-12</time>
+        <div>
+          <h3><a href="/" data-en="The home page speaks English">主页有了英文版</a></h3>
+          <p data-en="Switch in the top bar; the choice is remembered.">右上角一键切换，选择会被记住。</p>
+        </div>
+      </article>
+      <article class="entry new" id="2026-07-01">
+        <time datetime="2026-07-01">07-01</time>
+        <div>
+          <h3><a href="/collection/" data-en="A Collection section">开了「收藏夹」板块</a></h3>
+          <p data-en="Long reads worth keeping, credited to their authors. The first is an essay on the rise and fall of China&#x27;s small counties, in Chinese.">存档值得一读的长文，标注作者和来源。第一篇是《真实中国：中国小县城沉浮录》。</p>
+        </div>
+      </article>
+    </section>
+    <section class="month">
+      <h2 data-en="June 2026">2026 年 6 月</h2>
+      <article class="entry new" id="2026-06-29">
+        <time datetime="2026-06-29">06-29</time>
+        <div>
+          <h3><a href="/" data-en="lonloop.com goes live">lonloop.com 上线</a></h3>
+          <p data-en="One page, three projects.">一页纸，三个项目。</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span>© <span id="y"></span> lonX · Built with Claude Code</span>
+    <span><a href="/changelog/" data-en="Changelog">更新日志</a> · <a href="/feed.xml">RSS</a> · <a href="https://github.com/Long-Feeds" target="_blank" rel="noopener">GitHub</a></span>
+  </footer>
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+    /* Language: Chinese ships in the markup, English sits beside it in data-en.
+       Same contract as the home page: ?lang=en or #en wins, then localStorage. */
+    (function () {
+      var els = Array.prototype.slice.call(document.querySelectorAll('[data-en]')), btn = document.getElementById('langToggle');
+      var title = document.title, titleEn = "Changelog · lonX";
+      els.forEach(function (n) { n._zh = n.textContent; });
+      function set(lang, save) {
+        var en = lang === 'en';
+        document.documentElement.lang = en ? 'en' : 'zh-CN';
+        document.title = en ? titleEn : title;
+        els.forEach(function (n) { n.textContent = en ? n.getAttribute('data-en') : n._zh; });
+        btn.textContent = en ? '中' : 'EN';
+        btn.setAttribute('aria-label', en ? '中，切换到中文' : 'EN, switch to English');
+        if (save) try { localStorage.setItem('lang', en ? 'en' : 'zh'); } catch (e) {}
+      }
+      btn.addEventListener('click', function () { set(document.documentElement.lang === 'en' ? 'zh' : 'en', true); });
+      var want = new URLSearchParams(location.search).get('lang') || (location.hash === '#en' ? 'en' : '');
+      try { want = want || localStorage.getItem('lang'); } catch (e) {}
+      if (want === 'en') set('en', false);
+    })();
+  </script>
+</body>
+</html>

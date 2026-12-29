@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MCP 接口 · lonX</title>
+<meta name="description" content="lonloop.com 的公开只读 MCP 接口：让 Claude Code 等 AI 客户端直接查询这个站上已发布的项目、雷达和文章。无需登录，附连接方法。" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="canonical" href="https://lonloop.com/mcp/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="lonX" />
+<meta property="og:title" content="MCP 接口 · lonX" />
+<meta property="og:description" content="让 AI 客户端直接查询这个站上已发布的项目、雷达和文章。公开、只读、无需登录。" />
+<meta property="og:url" content="https://lonloop.com/mcp/" />
+<meta property="og:image" content="https://lonloop.com/og.png" />
+<meta property="og:image:alt" content="lonX · AI Application &amp; Backend Engineer — 构建 LLM Agent 与 Claude Code 生态的工程师" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- The endpoint itself is /mcp (functions/mcp.js); this page is /mcp/. A browser
+     that asks for /mcp is redirected here, an MCP client is answered there.
+     Tool names below are checked against the endpoint by scripts/mcp/test.mjs. -->
+<style>
+  :root{
+    --bg:#0b0d12; --bg2:#11141b; --card:#151924; --line:#222838;
+    --txt:#e7eaf0; --muted:#9aa3b2; --dim:#808999;
+    --accent:#7c9cff; --accent2:#5be0c8; --chip:#1b2130;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2030 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:.01ms !important}}
+  /* top nav: same rules and breakpoints as index.html, see the notes there */
+  .topnav{max-width:880px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+  .topnav .brand{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--txt)}
+  .topnav .brand .dot{color:var(--accent)}
+  .topnav .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .topnav .tab{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;white-space:nowrap;transition:color .15s ease}
+  .topnav .tab:hover{color:var(--txt)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .lang-toggle{font:inherit;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;
+    letter-spacing:.02em;line-height:1;padding:8px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--chip);
+    transition:color .15s ease,border-color .15s ease}
+  .lang-toggle:hover{color:var(--txt);border-color:var(--accent)}
+  @media (max-width:559px){
+    .nav-right{display:contents}
+    .topnav .tabs{order:1;flex-basis:100%}
+  }
+  @media (max-width:677px){
+    html:lang(en) .nav-right{display:contents}
+    html:lang(en) .topnav .tabs{order:1;flex-basis:100%}
+  }
+  main{max-width:880px;margin:0 auto;padding:40px 24px 72px}
+  .eyebrow{color:var(--accent2);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+  h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
+  .lead{color:var(--muted);font-size:16px;max-width:640px;text-wrap:pretty}
+  section{margin-top:52px}
+  h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:18px}
+  h3{font-size:16px;font-weight:700;margin:22px 0 8px}
+  h3:first-of-type{margin-top:0}
+  p.note{color:var(--muted);font-size:15px;max-width:680px;margin-top:10px;text-wrap:pretty}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+  p code,li code{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+  /* Commands wrap instead of scrolling sideways, so a phone shows all of them;
+     a wrapped line still copies as one line. */
+  .code{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .code pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+  .code.can-copy{padding-right:84px}
+  .code .opt{white-space:nowrap}
+  .copy{position:absolute;top:10px;right:10px;font:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;
+    color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 11px;
+    transition:color .15s ease,border-color .15s ease}
+  .copy:hover{color:var(--txt);border-color:var(--accent)}
+  .tools{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+  .tools li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .tools code{background:none;border:0;padding:0;color:var(--accent2);font-weight:600;font-size:14.5px}
+  .tools p{color:var(--muted);font-size:14.5px;margin-top:4px}
+  .plain{padding-left:1.2em;color:var(--muted);font-size:15px;max-width:680px}
+  .plain li{margin-top:7px}
+  .plain b{color:var(--txt)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .site-foot{max-width:880px;margin:0 auto;padding:26px 24px 48px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+  .site-foot a{color:var(--muted);text-decoration:none}
+  .site-foot a:hover{color:var(--accent)}
+  @media(max-width:640px){
+    .topnav{padding:16px 18px}
+    main,.site-foot{padding-left:18px;padding-right:18px}
+  }
+  /* phones: the button gets its own row, so the URL fits on one line down to 320px */
+  @media(max-width:480px){
+    .code.can-copy{padding:48px 14px 14px}
+    .code pre{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+  <nav class="topnav">
+    <a class="brand" href="/">lonX<span class="dot">.</span></a>
+    <div class="nav-right">
+      <div class="tabs">
+        <a href="/" class="tab" data-i18n="nav.home">主页</a>
+        <a href="/collection/" class="tab" data-i18n="nav.collection">收藏夹</a>
+        <a href="/radar/" class="tab" data-i18n="nav.radar">雷达</a>
+        <a href="/travel/" class="tab" data-i18n="nav.travel">旅行</a>
+        <a href="/japanese/" class="tab" data-i18n="nav.japanese">日语</a>
+        <a href="/games/" class="tab" data-i18n="nav.games">游戏</a>
+      </div>
+      <!-- hidden until the script below can honour it -->
+      <button type="button" id="langToggle" class="lang-toggle" aria-label="EN, switch to English" hidden>EN</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="eyebrow">MCP Server</div>
+    <h1 data-i18n="h1">让 AI 直接查这个站</h1>
+    <p class="lead" data-i18n="lead">这个站有一个公开、只读的 MCP 接口。把它接到 Claude Code 或其他支持 MCP 的客户端，就能直接问我做过什么项目、雷达里收了哪些工具、收藏夹里有什么文章。不用登录，也不用密钥。</p>
+
+    <section>
+      <h2 data-i18n="connect.h">连接</h2>
+      <h3>Claude Code</h3>
+      <div class="code"><pre><code>claude mcp add <span class="opt">--transport</span> http lonloop https://lonloop.com/mcp</code></pre></div>
+      <p class="note" data-i18n="connect.cc">默认只在当前项目里生效；想在所有项目里用，就在 <code>add</code> 后面加上 <code>--scope user</code>。连好之后在会话里输入 <code>/mcp</code> 可以看到它，不想要了就运行 <code>claude mcp remove lonloop</code>。</p>
+
+      <h3 data-i18n="connect.other">其他客户端</h3>
+      <div class="code"><pre><code>{
+  "mcpServers": {
+    "lonloop": {
+      "type": "http",
+      "url": "https://lonloop.com/mcp"
+    }
+  }
+}</code></pre></div>
+      <p class="note" data-i18n="connect.note">不同客户端的配置文件位置和字段名略有差别。只要它支持 Streamable HTTP，填上 <code>https://lonloop.com/mcp</code> 这个地址就行。</p>
+    </section>
+
+    <section>
+      <h2 data-i18n="tools.h">六个工具</h2>
+      <ul class="tools">
+        <li><code>get_profile</code><p data-i18n="t.profile">站点简介：我是谁、做什么、公开链接。</p></li>
+        <li><code>search_projects</code><p data-i18n="t.projects">列出或搜索项目、写作和小游戏。</p></li>
+        <li><code>search_radar</code><p data-i18n="t.radar">列出或搜索雷达里的开源项目、工具和好文。</p></li>
+        <li><code>list_articles</code><p data-i18n="t.articles">收藏夹的文章清单，含原作者和原文链接。</p></li>
+        <li><code>read_article</code><p data-i18n="t.read">读一篇文章。我自己写的给全文，转载的只给摘要。</p></li>
+        <li><code>list_sections</code><p data-i18n="t.sections">站点有哪些板块和页面。</p></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="ask.h">可以这样问</h2>
+      <ul class="plain">
+        <li data-i18n="ask.1">「lonX 的雷达里有没有和 TTS 相关的项目？」</li>
+        <li data-i18n="ask.2">「读一下那篇《How to Scale Your Model》笔记，讲讲为什么推理是另一个世界。」</li>
+        <li data-i18n="ask.3">「这个站上有哪些能直接玩的游戏？」</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="scope.h">边界</h2>
+      <ul class="plain">
+        <li data-i18n="scope.1"><b>只读已发布的内容。</b>数据由站上的公开页面生成，没有写入、发消息或抓取网址的工具。</li>
+        <li data-i18n="scope.2"><b>转载文章不给全文。</b>别人写的文章只返回摘要、作者和原文链接，版权归原作者。</li>
+        <li data-i18n="scope.3"><b>接口不保存访客数据。</b>不设 cookie，也不记录谁问了什么；请求会经过托管本站的 Cloudflare。</li>
+        <li data-i18n="scope.4"><b>内容以中文为主。</b>项目和写作的简介有英文版，其余只有中文。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 data-i18n="proto.h">协议细节</h2>
+      <ul class="plain">
+        <li data-i18n="proto.1">Streamable HTTP，无会话，每次 POST 返回一个 JSON。支持 MCP 协议 <code>2026-07-28</code>，也兼容先握手的 <code>2025-11-25</code> 和 <code>2025-06-18</code>。</li>
+        <li data-i18n="proto.2">请求体上限 16 KB；雷达每次最多 25 条，文章每段最多 12,000 字，都可以翻页。</li>
+        <li data-i18n="proto.3">浏览器里的脚本只允许来自本站和本机（例如 MCP Inspector），其他来源返回 403。</li>
+        <li data-i18n="proto.4">实现只有一个文件，<a href="https://github.com/Long-Feeds/lonloop-site/blob/main/functions/mcp.js" target="_blank" rel="noopener">源码在 GitHub</a>。</li>
+      </ul>
+    </section>
+    <p class="sr" id="copied" role="status"></p>
+  </main>
+
+  <footer class="site-foot">
+    <span>© <span id="y"></span> lonX · Built with Claude Code</span>
+    <span><a href="/" data-i18n="nav.home">主页</a> · <a href="https://github.com/Long-Feeds" target="_blank" rel="noopener">GitHub</a></span>
+  </footer>
+
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    /* Same language toggle as the homepage: Chinese is what ships, English lives
+       here, ?lang=en / #en deep-link, and the choice is shared through localStorage.
+       The strings carry inline markup, so they go in as HTML; every one of them is
+       a constant on this page. */
+    (function(){
+      var EN = {
+        'nav.home': 'Home', 'nav.collection': 'Collection', 'nav.radar': 'Radar',
+        'nav.travel': 'Travel', 'nav.japanese': 'Japanese', 'nav.games': 'Games',
+        'h1': 'Let your AI query this site',
+        'lead': 'This site has a public, read-only MCP endpoint. Add it to Claude Code or any other MCP client and ask directly what I have built, which tools are on the radar, and what is in the collection. No login, no key.',
+        'connect.h': 'Connect',
+        'connect.cc': 'This applies to the current project only; for every project, add <code>--scope user</code> after <code>add</code>. Once connected, type <code>/mcp</code> in a session to see it. To remove it, run <code>claude mcp remove lonloop</code>.',
+        'connect.other': 'Other clients',
+        'connect.note': 'Clients differ a little in where the config file lives and what the fields are called. Anything that supports Streamable HTTP only needs the address <code>https://lonloop.com/mcp</code>.',
+        'tools.h': 'Six tools',
+        't.profile': 'Site profile: who I am, what I do, public links.',
+        't.projects': 'List or search projects, writing and browser games.',
+        't.radar': 'List or search the open-source projects, tools and reads on the radar.',
+        't.articles': 'Everything in the collection, with original authors and links.',
+        't.read': 'Read one article: full text for my own notes, a summary for pieces by others.',
+        't.sections': 'The sections and pages of this site.',
+        'ask.h': 'Things to ask',
+        'ask.1': '“Is there anything about TTS on lonX’s radar?”',
+        'ask.2': '“Read the notes on How to Scale Your Model and explain why inference is a different world.”',
+        'ask.3': '“Which games on this site can I play right now?”',
+        'scope.h': 'Scope',
+        'scope.1': '<b>Published content only.</b> The data is generated from the public pages here. No tool writes, sends messages or fetches URLs.',
+        'scope.2': '<b>No full text for other people’s articles.</b> You get a summary, the author and the original link; the rights stay with the author.',
+        'scope.3': '<b>The endpoint stores no visitor data.</b> No cookies, no record of who asked what. Requests do pass through Cloudflare, which hosts this site.',
+        'scope.4': '<b>Mostly in Chinese.</b> Descriptions of projects and writing also come in English; everything else does not.',
+        'proto.h': 'Protocol details',
+        'proto.1': 'Streamable HTTP, no sessions, one JSON answer per POST. Speaks MCP <code>2026-07-28</code> and also the handshake-based <code>2025-11-25</code> and <code>2025-06-18</code>.',
+        'proto.2': 'Request bodies are capped at 16 KB. The radar returns up to 25 items at a time and articles up to 12,000 characters per part; both can be paged.',
+        'proto.3': 'Browser scripts are accepted from this site and from your own machine (MCP Inspector, for example); other origins get a 403.',
+        'proto.4': 'The implementation is a single file, <a href="https://github.com/Long-Feeds/lonloop-site/blob/main/functions/mcp.js" target="_blank" rel="noopener">with the source on GitHub</a>.'
+      };
+      var els = document.querySelectorAll('[data-i18n]');
+      els.forEach(function(el){ el._zh = el.innerHTML; });
+      var toggle = document.getElementById('langToggle');
+      var status = document.getElementById('copied');
+
+      /* Copy buttons exist only where they work. */
+      var copies = [];
+      if (navigator.clipboard) document.querySelectorAll('.code').forEach(function(box){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'copy';
+        b.addEventListener('click', function(){
+          navigator.clipboard.writeText(box.querySelector('code').textContent).then(function(){
+            b.textContent = status.textContent = isEn() ? 'Copied' : '已复制';
+            setTimeout(function(){ status.textContent = ''; label(); }, 1600);
+          }, function(){});
+        });
+        box.classList.add('can-copy');
+        box.appendChild(b);
+        copies.push(b);
+      });
+      function isEn(){ return document.documentElement.lang === 'en'; }
+      function label(){ copies.forEach(function(b){ b.textContent = isEn() ? 'Copy' : '复制'; }); }
+
+      function setLang(en){
+        document.documentElement.lang = en ? 'en' : 'zh-CN';
+        els.forEach(function(el){ el.innerHTML = en ? EN[el.getAttribute('data-i18n')] : el._zh; });
+        toggle.textContent = en ? '中' : 'EN';
+        toggle.setAttribute('aria-label', en ? '中，切换到中文' : 'EN, switch to English');
+        label();
+        try { localStorage.setItem('lang', en ? 'en' : 'zh'); } catch(e){}
+      }
+
+      var lang = new URLSearchParams(location.search).get('lang');
+      if (!lang && /^#(en|zh)$/.test(location.hash)) lang = location.hash.slice(1);
+      if (!lang) { try { lang = localStorage.getItem('lang'); } catch(e){} }
+      setLang(lang === 'en');
+      toggle.hidden = false;
+      toggle.addEventListener('click', function(){ setLang(!isEn()); });
+    })();
+  </script>
+</body>
+</html>

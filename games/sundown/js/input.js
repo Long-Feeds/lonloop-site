@@ -32,6 +32,7 @@ export function createInput() {
   return {
     state, bindTouch,
     get touchMode() { return isTouch; },
+    held: (code) => keys.has(code),
     wasPressed(code) { return pressed.has(code); },
     update(dt) {
       let gp = null;

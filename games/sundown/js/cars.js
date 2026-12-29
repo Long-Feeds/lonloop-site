@@ -1,11 +1,49 @@
 // 落日狂飙 — 车型数据与低多边形车模
 import * as THREE from '../vendor/three.module.min.js';
-import { mergeGeos } from './world.js';
+import { mergeGeos } from './world.js?v=5a6dbae1';
+import { buildModelCar } from './carmodel.js?v=5a6dbae1';
 
 // top: m/s, accel: m/s², grip: lateral grip, turn: max yaw rad/s at low speed, offroad: 0..1 (1 = no penalty)
 export const CARS = {
+  // ---- 真实车型（按公开尺寸与照片建模，非官方）----
+  lynk03: {
+    key: 'lynk03', model: 'lynk03', real: true, name: '领克 03+', en: 'LYNK & CO 03+', type: '性能轿车 · 燃油', color: 0xb7d400, plate: '03+',
+    top: 68, accel: 11.8, grip: 10.0, turn: 2.0, drift: 1.05, offroad: 0.55, mass: 1.1, turbo: true, engine: 1.0,
+    desc: '2.0T 涡轮四缸，265 马力。车身轻、反应快，开局就能开。', info: '265 马力 · 0-100 km/h 5.7 秒 · 轴距 2730 mm',
+    paints: [['炫光黄绿', 0xb7d400], ['水泥灰', 0x8d9296], ['赛道蓝', 0x0a8fe0], ['曜黑', 0x0b0c0f], ['冰川白', 0xeff1f2]],
+    L: 4.68, W: 1.84, wheelR: 0.335, wheelX: 1.365, track: 0.8, ride: 0,
+  },
+  su7: {
+    key: 'su7', model: 'su7', real: true, ev: true, name: '小米 SU7', en: 'XIAOMI SU7', type: '纯电轿跑', color: 0x21a5c4, plate: 'SU7',
+    top: 74, accel: 13.8, grip: 9.8, turn: 1.95, drift: 1.0, offroad: 0.45, mass: 1.35,
+    desc: '低矮的溜背四门轿跑，电机响应没有延迟，高速很稳。', info: '长 4997 mm · 轴距 3000 mm · 纯电四驱',
+    paints: [['海湾蓝', 0x21a5c4], ['橄榄绿', 0x6d7458], ['雅灰', 0x6b7078], ['霞光紫', 0x6b4f86], ['熔岩橙', 0xe2561b], ['珍珠白', 0xf0f1f1], ['曜石黑', 0x0a0b0e]],
+    L: 5.0, W: 1.96, wheelR: 0.357, wheelX: 1.5, track: 0.85, ride: 0,
+  },
+  yu7gt: {
+    key: 'yu7gt', model: 'yu7gt', real: true, ev: true, name: '小米 YU7 GT', en: 'XIAOMI YU7 GT', type: '纯电高性能 SUV', color: 0x7d0614, plate: 'YU7 GT',
+    top: 83, accel: 15.6, grip: 10.3, turn: 1.85, drift: 1.0, offroad: 0.72, mass: 1.65,
+    desc: '1003 马力的溜背 SUV，车重大、不怕撞，下了公路也跑得动。', info: '1003 马力 · 0-100 km/h 2.92 秒 · 极速 300 km/h',
+    paints: [['车厘子红', 0x7d0614], ['钛金属', 0x8f8b84], ['竞速绿', 0x0d5a3a], ['火山灰', 0x4a4d52], ['珍珠白', 0xf0f1f1], ['曜石黑', 0x0a0b0e]],
+    L: 5.0, W: 2.0, wheelR: 0.372, wheelX: 1.5, track: 0.86, ride: 0,
+  },
+  gt3rs: {
+    key: 'gt3rs', model: 'gt3rs', real: true, name: '保时捷 911 GT3 RS', en: 'PORSCHE 911 GT3 RS (992)', type: '赛道跑车 · 自吸', color: 0xf1f3f4, plate: 'GT3 RS',
+    top: 82, accel: 15.2, grip: 13.0, turn: 2.15, drift: 0.95, offroad: 0.35, mass: 1.0, engine: 1.45,
+    desc: '4.0 升水平对置六缸，能拉到 9000 转。下压力大，全场弯道最快。', info: '525 马力 · 0-100 km/h 3.2 秒 · 极速 296 km/h',
+    paints: [['白', 0xf1f3f4], ['巨蟒绿', 0x1fae2e], ['鲨鱼蓝', 0x1174c4], ['守卫红', 0xc4121a], ['竞速黄', 0xf2c200], ['白垩灰', 0xb4b3ab]],
+    L: 4.57, W: 1.9, wheelR: 0.36, wheelX: 1.23, track: 0.81, ride: 0,
+  },
+  ultra: {
+    key: 'ultra', model: 'ultra', real: true, ev: true, name: '小米 SU7 Ultra', en: 'XIAOMI SU7 ULTRA', type: '纯电性能旗舰', color: 0xffc400, plate: 'ULTRA',
+    top: 97, accel: 19, grip: 11.6, turn: 1.95, drift: 0.95, offroad: 0.35, mass: 1.35,
+    desc: '三电机 1548 马力，岛上最快的车。直线没有对手，弯前记得早点刹车。', info: '1548 马力 · 0-100 km/h 1.98 秒（不含起步）· 极速 350 km/h',
+    paints: [['闪电黄', 0xffc400], ['曜石黑', 0x0a0b0e], ['太空银', 0xa9adb2], ['竞速绿', 0x0d5a3a], ['珍珠白', 0xf0f1f1]],
+    L: 5.05, W: 1.97, wheelR: 0.357, wheelX: 1.5, track: 0.85, ride: 0,
+  },
+  // ---- 原创车型 ----
   lark: {
-    key: 'lark', name: '云雀 S', en: 'LARK S', type: '小钢炮掀背', price: 0, color: 0x3fb4ff,
+    key: 'lark', name: '云雀 S', en: 'LARK S', type: '小钢炮掀背', color: 0x3fb4ff,
     top: 54, accel: 10.5, grip: 9.5, turn: 2.0, drift: 1.0, offroad: 0.6, mass: 1.0,
     desc: '轻巧灵活的入门车，弯道里很好控制，适合熟悉岛上的路。',
     L: 4.0, W: 1.8, wheelR: 0.34, wheelX: 1.28, track: 0.8, ride: 0,
@@ -13,7 +51,7 @@ export const CARS = {
     cabin: [[0.82, 0.95], [0.02, 1.47], [-1.62, 1.49], [-1.98, 0.99]], cabinW: 0.86,
   },
   bison: {
-    key: 'bison', name: '野牛 4x4', en: 'BISON 4X4', type: '越野皮卡', price: 12000, color: 0xe0592a,
+    key: 'bison', name: '野牛 4x4', en: 'BISON 4X4', type: '越野皮卡', color: 0xe0592a,
     top: 48, accel: 9.8, grip: 8.5, turn: 1.7, drift: 1.0, offroad: 1.0, mass: 1.6,
     desc: '底盘高、轮胎大，离开公路也不怎么掉速，飞坡落地很稳。',
     L: 5.0, W: 2.05, wheelR: 0.52, wheelX: 1.62, track: 0.95, ride: 0.28,
@@ -21,7 +59,7 @@ export const CARS = {
     cabin: [[1.02, 1.38], [0.42, 2.08], [-0.92, 2.1], [-1.02, 1.38]], cabinW: 0.9, rollbar: true,
   },
   falcon: {
-    key: 'falcon', name: '赤隼 V8', en: 'FALCON V8', type: '肌肉车', price: 25000, color: 0xd8262e,
+    key: 'falcon', name: '赤隼 V8', en: 'FALCON V8', type: '肌肉车', color: 0xd8262e,
     top: 66, accel: 12.5, grip: 7.6, turn: 1.75, drift: 1.35, offroad: 0.55, mass: 1.3,
     desc: '大排量 V8，直线加速凶猛，尾巴很容易甩出来，漂移专家。',
     L: 4.8, W: 1.96, wheelR: 0.37, wheelX: 1.5, track: 0.86, ride: 0,
@@ -29,19 +67,22 @@ export const CARS = {
     cabin: [[0.6, 0.92], [-0.18, 1.33], [-1.22, 1.33], [-1.92, 0.95]], cabinW: 0.84, scoop: true, spoiler: 'lip',
   },
   aurora: {
-    key: 'aurora', name: '极光 R', en: 'AURORA R', type: '中置超跑', price: 55000, color: 0xf6c83b,
+    key: 'aurora', name: '极光 R', en: 'AURORA R', type: '中置超跑', color: 0xf6c83b,
     top: 82, accel: 15, grip: 11.5, turn: 1.9, drift: 0.9, offroad: 0.4, mass: 1.1,
-    desc: '岛上最快的车，极速接近 300 km/h，下压力大、过弯贴地，但别开进沙地。',
+    desc: '中置后驱，极速接近 300 km/h，过弯贴地，但别开进沙地。',
     L: 4.6, W: 2.0, wheelR: 0.36, wheelX: 1.45, track: 0.9, ride: -0.04,
     body: [[-2.3, 0.22], [2.3, 0.22], [2.4, 0.44], [1.6, 0.66], [0.8, 0.76], [-2.2, 0.86], [-2.36, 0.55]],
     cabin: [[0.92, 0.74], [0.05, 1.14], [-0.92, 1.14], [-1.92, 0.84]], cabinW: 0.78, spoiler: 'wing',
   },
 };
+// 警车：虚构涂装，不对应任何真实机构
 export const POLICE = {
-  key: 'police', name: '警车', top: 60, accel: 12.5, grip: 9.5, turn: 1.85, drift: 1.0, offroad: 0.85, mass: 1.4, color: 0x111318,
-  L: 4.8, W: 1.95, wheelR: 0.36, wheelX: 1.48, track: 0.86, ride: 0,
-  body: [[-2.4, 0.28], [2.4, 0.28], [2.46, 0.66], [2.28, 0.84], [0.95, 0.92], [-2.3, 0.96], [-2.44, 0.7]],
-  cabin: [[0.95, 0.9], [0.25, 1.42], [-1.25, 1.42], [-1.85, 0.95]], cabinW: 0.86, police: true,
+  key: 'police', model: 'police', police: true, name: '巡逻警车', top: 72, accel: 14, grip: 12, turn: 2.2, drift: 0.95, offroad: 0.85, mass: 1.4, color: 0x0d1016,
+  L: 4.68, W: 1.84, wheelR: 0.335, wheelX: 1.365, track: 0.8, ride: 0,
+};
+export const POLICE_SUV = {
+  key: 'policesuv', model: 'policesuv', police: true, suv: true, name: '重型拦截车', top: 72, accel: 13.5, grip: 10.8, turn: 1.95, drift: 0.95, offroad: 0.95, mass: 2.3, color: 0x0d1016,
+  L: 5.0, W: 2.0, wheelR: 0.372, wheelX: 1.5, track: 0.86, ride: 0,
 };
 const SEDAN = { L: 4.5, W: 1.85, wheelR: 0.34, wheelX: 1.4, track: 0.8, ride: 0,
   body: [[-2.25, 0.3], [2.25, 0.3], [2.3, 0.64], [2.12, 0.82], [0.9, 0.9], [-2.2, 0.94], [-2.3, 0.66]],
@@ -64,7 +105,8 @@ const glassMat = new THREE.MeshStandardMaterial({ color: 0x24344a, roughness: 0.
 const rimMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, roughness: 0.3, metalness: 0.8 });
 
 // full-detail car for player / racers / police
-export function buildCar(spec, colorOverride) {
+export function buildCar(spec, colorOverride, opts = {}) {
+  if (spec.model) return buildModelCar(spec, { color: colorOverride ?? spec.color, lod: spec.police ? 1 : 0, ...opts });
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -98,17 +140,6 @@ export function buildCar(spec, colorOverride) {
   const roof = new THREE.Mesh(new THREE.BoxGeometry(spec.W * spec.cabinW + 0.04, 0.06, rl + 0.1), paint);
   roof.position.set(0, top + ride + 0.02, (Math.max(...roofPts) + Math.min(...roofPts)) / 2);
   body.add(roof);
-  if (spec.police) {
-    const white = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.4 });
-    const door = new THREE.Mesh(new THREE.BoxGeometry(spec.W + 0.02, 0.42, 2.2), white);
-    door.position.set(0, 0.62, -0.2); body.add(door);
-    roof.material = white;
-    const barRed = new THREE.MeshBasicMaterial({ color: 0x550000 }), barBlue = new THREE.MeshBasicMaterial({ color: 0x000055 });
-    const r = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), barRed); r.position.set(-0.32, top + 0.13, -0.4);
-    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), barBlue); bl.position.set(0.32, top + 0.13, -0.4);
-    body.add(r, bl);
-    root.userData.siren = { red: barRed, blue: barBlue };
-  }
   if (spec.scoop) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.14, 0.9), darkMat); s.position.set(0, 0.95, 1.4); body.add(s); }
   if (spec.spoiler === 'lip') { const s = new THREE.Mesh(new THREE.BoxGeometry(spec.W * 0.9, 0.06, 0.32), paint); s.position.set(0, 1.0, -2.25); s.rotation.x = -0.2; body.add(s); }
   if (spec.spoiler === 'wing') {

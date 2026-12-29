@@ -1,7 +1,7 @@
 // 落日狂飙 — 车型数据与低多边形车模
 import * as THREE from '../vendor/three.module.min.js';
-import { mergeGeos } from './world.js?v=72e19145';
-import { buildModelCar } from './carmodel.js?v=72e19145';
+import { mergeGeos } from './world.js?v=fbac7599';
+import { buildModelCar } from './carmodel.js?v=fbac7599';
 
 // 没有原厂色卡的原创车用这一组
 export const COMMON_PAINTS = [['天空蓝', 0x3fb4ff], ['日落橙', 0xe0592a], ['赛道红', 0xd8262e], ['柠檬黄', 0xf6c83b], ['森林绿', 0x0d5a3a], ['霞光紫', 0x6b4f86], ['珍珠白', 0xf0f1f1], ['曜石黑', 0x0a0b0e]];
@@ -49,6 +49,38 @@ export const CARS = {
     desc: '三电机 1548 马力，岛上最快的车。直线没有对手，弯前记得早点刹车。', info: '1548 马力 · 0-100 km/h 1.98 秒（不含起步）· 极速 350 km/h',
     paints: [['闪电黄', 0xffc400], ['曜石黑', 0x0a0b0e], ['太空银', 0xa9adb2], ['竞速绿', 0x0d5a3a], ['珍珠白', 0xf0f1f1]],
     L: 5.05, W: 1.97, wheelR: 0.357, wheelX: 1.5, track: 0.85, ride: 0,
+  },
+  u9: {
+    key: 'u9', model: 'u9', real: true, ev: true, name: '仰望 U9', en: 'YANGWANG U9', type: '纯电超跑', color: 0xf2b705, plate: 'U9',
+    top: 86, accel: 17.6, grip: 12.2, turn: 2.0, drift: 0.95, offroad: 0.35, mass: 1.3,
+    sim: { pw: 345, a0: 14.4, mu: 1.28, wf: 0.47, drv: 0.42, br: 13, hcg: 0.42, df: 0.0003, cd: 0.00028, soft: 0.6 },
+    desc: '四个电机各管一个轮子，剪刀门、贯穿大尾翼，过弯和加速都是岛上第一梯队。', info: '约 1300 马力 · 0-100 km/h 2.36 秒 · 极速 309 km/h',
+    paints: [['日曜金', 0xf2b705], ['曜石黑', 0x0a0b0e], ['冰川白', 0xeef0f2], ['深空紫', 0x3d2b63], ['赛道红', 0xb3121d], ['银灰', 0x9ba0a6]],
+    L: 4.97, W: 2.03, wheelR: 0.36, wheelX: 1.45, track: 0.86, ride: 0,
+  },
+  zeekr001: {
+    key: 'zeekr001', model: 'zeekr001', real: true, ev: true, name: '极氪 001 FR', en: 'ZEEKR 001 FR', type: '纯电猎装车', color: 0xe8571c, plate: '001 FR',
+    top: 78, accel: 18, grip: 11.2, turn: 1.9, drift: 1.0, offroad: 0.45, mass: 1.45,
+    sim: { pw: 330, a0: 14.8, mu: 1.2, wf: 0.49, drv: 0.4, br: 12.4, hcg: 0.48, soft: 0.8 },
+    desc: '五米长的猎装车，四电机起步凶猛，能装能跑。', info: '1265 马力 · 0-100 km/h 2.02 秒（不含起步）· 极速 280 km/h',
+    paints: [['日落橙', 0xe8571c], ['极昼白', 0xeff1f2], ['极夜黑', 0x0b0c0f], ['水泥灰', 0x7f858a], ['竞速蓝', 0x1763c7], ['松林绿', 0x24483b]],
+    L: 5.02, W: 2.0, wheelR: 0.372, wheelX: 1.5025, track: 0.86, ride: 0,
+  },
+  tank300: {
+    key: 'tank300', model: 'tank300', real: true, name: '坦克 300', en: 'TANK 300', type: '硬派越野 · 燃油', color: 0xd9601a, plate: 'TANK',
+    top: 49, accel: 9.6, grip: 8.6, turn: 1.75, drift: 1.0, offroad: 1.0, mass: 1.75, turbo: true,
+    sim: { pw: 68, a0: 5.6, mu: 0.88, wf: 0.54, drv: 0.45, br: 9.6, hcg: 0.78, soft: 1.6, gears: [9, 15.5, 23, 31, 40, 50], shift: 0.2 },
+    desc: '方盒子硬派越野，非承载车身、四驱，盐滩和土路才是它的主场。', info: '2.0T · 227 马力 · 轴距 2750 mm',
+    paints: [['沙漠橙', 0xd9601a], ['丛林绿', 0x4a5a3c], ['石墨灰', 0x5b6066], ['雪域白', 0xeceeef], ['曜黑', 0x0c0d10], ['沙丘黄', 0xc6a873]],
+    L: 4.76, W: 1.93, wheelR: 0.39, wheelX: 1.375, track: 0.8, ride: 0,
+  },
+  hongguang: {
+    key: 'hongguang', model: 'hongguang', real: true, name: '五菱宏光 S', en: 'WULING HONGGUANG S', type: '山道神车 · 后驱', color: 0xc9ced3, plate: '秋名山',
+    top: 57, accel: 11, grip: 9.2, turn: 2.05, drift: 1.35, offroad: 0.6, mass: 0.95,
+    sim: { pw: 112, a0: 6.6, mu: 0.98, wf: 0.52, drv: 0, br: 10.6, hcg: 0.62, soft: 1.3, gears: [11, 18.5, 27, 36, 46, 58], shift: 0.15 },
+    desc: '传说中的山道神车：前置后驱、车身轻，尾巴一甩就出来。岛上这台换了大马力发动机。', info: '1.5L · 99 马力 · 前置后驱 · 1230 kg',
+    paints: [['星际银', 0xc9ced3], ['珍珠白', 0xf0f1f1], ['波尔多红', 0x7a1220], ['香槟金', 0xb79f78], ['深海蓝', 0x1d3f6e], ['曜黑', 0x0b0c0f]],
+    L: 4.42, W: 1.69, wheelR: 0.3, wheelX: 1.36, track: 0.72, ride: 0,
   },
   // ---- 原创车型 ----
   lark: {

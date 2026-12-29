@@ -1,13 +1,13 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=72e19145';
-import { carContact } from './traffic.js?v=72e19145';
-import { splinePoints, DESERT, TOWN } from './world.js?v=72e19145';
-import { clamp, wrapAngle } from './noise.js?v=72e19145';
+import { CARS, buildCar } from './cars.js?v=fbac7599';
+import { carContact } from './traffic.js?v=fbac7599';
+import { splinePoints, DESERT, TOWN } from './world.js?v=fbac7599';
+import { clamp, wrapAngle } from './noise.js?v=fbac7599';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开皮卡
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
-const RIVAL_COLORS = { lynk03: 0x0a8fe0, su7: 0xe2561b, yu7gt: 0x0d5a3a, gt3rs: 0x1fae2e, ultra: 0xffc400 };
+const RIVAL_COLORS = { lynk03: 0x0a8fe0, su7: 0xe2561b, yu7gt: 0x0d5a3a, gt3rs: 0x1fae2e, ultra: 0xffc400, u9: 0x3d2b63, zeekr001: 0x1763c7, tank300: 0x4a5a3c, hongguang: 0x7a1220 };
 function pickRivals(spec, offroad) {
   const pool = Object.values(CARS).filter((c) => c.real && c.key !== spec.key).sort((a, b) => Math.abs(a.top - spec.top) - Math.abs(b.top - spec.top)).slice(0, 3);
   return DRIVERS.map((d, i) => { const c = offroad && i === 2 && spec.key !== 'bison' ? CARS.bison : pool[i]; return { ...d, car: c.key, color: RIVAL_COLORS[c.key] ?? 0x8a6cff, top: c.top + (spec.top - c.top) * 0.6, accel: c.accel + (spec.accel - c.accel) * 0.6 }; });

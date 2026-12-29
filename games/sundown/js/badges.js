@@ -50,6 +50,11 @@ const SETS = {
   yu7gt: { hood: (g, ...r) => mi(g, ...r, { bg: '#17181a', fg: GOLD, rim: '#8d7442' }), tail: word(MIW, { color: CHROME }), tailL: [word('小米', { color: CHROME, weight: 0.18, gap: 0.45 }), word('YU7 GT', { color: CHROME, slant: 0.16, colors: [CHROME, CHROME, CHROME, CHROME, RED, RED] })] },
   gt3rs: { hood: crest, tail: word('GT3 RS', { color: '#d0121b', slant: 0.22 }), side: word('GT3 RS', { color: '#f6f7f8', slant: 0.3, weight: 0.18 }), end: word('RS', { color: '#f3f4f5', slant: 0.25 }) },
   lynk03: { hood: lynk, tail: word('LYNK&CO', { color: CHROME, gap: 0.6, weight: 0.16 }), tailL: [word('LYNK & CO', { color: DARK, weight: 0.16 }), word('03+', { color: DARK })] },
+  // ↓ 每台车一行，键是 car_<key>.py 里 badge()/word() 的 id
+  u9: {},
+  zeekr001: {},
+  tank300: {},
+  hongguang: {},
 };
 const CAPS = { su7: SETS.su7.hood, ultra: SETS.ultra.hood, yu7gt: SETS.yu7gt.hood, lynk03: lynk };
 

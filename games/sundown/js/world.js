@@ -1,6 +1,6 @@
 // 落日狂飙 — 鸣沙岛：地形、道路、城镇、植被、可破坏物、坡道
 import * as THREE from '../vendor/three.module.min.js';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=72e19145';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=fbac7599';
 
 export const HALF = 1300;
 const SEG = 360;

@@ -42,21 +42,40 @@ export function createAudio() {
     // wind
     const wn = noiseSrc(); const wl = ctx.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 600;
     const wg = ctx.createGain(); wg.gain.value = 0; wn.connect(wl); wl.connect(wg); wg.connect(master); wn.start();
-    // siren
-    const so = ctx.createOscillator(); so.type = 'triangle'; so.frequency.value = 700;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.55; const lfoG = ctx.createGain(); lfoG.gain.value = 260; lfo.connect(lfoG); lfoG.connect(so.frequency);
-    const sg = ctx.createGain(); sg.gain.value = 0; so.connect(sg); sg.connect(master); so.start(); lfo.start();
+    // 电车：电机啸叫 + 减速齿轮声，随车速升高
+    const e1 = ctx.createOscillator(), e2 = ctx.createOscillator(), e3 = ctx.createOscillator(); e1.type = 'sine'; e2.type = 'triangle'; e3.type = 'sawtooth';
+    const eg = ctx.createGain(), eg3 = ctx.createGain(), el = ctx.createBiquadFilter(); eg.gain.value = 0; eg3.gain.value = 0.16; el.type = 'lowpass'; el.frequency.value = 1800;
+    e1.connect(eg); e2.connect(eg); e3.connect(eg3); eg3.connect(el); el.connect(eg); eg.connect(master); e1.start(); e2.start(); e3.start();
+    // 警笛：远处长鸣（wail），贴近切急促（yelp）；带左右声像、距离低通和多普勒
+    const mkSiren = (det) => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 700; o.detune.value = det; o.start(); return o; };
+    const s1 = mkSiren(0), s2 = mkSiren(-26), sl = ctx.createBiquadFilter(), sb = ctx.createBiquadFilter(), sg = ctx.createGain(), sp = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+    const sm = ctx.createGain(); sm.gain.value = 0.4; sl.type = 'lowpass'; sl.frequency.value = 1500; sb.type = 'peaking'; sb.frequency.value = 1100; sb.gain.value = 8; sg.gain.value = 0;
+    s1.connect(sl); s2.connect(sm); sm.connect(sl); sl.connect(sb); sb.connect(sg); sg.connect(sp); sp.connect(master);
+    let phase = 0, phase2 = 0, lastT = 0, thr = 0;
+    // 直升机：低频噪声按桨叶频率切成一下一下
+    const hn = noiseSrc(), hf = ctx.createBiquadFilter(), hc = ctx.createGain(), hg = ctx.createGain(), hl = ctx.createOscillator(), hlg = ctx.createGain();
+    hf.type = 'lowpass'; hf.frequency.value = 260; hc.gain.value = 0.5; hl.type = 'sawtooth'; hl.frequency.value = 13; hlg.gain.value = 0.5; hl.connect(hlg); hlg.connect(hc.gain); hg.gain.value = 0;
+    hn.connect(hf); hf.connect(hc); hc.connect(hg); hg.connect(master); hn.start(); hl.start();
     eng = {
       update(st) {
         const t = ctx.currentTime;
-        const f = 38 + st.rpm * 150 * (st.engineMul || 1);
+        const ev = !!st.ev, f = 38 + st.rpm * 150 * (st.engineMul || 1), dt = Math.min(0.1, t - lastT); lastT = t;
+        const w = 160 + st.speed * 21; e1.frequency.setTargetAtTime(w, t, 0.04); e2.frequency.setTargetAtTime(w * 1.5 + 4, t, 0.04); e3.frequency.setTargetAtTime(48 + st.speed * 2.1, t, 0.05);
+        eg.gain.setTargetAtTime(st.paused || !ev ? 0 : Math.min(1, st.speed / 6) * (0.012 + st.throttle * 0.03) + st.throttle * 0.008, t, 0.06);
+        if (st.turbo && !st.paused && thr > 0.5 && st.throttle < 0.2 && st.rpm > 0.55) A.sfx('blow'); thr = st.throttle;
         o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 0.25, t, 0.03);
         lp.frequency.setTargetAtTime(400 + st.throttle * 1600 + st.rpm * 900, t, 0.05);
-        g.gain.setTargetAtTime(st.paused ? 0 : 0.05 + st.throttle * 0.07 + st.rpm * 0.03, t, 0.05);
+        g.gain.setTargetAtTime(st.paused || ev ? 0 : 0.05 + st.throttle * 0.07 + st.rpm * 0.03, t, 0.05);
         tg.gain.setTargetAtTime(st.paused ? 0 : Math.min(0.16, st.skid * 0.16), t, 0.05);
         bp.frequency.setTargetAtTime(1200 + st.speed * 6, t, 0.1);
         wg.gain.setTargetAtTime(st.paused ? 0 : Math.min(0.12, st.speed * st.speed * 0.000025), t, 0.1);
-        sg.gain.setTargetAtTime(st.paused ? 0 : st.siren * 0.045, t, 0.1);
+        phase = (phase + dt * (st.yelp ? 3.1 : 0.24)) % 1; phase2 = (phase2 + dt * 0.21) % 1;
+        const dop = 1 + Math.max(-0.12, Math.min(0.12, (st.closing || 0) / 340)), sw = (p) => (p < 0.5 ? p * 2 : 2 - p * 2);
+        s1.frequency.setTargetAtTime((620 + 780 * sw(phase)) * dop, t, 0.02); s2.frequency.setTargetAtTime((600 + 720 * sw(phase2)) * dop, t, 0.02);
+        const near = st.siren || 0; sl.frequency.setTargetAtTime(500 + near * near * 3200, t, 0.1); if (sp.pan) sp.pan.setTargetAtTime((st.pan || 0) * 0.8, t, 0.08);
+        sg.gain.setTargetAtTime(st.paused || !near ? 0 : 0.004 + near * near * 0.036, t, 0.12);
+        hg.gain.setTargetAtTime(st.paused ? 0 : (st.heli || 0) * 0.5, t, 0.2);
+        if (music) music.heat(st.heat || 0, !!st.search);
       },
     };
   }
@@ -86,6 +105,9 @@ export function createAudio() {
       case 'lose': [392, 330, 262].forEach((f, i) => tone(f, 'square', 0.3, 0.08, i * 0.16)); break;
       case 'wanted': tone(500, 'sawtooth', 0.2, 0.08); tone(400, 'sawtooth', 0.25, 0.08, 0.18); break;
       case 'horn': tone(392, 'square', 0.35, 0.09); tone(494, 'square', 0.35, 0.07); break;
+      case 'blow': noiseHit(0.22, 0.12, 3200, 'bandpass'); break;
+      case 'burst': noiseHit(0.12, 0.6, 1400); noiseHit(0.9, 0.12, 2600, 'highpass'); break;
+      case 'radio': noiseHit(0.07, 0.1, 2400, 'bandpass'); tone(1250, 'square', 0.05, 0.025, 0.06); break;
       case 'trap': tone(1800, 'sine', 0.08, 0.12); tone(2400, 'sine', 0.1, 0.1, 0.07); break;
     }
   }
@@ -96,7 +118,9 @@ export function createAudio() {
     const bpm = 100, step = 60 / bpm / 4;
     const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
     const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    let next = 0, n = 0, on = false;
+    let next = 0, n = 0, on = false, hot = 0, quiet = false;
+    // 追捕配乐：140 拍，连续低音 + 军鼓，星级越高层次越多；被跟丢时抽掉鼓只留心跳
+    const HOT = [[45, 48, 52], [45, 48, 53], [43, 47, 50], [44, 47, 52]];
     function note(freq, type, t, dur, vol, cutoff) {
       const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
       o.type = type; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = cutoff;
@@ -109,9 +133,23 @@ export function createAudio() {
     }
     return {
       setOn(v) { on = v; out.gain.setTargetAtTime(v ? 0.32 : 0, ctx.currentTime, 0.3); if (v) next = Math.max(next, ctx.currentTime + 0.05); },
+      heat(h, q) { if (!!h !== !!hot) n = 0; hot = h; quiet = q; },
       tick() {
         if (!on) return;
         while (next < ctx.currentTime + 0.25) {
+          if (hot) {
+            const st = 60 / (132 + hot * 5) / 4, k = n % 16, c = HOT[Math.floor(n / 16) % 4], root = mtof(c[0] - 12);
+            if (quiet) { if (k === 0 || k === 3) drum(next, 'k'); if (k === 8) note(root * 2, 'sawtooth', next, st * 7, 0.05, 700); }
+            else {
+              if (k % 4 === 0 || (hot >= 4 && k === 14)) drum(next, 'k');
+              if (k === 4 || k === 12 || (hot >= 3 && (k === 7 || k === 15))) drum(next, 's');
+              if (hot >= 3 || k % 2) drum(next, 'h');
+              note(k % 8 === 6 ? root * 1.5 : root, 'sawtooth', next, st * 0.85, 0.15, 420 + hot * 170);
+              if (hot >= 2 && k % 4 === 2) note(mtof(c[(n >> 2) % 3] + 24), 'square', next, st * 1.4, 0.035, 2600);
+              if (hot >= 4 && k === 0) c.forEach((m) => note(mtof(m + 12), 'sawtooth', next, st * 3, 0.045, 2200));
+            }
+            next += st; n++; continue;
+          }
           const bar = Math.floor(n / 16) % 4, s16 = n % 16, ch = chords[bar];
           if (s16 % 4 === 0) drum(next, 'k');
           if (s16 === 4 || s16 === 12) drum(next, 's');

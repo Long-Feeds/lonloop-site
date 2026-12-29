@@ -1,15 +1,17 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js';
-import { carContact } from './traffic.js';
-import { splinePoints, DESERT, TOWN } from './world.js';
-import { clamp, wrapAngle } from './noise.js';
+import { CARS, buildCar } from './cars.js?v=8b212cac';
+import { carContact } from './traffic.js?v=8b212cac';
+import { splinePoints, DESERT, TOWN } from './world.js?v=8b212cac';
+import { clamp, wrapAngle } from './noise.js?v=8b212cac';
 
-const RIVALS = [
-  { name: '阿乔', car: 'falcon', color: 0x2fbf71, skill: 0.9 },
-  { name: 'Mika', car: 'aurora', color: 0xff4fa3, skill: 0.87 },
-  { name: '老周', car: 'bison', color: 0x8a6cff, skill: 0.92 },
-];
+// 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开皮卡
+const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
+const RIVAL_COLORS = { lynk03: 0x0a8fe0, su7: 0xe2561b, yu7gt: 0x0d5a3a, gt3rs: 0x1fae2e, ultra: 0xffc400 };
+function pickRivals(spec, offroad) {
+  const pool = Object.values(CARS).filter((c) => c.real && c.key !== spec.key).sort((a, b) => Math.abs(a.top - spec.top) - Math.abs(b.top - spec.top)).slice(0, 3);
+  return DRIVERS.map((d, i) => { const c = offroad && i === 2 && spec.key !== 'bison' ? CARS.bison : pool[i]; return { ...d, car: c.key, color: RIVAL_COLORS[c.key] ?? 0x8a6cff, top: c.top + (spec.top - c.top) * 0.6, accel: c.accel + (spec.accel - c.accel) * 0.6 }; });
+}
 
 function makeRoute(pts, closed, laps, latA) {
   const n = pts.length;
@@ -94,8 +96,8 @@ export function createEvents(scene, world, game) {
     { id: 'desert', name: '盐滩越野赛', type: '越野 · 2 圈', color: 0xe0b070, reward: 1.3,
       desc: '在西南的盐滩沙地上绕标志旗跑 2 圈，没有公路，越野车占优势。',
       route: () => makeRoute(desertPts, true, 2, 11), offroad: true },
-    { id: 'chase', name: '警网突围', type: '生存 · 60 秒', color: 0xff3d5a, reward: 1.0, chase: true,
-      desc: '直接拿到三星通缉，坚持 60 秒不被抓住就算赢。可以撞开警车，但别停下来。' },
+    { id: 'chase', name: '警网突围', type: '五星追捕 · 60 秒', color: 0xff3d5a, reward: 1.0, chase: true,
+      desc: '三星通缉起步，20 秒后升到四星、出动直升机，42 秒后五星全岛围堵。坚持 60 秒不被抓就算赢，撞毁警车、冲过路障有额外奖金。' },
   ];
   // start markers
   const markerPos = {
@@ -226,7 +228,7 @@ export function createEvents(scene, world, game) {
       if (def.chase) {
         const st = def.start;
         player.place(st.x, st.z, st.h, 0);
-        game.traffic.setStars(3);
+        game.traffic.setStars(3); game.traffic.wanted.noEscape = true;
         this.active = { def, t: 0, countdown: 3, chase: true, timeLeft: 60 };
         player.frozen = true;
         return;
@@ -239,8 +241,8 @@ export function createEvents(scene, world, game) {
       const startD = 30;
       for (let d = startD + step; d < total - 10; d += step) cps.push(d);
       cps.push(total);
-      const racers = RIVALS.map((r, k) => {
-        const mesh = buildCar(CARS[r.car], r.color);
+      const racers = pickRivals(player.spec, def.offroad).map((r, k) => {
+        const mesh = buildCar(CARS[r.car], r.color, { lod: 1, quality: game.quality });
         scene.add(mesh);
         const off = k === 1 ? 3 : -3;
         return { ...r, mesh, d: k < 2 ? 24 : 12, off, v: 0, finished: null, x: 0, y: 0, z: 0, h: 0, slow: 0 };
@@ -254,8 +256,8 @@ export function createEvents(scene, world, game) {
     placeRacer(r) {
       const A = this.active, o = routeAt(A.route, r.d, r.off, this._o);
       r.x = o.x; r.z = o.z; r.y = world.groundY(o.x, o.z); r.h = Math.atan2(o.dx, o.dz); r.i = o.i;
-      r.mesh.position.set(r.x, r.y, r.z); r.mesh.rotation.set(0, r.h, 0);
-      const wheels = r.mesh.userData.wheels; r.spin = (r.spin || 0) + r.v * 0.016 / 0.36; wheels.forEach((w) => (w.spin.rotation.x = r.spin));
+      r.mesh.position.set(r.x, r.y + 0.045, r.z); r.mesh.rotation.set(0, r.h, 0);
+      const wheels = r.mesh.userData.wheels; r.spin = (r.spin || 0) + r.v * (game.simDt || 0.016) / 0.36; wheels.forEach((w) => (w.spin.rotation.x = r.spin));
     },
     end(silent) {
       const A = this.active;
@@ -263,7 +265,7 @@ export function createEvents(scene, world, game) {
       if (A.racers) for (const r of A.racers) { scene.remove(r.mesh); }
       gate1.visible = gate2.visible = false;
       if (A.chase) game.traffic.clearAll(game.player.x, game.player.z);
-      game.traffic.wanted.enabled = true;
+      game.traffic.wanted.enabled = true; game.traffic.wanted.noEscape = false;
       game.player.frozen = false;
       this.active = null;
       if (!silent) game.onEventEnd();
@@ -326,7 +328,8 @@ export function createEvents(scene, world, game) {
       A.t += dt;
       if (A.chase) {
         A.timeLeft -= dt;
-        if (game.traffic.wanted.stars < 2 && A.timeLeft > 0) game.traffic.setStars(3);
+        const W = game.traffic.wanted, want = A.t > 42 ? 5 : A.t > 20 ? 4 : 3;
+        if (W.stars < want && A.timeLeft > 0) { W.stars = want; W.chaseT = 0; game.onWanted(want, 'escalate'); game.traffic.police.announce(); }
         if (A.timeLeft <= 0) { this.finishChase(true); }
         return;
       }
@@ -351,13 +354,13 @@ export function createEvents(scene, world, game) {
         const o = routeAt(A.route, r.d, 0, this._o);
         const look = routeAt(A.route, r.d + 25, 0, {});
         let target = Math.min(A.route.spd[o.i], A.route.spd[look.i] * 1.08) * r.skill;
-        const cap = CARS[r.car].top * (A.def.offroad && r.car !== 'bison' ? 0.75 : 1) * 0.96;
+        const cap = r.top * (A.def.offroad ? 0.62 + 0.38 * CARS[r.car].offroad : 1) * 0.96;
         target = Math.min(target, cap);
         const gap = r.d - A.pd;
         const rubber = gap > 0 ? clamp(1 - (gap - 20) / 300, 0.78, 1) : clamp(1 + (-gap - 60) / 400, 1, 1.15);
         target *= rubber;
         if (r.slow > 0) { r.slow -= dt; target *= 0.7; }
-        r.v += clamp(target - r.v, -15 * dt, (CARS[r.car].accel * 0.75) * dt);
+        r.v += clamp(target - r.v, -15 * dt, (r.accel * 0.75) * dt);
         r.d += r.v * dt;
         // lateral wander toward racing offset
         r.off += clamp(Math.sin(A.t * 0.3 + r.skill * 10) * 2.5 - r.off, -1, 1) * dt * 0.5;
@@ -411,9 +414,9 @@ export function createEvents(scene, world, game) {
     finishChase(win) {
       const A = this.active;
       if (!A || !A.chase) return;
-      const reward = win ? 6000 : 0;
+      const { wrecks, blocks } = game.traffic.wanted, reward = win ? 6000 + wrecks * 300 + blocks * 500 : 0;
       this.end(true);
-      game.onChaseFinish(win, reward);
+      game.onChaseFinish(win, reward, { wrecks, blocks });
     },
 
     // ---------- free-roam stunts ----------

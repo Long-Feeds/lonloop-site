@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF } from './world.js';
+import { HALF } from './world.js?v=8b212cac';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -8,7 +8,10 @@ export const fmtTime = (t) => { const m = Math.floor(t / 60), s = t - m * 60; re
 export function createHUD(world) {
   const speedo = $('speedo'), sg = speedo.getContext('2d');
   const mini = $('minimap'), mg = mini.getContext('2d');
+  const isle = $('isle'), ig = isle.getContext('2d');
   const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const AREAS = [['港湾镇', 300, 330], ['雪松岭', -60, -640], ['盐滩', -470, 470], ['嘉年华', 330, 600]];
+  let placeT = 0;
   function fit(c, w, h) { c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; }
   let lastSize = 0;
   const toastBox = $('toasts');
@@ -17,7 +20,7 @@ export function createHUD(world) {
     resize() {
       const small = Math.min(innerWidth, innerHeight) < 520;
       const s = small ? 130 : 190;
-      if (s !== lastSize) { fit(speedo, s, s); fit(mini, s, s); lastSize = s; }
+      if (s !== lastSize) { fit(speedo, s, s); fit(mini, s, s); fit(isle, small ? 84 : 116, small ? 84 : 116); lastSize = s; }
     },
     toast(html, cls = '') {
       const el = document.createElement('div');
@@ -31,6 +34,8 @@ export function createHUD(world) {
       const el = $('bigmsg'); el.className = 'show ' + cls; el.textContent = text;
       clearTimeout(H._bt); H._bt = setTimeout(() => (el.className = ''), 1400);
     },
+    radio(text) { const el = $('radio'); $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
+    trial(t) { const el = $('trial'); if (t) { el.style.display = ''; el.textContent = `试驾 ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; } else el.style.display = 'none'; },
     drawSpeedo(car, kmh) {
       const s = speedo.width, g = sg, cx = s / 2, cy = s / 2, r = s * 0.42;
       g.clearRect(0, 0, s, s);
@@ -56,7 +61,7 @@ export function createHUD(world) {
       g.font = `600 ${s * 0.07}px system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.65)';
       g.fillText('km/h', cx + s * 0.03, cy + s * 0.13);
       g.font = `800 ${s * 0.11}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffb347';
-      g.fillText(car.gear === 0 ? 'R' : String(car.gear), cx, cy + s * 0.32);
+      g.fillText(car.gear === 0 ? 'R' : car.spec.ev ? 'D' : String(car.gear), cx, cy + s * 0.32);
     },
     drawMinimap(state) {
       const s = mini.width, g = mg, P = state.player;
@@ -85,6 +90,10 @@ export function createHUD(world) {
       } else {
         for (const m of state.events.markers) { g.fillStyle = '#' + m.def.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(m.def.start.x, m.def.start.z, 9 / sc * dpr * 0.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2 / sc * dpr * 0.6; g.stroke(); }
       }
+      const pol = state.traffic.police, W = state.traffic.wanted, dot = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r / sc * dpr * 0.6, 0, 7); g.fill(); }, blink = (performance.now() / 200 | 0) % 2;
+      if (W.stars > 0 && W.search) { g.fillStyle = 'rgba(255,70,90,.2)'; g.strokeStyle = 'rgba(255,90,110,.9)'; g.lineWidth = 2 / sc * dpr; g.beginPath(); g.arc(W.lastX, W.lastZ, 60 + Math.min(150, W.unseenT * 12), 0, 7); g.fill(); g.stroke(); }
+      if (pol.rb.on) { g.save(); g.translate(pol.rb.x, pol.rb.z); g.rotate(-Math.atan2(pol.rb.dx, pol.rb.dz)); g.fillStyle = blink ? '#ff3344' : '#ffd23a'; g.fillRect(-13 / sc * dpr * 0.6, -4 / sc * dpr * 0.6, 26 / sc * dpr * 0.6, 8 / sc * dpr * 0.6); g.restore(); }
+      if (pol.heli.g.visible) { dot(pol.heli.x, pol.heli.z, 9, 'rgba(255,255,255,.95)'); dot(pol.heli.x, pol.heli.z, 5.5, blink ? '#ff3344' : '#3366ff'); }
       for (const u of state.traffic.units) if (u.mode !== 'idle' && u.mesh.visible) {
         g.fillStyle = u.mode === 'chase' ? ((performance.now() / 200 | 0) % 2 ? '#ff3344' : '#3366ff') : '#8fa8ff';
         g.beginPath(); g.arc(u.x, u.z, (u.mode === 'chase' ? 8 : 5) / sc * dpr * 0.6, 0, 7); g.fill();
@@ -100,7 +109,22 @@ export function createHUD(world) {
       const nA = Math.PI + P.heading, nr = s / 2 - 12 * dpr; // north (0,-1) after rotation
       g.fillText('N', s / 2 + Math.sin(nA) * nr, s / 2 - Math.cos(nA) * nr + 4 * dpr);
     },
+    // 全岛小图：北朝上固定不动，你的箭头在上面实时移动，圆圈是旁边小地图的可视范围
+    drawIsle(state) {
+      const s = isle.width, g = ig, P = state.player, E = HALF * 0.8, k = s / (E * 2), X = (v) => (v + E) * k, mc = world.mapCanvas.width;
+      g.clearRect(0, 0, s, s); g.drawImage(world.mapCanvas, mc * 0.1, mc * 0.1, mc * 0.8, mc * 0.8, 0, 0, s, s);
+      const tr = state.trail; if (tr && tr.length > 2) { g.strokeStyle = 'rgba(255,190,90,.95)'; g.lineWidth = 1.6 * dpr; g.lineJoin = 'round'; g.beginPath(); tr.forEach((p, i) => (i ? g.lineTo(X(p[0]), X(p[1])) : g.moveTo(X(p[0]), X(p[1])))); g.lineTo(X(P.x), X(P.z)); g.stroke(); }
+      const W = state.traffic.wanted; if (W.stars > 0) for (const u of state.traffic.units) if (u.mode === 'chase') { g.fillStyle = (performance.now() / 200 | 0) % 2 ? '#ff3344' : '#3f7bff'; g.beginPath(); g.arc(X(u.x), X(u.z), 2.4 * dpr, 0, 7); g.fill(); }
+      const A = state.events.active; if (A && A.nextCp) { g.fillStyle = '#ff8a3a'; g.beginPath(); g.arc(X(A.nextCp.x), X(A.nextCp.z), 3 * dpr, 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = dpr; g.beginPath(); g.arc(X(P.x), X(P.z), (260 + Math.min(200, P.speed * 3)) * k, 0, 7); g.stroke();
+      g.save(); g.translate(X(P.x), X(P.z)); g.rotate(Math.PI - P.heading); g.fillStyle = '#fff'; g.strokeStyle = '#ff5a2a'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.moveTo(0, -7 * dpr); g.lineTo(4.6 * dpr, 5 * dpr); g.lineTo(0, 2.4 * dpr); g.lineTo(-4.6 * dpr, 5 * dpr); g.closePath(); g.fill(); g.stroke(); g.restore();
+    },
+    placeName(P) {
+      const q = world.roadQuery(P.x, P.z, 1); if (q && q.dist < q.road.width) return q.road.name;
+      let b = AREAS[0], bd = 1e18; for (const a of AREAS) { const d = (a[1] - P.x) ** 2 + (a[2] - P.z) ** 2; if (d < bd) { bd = d; b = a; } } return b[0] + '附近';
+    },
     update(state, dt) {
+      H.drawIsle(state); if ((placeT -= dt) <= 0) { placeT = 0.4; $('place').textContent = H.placeName(state.player); }
       const P = state.player, kmh = P.speed * 3.6;
       H.drawSpeedo(P, kmh);
       H.drawMinimap(state);
@@ -121,8 +145,8 @@ export function createHUD(world) {
         wd.classList.add('show');
         $('stars').textContent = '★'.repeat(W.stars) + '☆'.repeat(5 - W.stars);
         $('evade').style.transform = `scaleX(${W.evadeFrac || 0})`;
-        $('wanted-tip').textContent = W.bustFrac > 0.05 ? '快跑！警察正在逮捕你' : (W.evadeFrac > 0.02 ? '正在脱离追捕…' : '甩开警车，离开他们的视线');
-        wd.classList.toggle('bust', W.bustFrac > 0.05);
+        $('wanted-tip').textContent = W.bustFrac > 0.05 ? '快跑！警察正在逮捕你' : W.flat > 0 ? '爆胎了，撑住方向' : W.search ? '他们跟丢了，躲开红圈' : W.heliNear > 0.5 ? '直升机盯着你，找掩护' : '甩开警车，离开他们的视线';
+        wd.classList.toggle('search', !!W.search); wd.classList.toggle('bust', W.bustFrac > 0.05);
       } else wd.classList.remove('show');
       // race panel
       const A = state.events.active, rp = $('race');
@@ -131,7 +155,7 @@ export function createHUD(world) {
         $('race-name').textContent = A.def.name;
         if (A.chase) {
           $('race-pos').innerHTML = `<b>${Math.max(0, A.timeLeft).toFixed(1)}</b><small>秒</small>`;
-          $('race-sub').textContent = '坚持到倒计时结束';
+          $('race-sub').textContent = `撞毁 ${W.wrecks} · 路障 ${W.blocks}`;
           $('race-bar').style.transform = `scaleX(${1 - Math.max(0, A.timeLeft) / 60})`;
         } else {
           $('race-pos').innerHTML = `<b>${A.place || 4}</b><small>/4</small>`;

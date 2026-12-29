@@ -1,5 +1,5 @@
 // 落日狂飙 — 街机向车辆物理（自行车模型 + 横向抓地衰减 + 漂移态）
-import { clamp, lerp } from './noise.js';
+import { clamp, lerp } from './noise.js?v=8b212cac';
 
 export const G = 24;
 const H = 1 / 120;
@@ -22,7 +22,7 @@ export class Vehicle {
     this.gear = 1; this.rpm = 0.2;
     this.onEvent = null; // (type, data)
     this.radius = 1.15;
-    this.topMul = 1; this.frozen = false;
+    this.topMul = 1; this.gripMul = 1; this.accMul = 1; this.frozen = false;
   }
   place(x, z, heading, speed = 0) {
     const g = this.world.groundInfo(x, z);
@@ -62,7 +62,7 @@ export class Vehicle {
       let acc = 0;
       if (inp.throttle > 0) {
         if (vF < -0.5) acc += 20 * inp.throttle;
-        else acc += s.accel * inp.throttle * Math.max(0, 1 - Math.pow(clamp(vF / top, 0, 1.2), 1.7)) * (nitro ? 1.75 : 1) + (vF > top ? -(vF - top) * 0.8 : 0);
+        else acc += s.accel * this.accMul * inp.throttle * Math.max(0, 1 - Math.pow(clamp(vF / top, 0, 1.2), 1.7)) * (nitro ? 1.75 : 1) + (vF > top ? -(vF - top) * 0.8 : 0);
       }
       if (inp.brake > 0) {
         if (vF > 0.8) acc -= 28 * inp.brake;
@@ -79,7 +79,7 @@ export class Vehicle {
       // steering
       const spd = Math.abs(vF);
       const dirSign = vF >= -0.2 ? 1 : -1;
-      const latG = s.grip * 1.45 * surf;
+      const latG = s.grip * 1.45 * surf * this.gripMul;
       let target;
       const steer = inp.steer;
       if (this.drifting) target = -steer * (1.25 + 0.25 * s.drift) * clamp(spd / 10, 0, 1) + this.yawRate * 0.02;
@@ -104,7 +104,7 @@ export class Vehicle {
       let grip;
       if (inp.handbrake) grip = 0.9;
       else if (this.drifting) grip = (1.5 / s.drift + Math.max(0, slip - 0.65) * 7) * surf;
-      else grip = s.grip * surf;
+      else grip = s.grip * surf * this.gripMul;
       const keep = Math.exp(-grip * h);
       const lost = vR * (1 - keep);
       vR *= keep;
@@ -209,13 +209,14 @@ export class Vehicle {
     const lo = (g - 1) * gw;
     let rpm = clamp(0.28 + 0.72 * (v - lo) / gw, 0.2, 1);
     if (this.airTime > 0.1 || (this.drifting && inp.throttle > 0)) rpm = Math.min(1, rpm + 0.25);
+    if (s.ev) { g = 1; rpm = clamp(0.12 + 0.88 * v / top, 0.12, 1); }
     if (inp.throttle <= 0) rpm *= 0.85;
     if (this.forwardSpeed < -0.5) { g = 0; rpm = clamp(0.3 + -this.forwardSpeed / 15, 0.3, 0.8); }
     this.gear = g; this.rpm += (rpm - this.rpm) * Math.min(1, dt * 10);
   }
 
   applyTo(mesh) {
-    mesh.position.set(this.x, this.y + (this.spec.ride ? 0 : 0), this.z);
+    mesh.position.set(this.x, this.y + 0.045, this.z);
     mesh.rotation.set(0, 0, 0);
     mesh.rotation.order = 'YXZ';
     mesh.rotation.y = this.heading;

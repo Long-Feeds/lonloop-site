@@ -1,16 +1,16 @@
 // 落日狂飙 — 天空、太阳、昼夜循环
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, smoothstep } from './noise.js';
+import { clamp, smoothstep } from './noise.js?v=8b212cac';
 
 const C = (h) => new THREE.Color(h);
 // keyframes by sun elevation (sin)
 const KEYS = [
   { e: -0.35, top: C(0x050a1c), hor: C(0x142048), sun: C(0x7f9cff), sunI: 0.0, hemiS: C(0x3a5288), hemiG: C(0x141822), hemiI: 0.7 },
-  { e: -0.12, top: C(0x142050), hor: C(0x6a4070), sun: C(0xff6a4a), sunI: 0.0, hemiS: C(0x6a5a98), hemiG: C(0x2a2030), hemiI: 0.8 },
-  { e: 0.0, top: C(0x2a3f82), hor: C(0xff8a5a), sun: C(0xff7a3a), sunI: 0.9, hemiS: C(0x8a7aa8), hemiG: C(0x3a2a20), hemiI: 0.85 },
-  { e: 0.12, top: C(0x3a64b8), hor: C(0xffc08a), sun: C(0xffb070), sunI: 1.9, hemiS: C(0xb8b4d8), hemiG: C(0x5a4a30), hemiI: 0.85 },
-  { e: 0.4, top: C(0x3d7fd8), hor: C(0xc8e0f2), sun: C(0xfff2df), sunI: 2.5, hemiS: C(0xb4d4f4), hemiG: C(0x5d6a42), hemiI: 1.0 },
-  { e: 1.0, top: C(0x3274d0), hor: C(0xb8d8f0), sun: C(0xffffff), sunI: 2.7, hemiS: C(0xb8d8f8), hemiG: C(0x5d6a42), hemiI: 1.05 },
+  { e: -0.12, top: C(0x142050), hor: C(0x7a3f6a), sun: C(0xff6a4a), sunI: 0.0, hemiS: C(0x6a5a98), hemiG: C(0x2a2030), hemiI: 1.05 },
+  { e: 0.0, top: C(0x2b3a86), hor: C(0xff7440), sun: C(0xff9458), sunI: 1.3, hemiS: C(0xa08cb4), hemiG: C(0x4a3628), hemiI: 1.45 },
+  { e: 0.12, top: C(0x3158b4), hor: C(0xffa25c), sun: C(0xffb878), sunI: 2.7, hemiS: C(0xc6bcd8), hemiG: C(0x6a563a), hemiI: 1.5 },
+  { e: 0.4, top: C(0x2a6cd0), hor: C(0xa9d0ee), sun: C(0xfff2df), sunI: 2.5, hemiS: C(0xb4d4f4), hemiG: C(0x5d6a42), hemiI: 1.0 },
+  { e: 1.0, top: C(0x1f60c8), hor: C(0x9cc8ec), sun: C(0xffffff), sunI: 2.7, hemiS: C(0xb8d8f8), hemiG: C(0x5d6a42), hemiI: 1.05 },
 ];
 
 export function createEnv(scene, renderer, quality) {
@@ -29,16 +29,29 @@ export function createEnv(scene, renderer, quality) {
         // moon
         float m = max(dot(normalize(vDir), -sunDir), 0.);
         c += vec3(0.85,0.9,1.0) * pow(m, 1400.) * 2. * night;
-        gl_FragColor = vec4(c, 1.); }`,
+        gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
   }));
   sky.renderOrder = -10; sky.frustumCulled = false;
   scene.add(sky);
   // image-based lighting for car paint / sea: re-bake the sky into a PMREM every few seconds
   const envScene = new THREE.Scene();
-  const envSky = new THREE.Mesh(sky.geometry, sky.material); envSky.frustumCulled = false; envScene.add(envSky);
+  uniforms.ground = { value: new THREE.Color(0x4a4a44) };
+  const envMat = sky.material.clone(); envMat.uniforms = uniforms;
+  envMat.fragmentShader = `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform vec3 ground; uniform float night; varying vec3 vDir;
+      void main(){ vec3 d = normalize(vDir); float h = d.y; vec3 c = mix(hor, top, pow(clamp(h,0.,1.), 0.55)) * 1.12;
+        float s = max(dot(d, sunDir), 0.); c += sunCol * (pow(s, 260.)*10. + pow(s, 14.)*0.4) * (1. - night);
+        float a = atan(d.z, d.x); float ridge = 0.035 + 0.03*sin(a*5.) + 0.02*sin(a*13.+1.) + 0.012*sin(a*31.);
+        vec3 land = mix(ground*0.5, hor*0.35, 0.35);
+        c = mix(land, c, smoothstep(ridge-0.02, ridge+0.02, h));
+        c = mix(ground*0.62, c, smoothstep(-0.10, 0.0, h));
+        gl_FragColor = vec4(c, 1.); }`;
+  const envSky = new THREE.Mesh(sky.geometry, envMat); envSky.frustumCulled = false; envScene.add(envSky);
   const pmrem = new THREE.PMREMGenerator(renderer);
   let envRT = null, envTimer = 99;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 0.85;
 
   // stars
   const sg = new THREE.BufferGeometry();
@@ -59,9 +72,9 @@ export function createEnv(scene, renderer, quality) {
   const shadows = quality !== 'low';
   if (shadows) {
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    const sc = sun.shadow.camera; sc.left = -90; sc.right = 90; sc.top = 90; sc.bottom = -90; sc.near = 10; sc.far = 900;
-    sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4;
+    sun.shadow.mapSize.set(4096, 4096);
+    const sc = sun.shadow.camera; sc.left = -80; sc.right = 80; sc.top = 80; sc.bottom = -80; sc.near = 10; sc.far = 900;
+    sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.06;
   }
   scene.add(sun); scene.add(sun.target);
   scene.fog = new THREE.Fog(0xffffff, 300, 2600);
@@ -94,6 +107,7 @@ export function createEnv(scene, renderer, quality) {
       hemi.intensity = a.hemiI + (b.hemiI - a.hemiI) * t;
       // sun or moon as key light
       const sunI = a.sunI + (b.sunI - a.sunI) * t;
+      uniforms.ground.value.copy(hemi.groundColor).multiplyScalar(0.55 + sunI * 0.3).lerp(uniforms.hor.value, 0.18);
       if (e > -0.02) { sun.color.copy(uniforms.sunCol.value); sun.intensity = sunI; sun.position.copy(this.sunDir); }
       else { sun.color.setRGB(0.55, 0.65, 1.0); sun.intensity = 0.2 + 0.5 * this.night; sun.position.copy(this.sunDir).multiplyScalar(-1); }
       if (sun.position.y < 0.08) sun.position.y = 0.08;

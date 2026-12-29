@@ -1,16 +1,18 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF } from './world.js';
-import { createEnv } from './env.js';
-import { CARS, buildCar, trafficLightMat } from './cars.js';
-import { Vehicle } from './physics.js';
-import { createInput } from './input.js';
-import { createAudio } from './audio.js';
-import { createTraffic } from './traffic.js';
-import { createEvents, routeAt } from './events.js';
-import { createSkills } from './skills.js';
-import { createHUD, fmtTime } from './hud.js';
-import { clamp, wrapAngle } from './noise.js';
+import { buildWorld, HALF } from './world.js?v=8b212cac';
+import { createEnv } from './env.js?v=8b212cac';
+import { CARS, buildCar, trafficLightMat } from './cars.js?v=8b212cac';
+import { Vehicle } from './physics.js?v=8b212cac';
+import { createInput } from './input.js?v=8b212cac';
+import { createAudio } from './audio.js?v=8b212cac';
+import { createTraffic } from './traffic.js?v=8b212cac';
+import { createEvents, routeAt } from './events.js?v=8b212cac';
+import { createSkills } from './skills.js?v=8b212cac';
+import { createHUD, fmtTime } from './hud.js?v=8b212cac';
+import { createGarage } from './garage.js?v=8b212cac';
+import { loadModel } from './carmodel.js?v=8b212cac';
+import { clamp, wrapAngle } from './noise.js?v=8b212cac';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -25,8 +27,11 @@ if (params.has('nohud')) document.body.classList.add('nohud');
 
 // ---------- save ----------
 const SAVE_KEY = 'sundown-save-v1';
-const save = Object.assign({ credits: 15000, owned: ['lark'], car: 'lark', best: {}, pr: {}, music: true }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
+const save = Object.assign({ credits: 15000, owned: ['lynk03', 'lark'], car: 'lynk03', best: {}, pr: {}, paint: {}, music: true }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) { /* private mode */ } };
+// 老存档：补送领克 03+；还没换过车的直接开新车
+if (!save.owned.includes('lynk03')) { save.owned.unshift('lynk03'); if (save.car === 'lark') save.car = 'lynk03'; }
+if (!CARS[save.car]) save.car = 'lynk03';
 if (params.get('car') && CARS[params.get('car')]) { save.car = params.get('car'); if (!save.owned.includes(save.car)) save.owned.push(save.car); }
 
 // ---------- renderer ----------
@@ -42,10 +47,11 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.4, 12000);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
-const G = { state: 'loading', save, scene, camera, renderer };
+const G = { state: 'loading', save, scene, camera, renderer, quality };
 window.SD = { game: G };
 
 async function boot() {
+  const first = CARS[save.car].model ? loadModel(CARS[save.car].model, 0).catch(() => null) : null;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const t0 = performance.now();
   const world = buildWorld(scene, quality);
@@ -60,32 +66,45 @@ async function boot() {
   const hud = createHUD(world); G.hud = hud;
 
   // ---------- player ----------
-  let spec = CARS[save.car] || CARS.lark;
-  let mesh = buildCar(spec);
+  $('ld-txt').textContent = '正在把车开出车库…';
+  await Promise.race([first, new Promise((r) => setTimeout(r, 9000))]);
+  const paintOf = (key) => (CARS[key].paints ? save.paint[key] ?? CARS[key].color : undefined);
+  let spec = CARS[save.car], trial = null;
+  let mesh = buildCar(spec, paintOf(spec.key), { quality });
   scene.add(mesh);
   const player = new Vehicle(spec, world);
   G.player = player;
+  const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  // 氮气尾焰：沿 -z 收尖的锥面，顶点色从亮到黑（叠加混合下黑色等于透明）
+  const flameGeo = (() => { const g = new THREE.CylinderGeometry(1, 0.05, 1, 14, 6, true).rotateX(Math.PI / 2).translate(0, 0, -0.5), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const v = Math.pow(1 + p.getZ(i), 1.8); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = v; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; })();
   const head = new THREE.SpotLight(0xfff0d0, 0, 110, 0.55, 0.5, 1.2);
   const headTarget = new THREE.Object3D();
   function attachLights(m) {
     head.position.set(0, 0.9, 2.2); headTarget.position.set(0, 0, 20);
     m.add(head); m.add(headTarget); head.target = headTarget;
     // nitro flames
-    const fm = new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-    const flames = new THREE.Group();
-    for (const sx of [-0.4, 0.4]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.1, 8).rotateX(-Math.PI / 2), fm); f.position.set(sx, 0.38 + (m.userData.spec?.ride || 0), -(m.userData.L / 2) - 0.6); flames.add(f); }
+    const flames = new THREE.Group(), z0 = -(m.userData.L / 2) + 0.02, fy = 0.36 + (m.userData.spec?.ride || 0);
+    for (const sx of [-0.42, 0.42]) {
+      for (const [r, l, c] of [[0.1, 1.15, 0x2f7dff], [0.055, 0.65, 0xcfeaff]]) { const f = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: c, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); f.scale.set(r, r, l); f.position.set(sx, fy, z0); flames.add(f); }
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0x4a9dff, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.setScalar(0.42); gl.position.set(sx, fy, z0 - 0.1); flames.add(gl);
+    }
     flames.visible = false; m.add(flames); m.userData.flames = flames;
   }
   mesh.userData.L = spec.L; attachLights(mesh);
-  function switchCar(key) {
+  // 只藏车身不藏整组：头灯挂在车上，整组隐藏会改变灯光数量、触发重新编译着色器
+  const showBody = (v) => { for (const c of mesh.children) if (!c.isLight && c !== headTarget && c !== mesh.userData.flames) c.visible = v; };
+  function switchCar(key, isTrial) {
     const x = player.x, z = player.z, h = player.heading;
     scene.remove(mesh);
-    spec = CARS[key]; save.car = key; persist();
-    mesh = buildCar(spec); mesh.userData.L = spec.L; attachLights(mesh); scene.add(mesh);
+    trial = isTrial ? { t: 120 } : null;
+    spec = CARS[key]; if (!isTrial) { save.car = key; persist(); }
+    mesh = buildCar(spec, paintOf(key), { quality }); mesh.userData.L = spec.L; attachLights(mesh); scene.add(mesh);
     player.spec = spec;
+    player.topMul = player.gripMul = player.accMul = 1;
     player.place(x, z, h, 0);
     $('t-car').textContent = spec.name;
   }
+  function endTrial(msg) { if (!trial) return; switchCar(save.car); hud.toast(msg || '试驾结束，换回自己的车'); }
   function spawnAtHub() {
     const r = world.roads[5];
     const i = 58;
@@ -100,7 +119,6 @@ async function boot() {
   const events = createEvents(scene, world, G); G.events = events;
 
   // smoke particles
-  const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const smoke = [];
   for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; scene.add(s); smoke.push({ s, life: 0, max: 1, vx: 0, vy: 0, vz: 0 }); }
   let smokeI = 0;
@@ -110,10 +128,34 @@ async function boot() {
     p.vx = (Math.random() - 0.5) * 1.5; p.vy = 0.8 + Math.random(); p.vz = (Math.random() - 0.5) * 1.5;
   }
 
+  // 火花：一次绘制的点云
+  const NS = 220, sPos = new Float32Array(NS * 3), sCol = new Float32Array(NS * 3), sp = Array.from({ length: NS }, () => ({ life: 0, x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0 }));
+  const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+  const sparkPts = new THREE.Points(sGeo, new THREE.PointsMaterial({ map: smokeTex, size: 0.17, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sparkPts.frustumCulled = false; scene.add(sparkPts);
+  let sparkI = 0;
+  function sparks(x, y, z, n, vx = 0, vz = 0) {
+    for (let i = 0; i < n; i++) { const p = sp[sparkI++ % NS]; p.life = p.max = 0.35 + Math.random() * 0.5; p.x = x; p.y = y; p.z = z; const a = Math.random() * 6.28, v = 2 + Math.random() * 8; p.vx = vx * 0.6 + Math.cos(a) * v; p.vz = vz * 0.6 + Math.sin(a) * v; p.vy = 1 + Math.random() * 5; }
+  }
+  function updateSparks(dt) {
+    for (let i = 0; i < NS; i++) { const p = sp[i]; if (p.life > 0) { p.life -= dt; p.vy -= 16 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const k = Math.max(0, p.life / p.max); sCol[i * 3] = 2.2 * k; sCol[i * 3 + 1] = 1.3 * k * k; sCol[i * 3 + 2] = 0.5 * k * k; if (p.life <= 0) p.y = -999; } sPos[i * 3] = p.x; sPos[i * 3 + 1] = p.y; sPos[i * 3 + 2] = p.z; }
+    sGeo.attributes.position.needsUpdate = sGeo.attributes.color.needsUpdate = true;
+  }
+
   // ---------- game callbacks ----------
-  let shake = 0;
+  let shake = 0, slowmo = 0; G.trail = [];
   Object.assign(G, {
-    toast: hud.toast,
+    toast: hud.toast, puff, sparks,
+    onRadio(text) { hud.radio(text); audio.sfx('radio'); },
+    onPit() { hud.toast('被警车撞了车尾，反打方向救回来！', 'bad'); shake = 0.7; audio.sfx('crash', 0.7); },
+    onHeli() { hud.toast('警用直升机到了，钻进建筑和山后面能躲开它', 'bad'); },
+    onRoadblock(spikes) { hud.big(spikes ? '前方路障 · 有阻胎钉' : '前方路障', 'red'); audio.sfx('wanted'); },
+    onSpiked() { hud.big('爆胎了！', 'red'); audio.sfx('burst'); shake = 0.6; },
+    onBlockPassed(hit) { skills.add(hit ? '冲破路障' : '穿过路障', hit ? 900 : 600); },
+    onCopWreck(u, mine) {
+      audio.sfx('crash', 1); if (!mine) return;
+      const c = u.spec.suv ? 1200 : 600; save.credits += c; persist(); slowmo = 0.55; skills.add('撞毁警车', 700);
+      hud.toast(`撞毁${u.spec.name} <b>+${c}</b> 金币`, 'good');
+    },
     onSkill(name, pts) { audio.sfx('skill'); player.nitro = Math.min(1, player.nitro + pts / 3500); },
     onChainLost(pts) { hud.toast(`撞车了，技巧链中断（失去 ${fmt(pts)} 分）`, 'bad'); },
     onBank(pts) {
@@ -135,9 +177,9 @@ async function boot() {
       if (why) hud.toast(`${why} · 通缉 ${'★'.repeat(stars)}`, 'bad');
       audio.sfx('wanted');
     },
-    onEscape(stars) {
-      const c = 400 * stars; save.credits += c; persist();
-      hud.big('成功甩掉警察', 'blue'); hud.toast(`脱逃奖励 <b>+${fmt(c)}</b> 金币`, 'good'); audio.sfx('bank');
+    onEscape(stars, sum = {}) {
+      const c = 400 * stars + (sum.blocks || 0) * 300; save.credits += c; persist();
+      hud.big('成功甩掉警察', 'blue'); hud.toast(`追捕 ${Math.round(sum.time || 0)} 秒 · 撞毁警车 ${sum.wrecks || 0} · 穿过路障 ${sum.blocks || 0}，奖励 <b>+${fmt(c)}</b>`, 'good'); audio.sfx('bank');
     },
     onBusted() {
       const fine = Math.min(save.credits, Math.max(500, Math.round(save.credits * 0.08 / 100) * 100));
@@ -163,12 +205,12 @@ async function boot() {
       lastEvent = res.def;
       openModal('result');
     },
-    onChaseFinish(win, reward) {
+    onChaseFinish(win, reward, sum = {}) {
       save.credits += reward; persist();
       if (win) { const b = save.best.chase; save.best.chase = { place: 1, time: 60, wins: ((b && b.wins) || 0) + 1 }; persist(); }
       audio.sfx(win ? 'win' : 'lose');
       $('res-title').textContent = win ? '警网突围 · 成功' : '警网突围 · 失败';
-      $('res-body').innerHTML = win ? `<p>坚持了 60 秒，警察放弃了追捕。</p><div class="res-reward">奖金 +${fmt(reward)} 金币</div>` : '<p>被警察围住了。换条路线、多用氮气，再来一次？</p>';
+      $('res-body').innerHTML = win ? `<p>在五星追捕里坚持了 60 秒。撞毁警车 ${sum.wrecks || 0} 辆，穿过路障 ${sum.blocks || 0} 处。</p><div class="res-reward">奖金 +${fmt(reward)} 金币</div>` : '<p>被警察围住了。换条路线、多用氮气，再来一次？</p>';
       lastEvent = events.defs.find((d) => d.id === 'chase');
       openModal('result');
     },
@@ -201,17 +243,20 @@ async function boot() {
   const modals = ['pause', 'events', 'garage', 'mapm', 'result', 'help'];
   function openModal(id) {
     modals.forEach((m) => $(m).classList.toggle('show', m === id));
-    if (id === 'garage') renderGarage();
+    if (id === 'garage') garage.show(spec.key); else garage.close();
     if (id === 'events') renderEvents();
     if (id === 'mapm') renderMap();
     if (id === 'pause') { $('btn-quit-event').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; }
-    if (G.state === 'play') G.state = 'pause';
+    // 大地图边开边看，不暂停；其余面板打开时暂停
+    if (id === 'mapm') { if (G.state === 'pause') G.state = 'play'; } else if (G.state === 'play') G.state = 'pause';
   }
+  const mapOpen = () => $('mapm').classList.contains('show');
+  const toggleMap = () => (mapOpen() ? closeModals() : openModal('mapm'));
   function closeModals() {
-    modals.forEach((m) => $(m).classList.remove('show'));
+    modals.forEach((m) => $(m).classList.remove('show')); garage.close();
     if (G.state === 'pause') G.state = 'play';
   }
-  document.querySelectorAll('.modal .close').forEach((b) => b.addEventListener('click', () => { if (G.state === 'title' || G.state === 'pause' && G.fromTitle) { modals.forEach((m) => $(m).classList.remove('show')); } else closeModals(); }));
+  document.querySelectorAll('.modal .close').forEach((b) => b.addEventListener('click', () => { if (G.state === 'title' || G.state === 'pause' && G.fromTitle) { modals.forEach((m) => $(m).classList.remove('show')); garage.close(); $('t-car').textContent = spec.name; $('t-credits').textContent = fmt(save.credits); } else closeModals(); }));
   $('pause').addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act;
@@ -225,13 +270,14 @@ async function boot() {
     else if (act === 'title') { events.end(true); closeModals(); toTitle(); }
   });
   $('btn-pause').addEventListener('click', () => openModal('pause'));
-  $('btn-map').addEventListener('click', () => openModal('mapm'));
+  $('btn-map').addEventListener('click', toggleMap); $('minimap').addEventListener('click', toggleMap); $('isle').addEventListener('click', toggleMap);
   $('btn-enter').addEventListener('click', () => tryStartMarker());
   $('res-again').addEventListener('click', () => { closeModals(); if (lastEvent) startEvent(lastEvent); });
   $('res-ok').addEventListener('click', () => closeModals());
 
   function startEvent(def) {
     closeModals();
+    if (trial) endTrial('比赛要用自己的车，已换回');
     skills.crash();
     events.start(def, player);
     camYaw = player.heading;
@@ -270,47 +316,52 @@ async function boot() {
     }
   });
 
-  function renderGarage() {
-    $('g-credits').textContent = fmt(save.credits);
-    const bar = (v) => `<div class="bar"><i style="width:${Math.round(clamp(v, 0.05, 1) * 100)}%"></i></div>`;
-    $('car-list').innerHTML = Object.values(CARS).map((c) => {
-      const owned = save.owned.includes(c.key), cur = save.car === c.key;
-      const btn = cur ? '<button class="btn ghost sm" disabled type="button">正在驾驶</button>' : owned ? `<button class="btn primary sm" data-use="${c.key}" type="button">开这辆</button>` : `<button class="btn primary sm" data-buy="${c.key}" type="button" ${save.credits < c.price ? 'disabled' : ''}>购买 ${fmt(c.price)}</button>`;
-      return `<div class="car-card ${cur ? 'cur' : ''}"><div class="sw" style="background:#${c.color.toString(16).padStart(6, '0')}"></div><h3>${c.name}<small>${c.en} · ${c.type}</small></h3><p>${c.desc}</p>
-        <div class="stat">极速${bar(c.top / 82)}</div><div class="stat">加速${bar(c.accel / 15)}</div><div class="stat">操控${bar((c.grip / 11.5 + c.turn / 2) / 2)}</div><div class="stat">越野${bar(c.offroad)}</div>
-        <div style="font-size:12px;color:#c9b8c8">极速约 ${Math.round(c.top * 3.6 * 1.0)} km/h</div>${btn}</div>`;
-    }).join('');
-  }
-  $('garage').addEventListener('click', (e) => {
-    const u = e.target.closest('[data-use]'), b = e.target.closest('[data-buy]');
-    if (b) { const c = CARS[b.dataset.buy]; if (save.credits >= c.price) { save.credits -= c.price; save.owned.push(c.key); switchCar(c.key); audio.sfx('bank'); hud.toast(`买下了 <b>${c.name}</b>`, 'good'); renderGarage(); } }
-    if (u) { switchCar(u.dataset.use); renderGarage(); }
-  });
+  const garage = (G.garage = createGarage(renderer, quality, {
+    save, isTrial: () => trial, color: paintOf, sfx: audio.sfx,
+    setColor(key, h) { save.paint[key] = h; persist(); if (key === spec.key && mesh.userData.paint) mesh.userData.paint.color.setHex(h); },
+    buy(key) { const c = CARS[key]; if (save.credits < c.price) return; save.credits -= c.price; save.owned.push(key); switchCar(key); audio.sfx('bank'); hud.toast(`买下了 <b>${c.name}</b>`, 'good'); },
+    use(key) { switchCar(key); audio.sfx('cp'); this.go(); },
+    go() { G.fromTitle ? enterPlay() : closeModals(); },
+    trial(key) { if (events.active) { events.end(true); } switchCar(key, true); this.go(); hud.toast(`试驾 <b>${CARS[key].name}</b>，2 分钟`, 'blue'); },
+  }));
 
   // big map
-  const bigmap = $('bigmap');
+  const bigmap = $('bigmap'), mapView = { x: 0, z: 0, E: HALF };
+  let mapFollow = true;
+  $('btn-follow').addEventListener('click', () => { mapFollow = !mapFollow; $('btn-follow').textContent = mapFollow ? '看全岛' : '跟随我'; renderMap(); });
   function renderMap() {
-    const S = 660, dpr = Math.min(2, devicePixelRatio || 1);
-    bigmap.width = bigmap.height = S * dpr;
+    const S = bigmap.clientWidth || 600, dpr = Math.min(2, devicePixelRatio || 1), px = Math.round(S * dpr);
+    if (bigmap.width !== px) bigmap.width = bigmap.height = px;
     const g = bigmap.getContext('2d');
-    g.drawImage(world.mapCanvas, 0, 0, S * dpr, S * dpr);
-    const k = (S * dpr) / (HALF * 2), P = (x) => (x + HALF) * k;
-    const dot = (x, z, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(P(x), P(z), r * dpr, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 1.5 * dpr; g.stroke(); };
+    // 跟随：以车为中心，地图随车滚动；全岛：地图不动，箭头在上面走
+    const E = mapFollow ? HALF * 0.36 : HALF * 0.8, lim = HALF * 0.84 - E;
+    mapView.E = E; mapView.x = mapFollow ? clamp(player.x, -lim, lim) : 0; mapView.z = mapFollow ? clamp(player.z, -lim, lim) : 0;
+    const mc = world.mapCanvas.width / (HALF * 2); g.imageSmoothingQuality = 'high';
+    g.drawImage(world.mapCanvas, (mapView.x - E + HALF) * mc, (mapView.z - E + HALF) * mc, E * 2 * mc, E * 2 * mc, 0, 0, px, px);
+    const k = px / (E * 2), X = (v) => (v - mapView.x + E) * k, Z = (v) => (v - mapView.z + E) * k;
+    const dot = (x, z, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(X(x), Z(z), r * dpr, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 1.5 * dpr; g.stroke(); };
     for (const t of events.traps) dot(t.x, t.z, '#3ad7ff', 5);
     for (const s of events.signs) dot(s.ramp.x, s.ramp.z, '#ffc21a', 5);
     for (const z of events.zones) dot(z.road.x[z.i0], z.road.z[z.i0], '#b57bff', 5);
     g.font = `700 ${12 * dpr}px system-ui`; g.textAlign = 'center';
-    for (const m of events.markers) { const d = m.def; dot(d.start.x, d.start.z, '#' + d.color.toString(16).padStart(6, '0'), 9); g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3 * dpr; g.strokeText(d.name, P(d.start.x), P(d.start.z) - 14 * dpr); g.fillText(d.name, P(d.start.x), P(d.start.z) - 14 * dpr); }
-    g.save(); g.translate(P(player.x), P(player.z)); g.rotate(Math.PI - player.heading);
+    for (const m of events.markers) { const d = m.def; dot(d.start.x, d.start.z, '#' + d.color.toString(16).padStart(6, '0'), 9); g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3 * dpr; g.strokeText(d.name, X(d.start.x), Z(d.start.z) - 14 * dpr); g.fillText(d.name, X(d.start.x), Z(d.start.z) - 14 * dpr); }
+    // 走过的路线、当前赛道、警车都实时画上去
+    const A = events.active; g.lineJoin = 'round';
+    if (A && A.route) { g.strokeStyle = 'rgba(255,138,58,.9)'; g.lineWidth = 3 * dpr; g.beginPath(); for (let i = 0; i < A.route.n; i += 4) { const p = A.route.pts[i]; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); } if (A.route.closed) g.closePath(); g.stroke(); for (const r of A.racers) dot(r.x, r.z, '#' + r.color.toString(16).padStart(6, '0'), 4); }
+    if (G.trail.length > 2) { g.strokeStyle = 'rgba(255,205,110,.95)'; g.lineWidth = 2.4 * dpr; g.setLineDash([5 * dpr, 4 * dpr]); g.beginPath(); G.trail.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.lineTo(X(player.x), Z(player.z)); g.stroke(); g.setLineDash([]); }
+    const W = traffic.wanted, blink = (performance.now() / 200 | 0) % 2;
+    if (W.stars > 0) { if (W.search) { g.fillStyle = 'rgba(255,70,90,.22)'; g.beginPath(); g.arc(X(W.lastX), Z(W.lastZ), (60 + Math.min(150, W.unseenT * 12)) * k, 0, 7); g.fill(); } for (const u of traffic.units) if (u.mode === 'chase') dot(u.x, u.z, blink ? '#ff3344' : '#3f7bff', 4.5); const rb = traffic.police.rb; if (rb.on) dot(rb.x, rb.z, '#ffd23a', 5); const h = traffic.police.heli; if (h.g.visible) dot(h.x, h.z, '#fff', 5); }
+    const pulse = (performance.now() / 1200) % 1; g.strokeStyle = `rgba(255,255,255,${0.8 * (1 - pulse)})`; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(X(player.x), Z(player.z), (10 + pulse * 18) * dpr, 0, 7); g.stroke();
+    g.save(); g.translate(X(player.x), Z(player.z)); g.rotate(Math.PI - player.heading);
     g.fillStyle = '#fff'; g.strokeStyle = '#ff6a3d'; g.lineWidth = 2 * dpr;
     g.beginPath(); g.moveTo(0, -11 * dpr); g.lineTo(7 * dpr, 8 * dpr); g.lineTo(0, 4 * dpr); g.lineTo(-7 * dpr, 8 * dpr); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `600 ${13 * dpr}px system-ui`;
-    const label = (t, x, z) => { g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3 * dpr; g.strokeText(t, P(x), P(z)); g.fillText(t, P(x), P(z)); };
+    const label = (t, x, z) => { g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3 * dpr; g.strokeText(t, X(x), Z(z)); g.fillText(t, X(x), Z(z)); };
     label('港湾镇', 300, 330); label('雪松岭', -60, -640); label('盐滩', -470, 470); label('落日嘉年华', 330, 600);
   }
   bigmap.addEventListener('click', (e) => {
     const r = bigmap.getBoundingClientRect();
-    const wx = ((e.clientX - r.left) / r.width) * HALF * 2 - HALF, wz = ((e.clientY - r.top) / r.height) * HALF * 2 - HALF;
+    const wx = mapView.x + (((e.clientX - r.left) / r.width) * 2 - 1) * mapView.E, wz = mapView.z + (((e.clientY - r.top) / r.height) * 2 - 1) * mapView.E;
     for (const m of events.markers) { const d = m.def; if (Math.hypot(d.start.x - wx, d.start.z - wz) < 60) { if (G.fromTitle) enterPlay(); teleport(d.start.x - Math.sin(d.start.h) * 30, d.start.z - Math.cos(d.start.h) * 30, d.start.h); return; } }
   });
 
@@ -323,14 +374,14 @@ async function boot() {
   function enterPlay() {
     audio.unlock();
     G.fromTitle = false;
-    $('title').classList.remove('show'); $('hud').classList.add('show');
+    garage.close(); $('title').classList.remove('show'); $('hud').classList.add('show');
     modals.forEach((m) => $(m).classList.remove('show'));
     G.state = 'play';
     camPos.set(player.x - Math.sin(player.heading) * 8, player.y + 4, player.z - Math.cos(player.heading) * 8);
     camYaw = player.heading;
   }
   $('btn-start').addEventListener('click', enterPlay);
-  $('btn-garage-t').addEventListener('click', () => { audio.unlock(); modals.forEach((m) => $(m).classList.toggle('show', m === 'garage')); renderGarage(); });
+  $('btn-garage-t').addEventListener('click', () => { audio.unlock(); openModal('garage'); });
   $('btn-help-t').addEventListener('click', () => { modals.forEach((m) => $(m).classList.toggle('show', m === 'help')); });
   addEventListener('pointerdown', () => audio.unlock(), { once: false });
   addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true });
@@ -366,7 +417,8 @@ async function boot() {
   // ---------- camera ----------
   const camPos = new THREE.Vector3(), look = new THREE.Vector3();
   let camYaw = player.heading, camMode = 0, fov = 62;
-  const CAMS = [{ d: 8.6, h: 3.1, l: 1.6 }, { d: 12.5, h: 4.6, l: 1.9 }, { d: -0.2, h: 1.25, l: 1.1 }];
+  const CAMS = [{ d: 7.4, h: 2.55, l: 1.45 }, { d: 11.5, h: 4.2, l: 1.8 }, { d: -0.2, h: 1.25, l: 1.1 }];
+  let back = false;
   function updateCamera(dt) {
     const P = player;
     const velYaw = P.speed > 6 ? Math.atan2(P.vx, P.vz) : P.heading;
@@ -390,11 +442,12 @@ async function boot() {
     if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake * 0.6; camera.position.y += (Math.random() - 0.5) * shake * 0.6; shake = Math.max(0, shake - dt * 2); }
     if (P.speed > 50) { const s = (P.speed - 50) * 0.002; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
     look.set(P.x + fx * 6, P.y + C.l + (P.spec.ride || 0), P.z + fz * 6);
+    if (back) { const m = camMode === 2; camera.position.set(P.x + fx * (m ? -0.4 : d), P.y + C.h, P.z + fz * (m ? -0.4 : d)); look.set(P.x - fx * 8, P.y + C.l, P.z - fz * 8); }
     camera.lookAt(look);
     const fovT = 60 + Math.min(18, P.speed * 0.25) + (P.nitroOn ? 6 : 0);
     fov += (fovT - fov) * Math.min(1, dt * 3);
     camera.fov = fov; camera.updateProjectionMatrix();
-    mesh.visible = camMode !== 2;
+    showBody(camMode !== 2);
   }
 
   function resetToRoad() {
@@ -435,6 +488,30 @@ async function boot() {
     void tmpV;
   }
 
+  // ---------- 后视镜（只在被追捕时出现）----------
+  const mirror = (() => {
+    const el = $('mirror'); if (quality === 'low') return { render() {}, hide() {} };
+    const rt = new THREE.WebGLRenderTarget(720, 200, { type: THREE.HalfFloatType, samples: 2 }), cam = new THREE.PerspectiveCamera(24, 3.6, 0.5, 900);
+    const oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), os = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(-2, 2), new THREE.MeshBasicMaterial({ map: rt.texture, depthTest: false, side: THREE.DoubleSide, fog: false })); os.add(q);
+    let n = 0, on = false;
+    return {
+      hide() { if (on) { on = false; el.classList.remove('show'); } },
+      render() {
+        if (!on) { on = true; el.classList.add('show'); }
+        if (n++ % 2 === 0) {
+          const P = player, fx = Math.sin(P.heading), fz = Math.cos(P.heading);
+          cam.position.set(P.x - fx * 1.2, P.y + 1.75, P.z - fz * 1.2); cam.lookAt(P.x - fx * 30, P.y + 1.1, P.z - fz * 30);
+          showBody(false); const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+          renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
+          renderer.shadowMap.autoUpdate = au; showBody(camMode !== 2);
+        }
+        const r = el.getBoundingClientRect(), y = innerHeight - r.bottom;
+        renderer.autoClear = false; renderer.setScissorTest(true); renderer.setScissor(r.left, y, r.width, r.height); renderer.setViewport(r.left, y, r.width, r.height);
+        renderer.render(os, oc); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.autoClear = true;
+      },
+    };
+  })();
+
   let last = performance.now();
   let fpsT = 0, fpsN = 0;
   function frame(now) {
@@ -442,6 +519,12 @@ async function boot() {
     const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
     fpsT += rawDt; fpsN++; if (fpsT > 1) { G.fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; }
     input.update(rawDt);
+    if (garage.open) {
+      if (input.wasPressed('Escape')) { if (G.fromTitle) { garage.close(); $('garage').classList.remove('show'); $('t-car').textContent = spec.name; $('t-credits').textContent = fmt(save.credits); } else closeModals(); }
+      if (input.wasPressed('ArrowUp') || input.wasPressed('ArrowLeft')) garage.next(-1);
+      if (input.wasPressed('ArrowDown') || input.wasPressed('ArrowRight')) garage.next(1);
+      if (garage.open) { document.body.classList.remove('cop'); garage.render(rawDt); audio.update({ rpm: 0, throttle: 0, speed: 0, skid: 0, siren: 0, paused: true }); input.endFrame(); return; }
+    }
     if (G.state === 'title') {
       const t = now / 1000 * 0.04;
       camera.position.set(Math.cos(t) * 620 + 200, 150, Math.sin(t) * 620 + 200);
@@ -456,23 +539,31 @@ async function boot() {
       return;
     }
     if (G.state === 'play') {
-      if (input.wasPressed('Escape') || input.wasPressed('KeyP')) openModal('pause');
-      if (input.wasPressed('KeyM')) openModal('mapm');
+      if (input.wasPressed('Escape') && mapOpen()) closeModals(); else if (input.wasPressed('Escape') || input.wasPressed('KeyP')) openModal('pause');
+      if (input.wasPressed('KeyM')) toggleMap();
       if (input.wasPressed('KeyC')) camMode = (camMode + 1) % 3;
       if (input.wasPressed('KeyH')) audio.sfx('horn');
       if (input.wasPressed('KeyN')) { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); hud.toast(`电台${audio.musicOn ? '开' : '关'}`); }
       if (input.wasPressed('Enter') || input.wasPressed('KeyE')) tryStartMarker();
       if (input.wasPressed('KeyR') && !events.active) { resetToRoad(); hud.toast('回到路上'); }
-      for (let k = 0; k < timeScale; k++) simulate(rawDt);
+      back = input.held('KeyB');
+      let sdt = rawDt; if (slowmo > 0) { slowmo -= rawDt; sdt *= 0.32; }
+      for (let k = 0; k < timeScale; k++) simulate(sdt);
+      if (trial && (trial.t -= rawDt) <= 0) endTrial('试驾时间到，换回自己的车');
+      hud.trial(trial && trial.t);
+      updateSparks(sdt);
       G.night = env.update(rawDt * timeScale, tmpV.set(player.x, player.y, player.z));
       applyNight(env.night);
       player.applyTo(mesh);
       mesh.userData.flames.visible = player.nitroOn;
-      if (player.nitroOn) mesh.userData.flames.scale.setScalar(0.8 + Math.random() * 0.5);
+      if (player.nitroOn) mesh.userData.flames.scale.set(1, 1, 0.75 + Math.random() * 0.5);
       mesh.userData.tailMat.emissiveIntensity = G.lastInput.brake > 0 && player.forwardSpeed > 0.5 ? 3 : 0.35 + env.night * 0.8;
       updateCamera(Math.min(0.1, rawDt * timeScale));
       speedFx.style.opacity = clamp((player.speed - 30) / 45, 0, 1) * (player.nitroOn ? 1 : 0.7);
-      hud.update(G, rawDt);
+      const tl = G.trail[G.trail.length - 1], td = tl ? Math.hypot(tl[0] - player.x, tl[1] - player.z) : 99;
+      if (td > 250) G.trail.length = 0; if (td > 10) { G.trail.push([player.x, player.z]); if (G.trail.length > 500) G.trail.shift(); }
+      hud.update(G, rawDt); if (mapOpen()) renderMap();
+      const bl = mesh.getObjectByName('blob'); if (bl && camMode !== 2) bl.visible = player.y - world.groundY(player.x, player.z) < 0.35;
     } else if (G.state === 'pause') {
       if (input.wasPressed('Escape')) closeModals();
     }
@@ -485,8 +576,11 @@ async function boot() {
       p.s.scale.setScalar(p.size * (0.6 + k * 2.2));
       p.s.material.opacity = (1 - k) * 0.42;
     }
-    audio.update({ rpm: player.rpm, throttle: G.lastInput ? G.lastInput.throttle : 0, speed: player.speed, skid: G.skid || 0, siren: G.state === 'play' && traffic.wanted.stars > 0 ? clamp(1 - (traffic.wanted.nearest || 999) / 260, 0.15, 1) : 0, paused: G.state !== 'play', engineMul: spec.key === 'falcon' ? 0.8 : spec.key === 'aurora' ? 1.25 : 1 });
+    const W = traffic.wanted, playing = G.state === 'play', chase = playing && W.stars > 0;
+    document.body.classList.toggle('cop', chase && !W.search && W.nearest < 70); 
+    audio.update({ ev: !!spec.ev, turbo: !!spec.turbo, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: G.lastInput ? G.lastInput.throttle : 0, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play', engineMul: spec.engine || (spec.key === 'falcon' ? 0.8 : spec.key === 'aurora' ? 1.25 : 1) });
     renderer.render(scene, camera);
+    if (chase && !back) mirror.render(rawDt); else mirror.hide();
     input.endFrame();
   }
   const bulbOff = new THREE.Color(0x777777), bulbOn = new THREE.Color(0xffe2a8);
@@ -494,7 +588,7 @@ async function boot() {
     world.windowMat.emissiveIntensity = n * 1.1;
     for (const m of world.lampMats) m.color.copy(bulbOff).lerp(bulbOn, n);
     world.poolMat.opacity = n * 0.6;
-    head.intensity = n * 900;
+    head.intensity = n * 420;
     mesh.userData.headMat.emissiveIntensity = 0.5 + n * 3;
     trafficLightMat.emissiveIntensity = 0.3 + n * 2;
     renderer.toneMappingExposure = 1.0 + n * 0.25;
@@ -510,5 +604,7 @@ async function boot() {
   }
   requestAnimationFrame(frame);
   G.ready = true;
+  // 空闲时预热：警车 / 对手的简模先加载好，着色器先编译好，第一次遇到时不卡顿
+  setTimeout(() => { for (const c of Object.values(CARS)) if (c.model) loadModel(c.model, 1).catch(() => {}); renderer.compileAsync(scene, camera).catch(() => {}); }, 2500);
 }
 boot().catch((e) => { console.error(e); $('ld-txt').textContent = '加载失败：' + e.message; });

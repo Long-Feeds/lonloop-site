@@ -193,7 +193,7 @@ body.garage #title,body.garage #hud{display:none}
 #g-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;color:#ffd2a8;display:none;pointer-events:none}
 #g-load.show{display:block}
 @media (max-height:520px){#g-info{width:236px;top:calc(56px + var(--st));transform:none;max-height:calc(100% - 66px)}#g-info h3{font-size:21px}#g-info p:not(.g-real){display:none}#g-info .g-real{margin-bottom:8px}.g-type{margin-bottom:6px}#g-info .stat{margin-bottom:3px}.g-paints{margin:9px 0 0;gap:7px}.g-paints button{width:28px;height:28px}.g-act{margin-top:10px}#g-list{width:158px;top:calc(58px + var(--st))}.g-item span{flex-direction:column;gap:0}.g-tip{display:none}}
-@media (orientation:portrait){#g-list{left:0;right:0;top:auto;bottom:calc(10px + var(--sb));width:auto;flex-direction:row;padding:0 14px}#g-list h4{display:none}.g-item{width:138px}.g-item span{flex-direction:column;gap:0}#g-info{left:16px;right:16px;width:auto;top:auto;transform:none;bottom:calc(136px + var(--sb));max-height:46%}#g-info p:not(.g-real){display:none}.g-tip{display:none}}
+@media (orientation:portrait){#g-list{left:0;right:0;top:auto;bottom:calc(10px + var(--sb));width:auto;flex-direction:row;padding:0 14px}#g-list h4{display:none}.g-item{width:138px}.g-item span{flex-direction:column;gap:0}#g-info{left:16px;right:16px;width:auto;top:auto;transform:none;bottom:calc(136px + var(--sb));max-height:50%}#g-info p:not(.g-real){display:none}.g-tip{display:none}}
 
 /* 追捕 */
 #copfx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -248,3 +248,10 @@ body.nitro #c{filter:saturate(1.25) contrast(1.05)}
 @media (max-height:520px){.g-ph{margin-top:8px}.g-pick{width:26px;height:26px}#p-paint{max-width:none;margin-bottom:10px}}
 #pause .menu{display:grid;grid-template-columns:1fr 1fr;min-width:300px}#pause .menu [data-act=resume]{grid-column:1/-1}#pause .menu .btn{white-space:nowrap}
 @media (max-height:520px){#g-info .g-en,#g-info .g-type{display:none}#g-info .g-paints{gap:6px;flex-wrap:nowrap}.g-paints button,.g-pick{width:23px;height:23px;flex:none}#pause .panel{padding:14px 26px}#pause h2{margin-bottom:6px;font-size:18px}#pause .menu{gap:7px}#pause .menu .btn{padding-top:7px;padding-bottom:7px}}
+.g-snds{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 4px}.g-snds button{padding:6px 11px;border-radius:999px;font-size:13px;color:#e9e4ec;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);white-space:nowrap}
+.g-snds button.on{background:#ff8a4a;border-color:#ff8a4a;color:#1c0f08;font-weight:700}
+@media (max-height:520px){.g-snds{gap:5px;margin:6px 0 0}.g-snds button{padding:4px 8px;font-size:12px}}
+#p-paint .g-paints+.g-ph{margin-top:14px}
+/* 小屏：声浪排成一行左右滑，按钮始终看得到 */
+@media (max-height:520px),(orientation:portrait){#g-info .g-snds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#g-info .g-snds::-webkit-scrollbar{display:none}#g-info .g-snds button{flex:none}#g-info .g-act{position:sticky;bottom:0;margin-top:8px}}
+@media (max-height:520px){#g-info .g-real{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#p-paint .g-paints+.g-ph{margin-top:8px}#pause .menu{grid-template-columns:1fr 1fr 1fr}}

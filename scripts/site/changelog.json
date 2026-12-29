@@ -1,4 +1,7 @@
 [
+  {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：可以选发动机声浪了", "四缸涡轮、平六、V8、V10、V12 五种声浪随便换，电车也能装，会跟着模拟换挡，松油门有回火声。电车原来的尖啸声去掉了，想安静就选新的电机原声。车库和暂停菜单里点一下能试听，开车时按 L 换。另外修好了车压过路肩会被弹上天的问题，现在只有冲上飞坡台才会离地。"],
+   "en": ["Sundown Rush: pick your engine sound", "Choose from turbo four, flat-six, V8, V10 and V12 sounds on any car. EVs can use them too, with simulated gear shifts and lift-off crackle. The old EV whine is gone, replaced by a quieter motor hum. Preview sounds in the garage or pause menu, or press L while driving. Also fixed cars being thrown into the air by road edges; only the jump ramps leave the ground now."]},
   {"date": "2026-12-29", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：YU7 GT 重做，车标和换色都有了", "对照实车照片重做了小米 YU7 GT；五台真车加上车标、尾标、内饰和半透明车窗。所有车都能换颜色，也能自己调色，开车时按 V 就换。驾驶默认改成真实手感，加速、刹车和抓地按实车水平来，想轻松可以切回爽快。"],
    "en": ["Sundown Rush: rebuilt YU7 GT, badges and custom paint", "The Xiaomi YU7 GT was remodelled against photos of the real car, and all five real cars now have badges, lettering, interiors and see-through glass. Every car can be repainted, including custom colors; press V while driving. Handling now defaults to a realistic mode, with an arcade mode one tap away."]},

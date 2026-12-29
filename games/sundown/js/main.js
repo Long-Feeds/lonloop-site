@@ -1,18 +1,19 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF } from './world.js?v=2d587466';
-import { createEnv } from './env.js?v=2d587466';
-import { CARS, buildCar, paintsOf, trafficLightMat } from './cars.js?v=2d587466';
-import { Vehicle } from './physics.js?v=2d587466';
-import { createInput } from './input.js?v=2d587466';
-import { createAudio } from './audio.js?v=2d587466';
-import { createTraffic } from './traffic.js?v=2d587466';
-import { createEvents, routeAt } from './events.js?v=2d587466';
-import { createSkills } from './skills.js?v=2d587466';
-import { createHUD, fmtTime } from './hud.js?v=2d587466';
-import { createGarage, paintUI } from './garage.js?v=2d587466';
-import { loadModel } from './carmodel.js?v=2d587466';
-import { clamp, wrapAngle } from './noise.js?v=2d587466';
+import { buildWorld, HALF } from './world.js?v=72e19145';
+import { createEnv } from './env.js?v=72e19145';
+import { CARS, buildCar, paintsOf, trafficLightMat } from './cars.js?v=72e19145';
+import { Vehicle } from './physics.js?v=72e19145';
+import { createInput } from './input.js?v=72e19145';
+import { createAudio } from './audio.js?v=72e19145';
+import { createTraffic } from './traffic.js?v=72e19145';
+import { createEvents, routeAt } from './events.js?v=72e19145';
+import { createSkills } from './skills.js?v=72e19145';
+import { createHUD, fmtTime } from './hud.js?v=72e19145';
+import { MATCH } from './engine.js?v=72e19145';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo } from './garage.js?v=72e19145';
+import { loadModel } from './carmodel.js?v=72e19145';
+import { clamp, wrapAngle } from './noise.js?v=72e19145';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -27,7 +28,7 @@ if (params.has('nohud')) document.body.classList.add('nohud');
 
 // ---------- save ----------
 const SAVE_KEY = 'sundown-save-v1';
-const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
+const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) { /* private mode */ } };
 // 所有车都直接能开；第一次进来（或还停在旧的默认车上）先开领克 03+
 if (!save.garageV) { save.garageV = 2; if (save.car === 'lark') save.car = 'lynk03'; }
@@ -68,6 +69,7 @@ async function boot() {
   // ---------- player ----------
   $('ld-txt').textContent = '正在把车开出车库…';
   await Promise.race([first, new Promise((r) => setTimeout(r, 9000))]);
+  const soundOf = (key) => (soundsOf(key).includes(save.snd[key]) ? save.snd[key] : MATCH[key] || 'i4');
   const paintOf = (key) => (save.paint[key] ?? CARS[key].color);
   let spec = CARS[save.car];
   let mesh = buildCar(spec, paintOf(spec.key), { quality });
@@ -259,13 +261,17 @@ async function boot() {
   }
   document.querySelectorAll('.modal .close').forEach((b) => b.addEventListener('click', () => { if (G.state === 'title' || G.state === 'pause' && G.fromTitle) { modals.forEach((m) => $(m).classList.remove('show')); garage.close(); $('t-car').textContent = spec.name; $('t-credits').textContent = fmt(save.credits); } else closeModals(); }));
   const setPaint = (key, h) => { save.paint[key] = h; persist(); if (key === spec.key && mesh.userData.paint) mesh.userData.paint.color.setHex(h); };
-  const renderPaint = () => { $('p-paint').innerHTML = paintUI(spec.key, paintOf(spec.key)); };
+  const renderPaint = () => { $('p-paint').innerHTML = paintUI(spec.key, paintOf(spec.key)) + soundUI(spec.key, soundOf(spec.key)); };
+  const setSound = (key, id, listen = true) => { save.snd[key] = id; persist(); if (listen) { audio.unlock(); audio.preview(id); } };
+  // 按 L 边开边换声浪
+  function nextSound() { const S = soundsOf(spec.key), n = S[(S.indexOf(soundOf(spec.key)) + 1) % S.length]; setSound(spec.key, n, false); hud.toast(`声浪：<b>${soundInfo(n).name}</b> · ${soundInfo(n).note}`); }
   // 边开边换：按 V 切到下一个颜色
   function nextPaint() { const P = paintsOf(spec.key), i = P.findIndex((p) => p[1] === paintOf(spec.key)), n = P[(i + 1) % P.length]; setPaint(spec.key, n[1]); hud.toast(`车身颜色：<b>${n[0]}</b>`); audio.sfx('skill'); }
   $('pause').addEventListener('input', (e) => { if (e.target.type === 'color') { setPaint(spec.key, parseInt(e.target.value.slice(1), 16)); renderer.render(scene, camera); } });
   $('pause').addEventListener('change', (e) => { if (e.target.type === 'color') renderPaint(); });
   $('pause').addEventListener('click', (e) => {
     const p = e.target.closest('[data-paint]'); if (p) { setPaint(spec.key, +p.dataset.paint); renderPaint(); return; }
+    const sn = e.target.closest('[data-snd]'); if (sn) { setSound(spec.key, sn.dataset.snd); renderPaint(); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act;
     if (act === 'resume') closeModals();
@@ -326,7 +332,7 @@ async function boot() {
 
   const garage = (G.garage = createGarage(renderer, quality, {
     save, color: paintOf, sfx: audio.sfx,
-    setColor: setPaint,
+    setColor: setPaint, sound: soundOf, setSound,
     use(key) { switchCar(key); audio.sfx('cp'); this.go(); },
     go() { G.fromTitle ? enterPlay() : closeModals(); },
   }));
@@ -468,6 +474,7 @@ async function boot() {
   // ---------- simulation ----------
   const tmpV = new THREE.Vector3();
   function simulate(dt) {
+    player.vgear = !!spec.ev && soundOf(spec.key) !== 'ev';
     const inp = AUTOPLAY ? autopilot(dt) : input.state;
     G.lastInput = inp;
     player.update(dt, inp);
@@ -549,6 +556,7 @@ async function boot() {
       if (input.wasPressed('KeyM')) toggleMap();
       if (input.wasPressed('KeyC')) camMode = (camMode + 1) % 3;
       if (input.wasPressed('KeyV')) nextPaint();
+      if (input.wasPressed('KeyL')) nextSound();
       if (input.wasPressed('KeyH')) audio.sfx('horn');
       if (input.wasPressed('KeyN')) { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); hud.toast(`电台${audio.musicOn ? '开' : '关'}`); }
       if (input.wasPressed('Enter') || input.wasPressed('KeyE')) tryStartMarker();
@@ -583,7 +591,7 @@ async function boot() {
     }
     const W = traffic.wanted, playing = G.state === 'play', chase = playing && W.stars > 0;
     document.body.classList.toggle('cop', chase && !W.search && W.nearest < 70); 
-    audio.update({ ev: !!spec.ev, turbo: !!spec.turbo, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: G.lastInput ? G.lastInput.throttle : 0, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play', engineMul: spec.engine || (spec.key === 'falcon' ? 0.8 : spec.key === 'aurora' ? 1.25 : 1) });
+    audio.update({ sound: soundOf(spec.key), gear: player.gear, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: G.lastInput ? G.lastInput.throttle : 0, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play' });
     renderer.render(scene, camera);
     if (chase && !back) mirror.render(rawDt); else mirror.hide();
     input.endFrame();

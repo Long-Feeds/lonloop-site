@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=9948eb16';
-import { createPolice } from './police.js?v=9948eb16';
-import { clamp } from './noise.js?v=9948eb16';
+import { buildFarCar, CARS } from './cars.js?v=cf9ec028';
+import { createPolice } from './police.js?v=cf9ec028';
+import { clamp } from './noise.js?v=cf9ec028';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -42,7 +42,7 @@ function startFlip(c, dx, dz, v) {
 function flipStep(c, dt, world) {
   const hx = c.W / 2, hz = c.L / 2; let n = Math.max(1, Math.ceil(dt * 120)); const h = dt / n, first = !c.landed;
   while (n--) {
-    c.x += c.vx * h; c.z += c.vz * h; const g = world.groundY(c.x, c.z);
+    c.x += c.vx * h; c.z += c.vz * h; const g = world.groundY(c.x, c.z, c.cy);
     if (c.rest) { const k = Math.exp(-2.4 * h); c.vx *= k; c.vz *= k; c.cy = g + c.sup; continue; }
     c.vy -= 13 * h; c.cy += c.vy * h;
     const a = c.w.length(); if (a > 1e-4) { _q.setFromAxisAngle(_v.copy(c.w).divideScalar(a), a * h); c.q.premultiply(_q); }
@@ -55,7 +55,7 @@ function flipStep(c, dt, world) {
       if (m > 0.992 && c.w.length() < 0.7) { c.rest = true; c.sup = sup; }
     }
   }
-  c.y = world.groundY(c.x, c.z); return first && c.landed;
+  c.y = world.groundY(c.x, c.z, c.cy); return first && c.landed;
 }
 
 // 路上的社会车辆：全部用真实车型的简模，家用车多、超跑少
@@ -81,8 +81,8 @@ export function createTraffic(scene, world, game, quality) {
       if (cars.some((o) => o !== c && o.road === road && o.state === 'drive' && Math.abs(o.u - u) < 6)) continue;
       c.road = road; c.u = u; c.dir = R() < 0.5 ? 1 : -1;
       if (!road.closed && (u < 20 || u > road.n - 20)) continue;
-      c.lane = (road.width >= 16 ? 4 : 3.2) * c.dir;
-      c.base = road.kind === 'town' ? 11 + R() * 4 : road.kind === 'pass' ? 13 + R() * 4 : 18 + R() * 7;
+      c.lane = (road.kind === 'expwy' ? (R() < 0.6 ? 8.6 : 5.2) : road.width >= 16 ? 4 : road.width < 8 ? 1.7 : 3.2) * c.dir;
+      c.base = road.def.base ? road.def.base * (0.85 + R() * 0.3) : road.kind === 'town' ? 11 + R() * 4 : road.kind === 'pass' ? 13 + R() * 4 : 18 + R() * 7;
       c.speed = c.base; c.state = 'drive'; c.minD = 99; c.hit = false;
       c.mesh.visible = true; c.landed = false; if (c.L) c.mesh.rotation.set(0, 0, 0);
       return true;
@@ -123,7 +123,8 @@ export function createTraffic(scene, world, game, quality) {
           roadPoint(c.road, c.u, lane, tmp);
           const fx = tmp.dx * c.dir, fz = tmp.dz * c.dir;
           const lookPlayer = (P.x - tmp.x) * fx + (P.z - tmp.z) * fz, latP = Math.abs((P.x - tmp.x) * -fz + (P.z - tmp.z) * fx);
-          if (lookPlayer > 0 && lookPlayer < 22 && latP < 2.6) target = Math.min(target, (lookPlayer - 7) * 0.8);
+          const vP = P.vx * fx + P.vz * fz; // 玩家在前面：按车速差提前收油，跟着走，不追尾
+          if (lookPlayer > 0 && latP < 2.7 && lookPlayer < 14 + Math.max(0, c.speed - vP) * 1.8) target = Math.min(target, Math.max(0, vP) + (lookPlayer - 9 - c.speed * 0.25) * 0.7);
           for (const o of cars) {
             if (o === c || o.road !== c.road || o.dir !== c.dir || o.state !== 'drive') continue;
             let du = (o.u - c.u) * c.dir; if (c.road.closed) { const n = c.road.n; du = ((du % n) + n) % n; }
@@ -146,7 +147,7 @@ export function createTraffic(scene, world, game, quality) {
           const k = Math.exp(-1.6 * dt);
           c.vx *= k; c.vz *= k; c.spin *= k;
           c.x += c.vx * dt; c.z += c.vz * dt; c.h += c.spin * dt;
-          c.y = world.groundY(c.x, c.z);
+          c.y = world.groundY(c.x, c.z, c.y);
           if (c.t > 5 && Math.hypot(c.x - px, c.z - pz) > 70) spawn(c, px, pz, 220, 480, inView);
         }
         else if (c.state === 'flip') {

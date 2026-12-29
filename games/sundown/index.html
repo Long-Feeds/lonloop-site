@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>落日狂飙 · 开放世界赛车 · lonX</title>
-<meta name="description" content="落日狂飙：在浏览器里玩的开放世界赛车。十五台照着实车建模的车：小米 SU7 Ultra、仰望 U9、领克 07 GT、五菱宏光 S、兰博基尼 Revuelto、迈凯伦 750S……跑环岛公路和山道，接任务、漂移、飞坡，被警车和直升机围追堵截。键盘、手柄、手机触屏都能玩。" />
+<meta name="description" content="落日狂飙：在浏览器里玩的开放世界赛车。十五台照着实车建模的车：小米 SU7 Ultra、仰望 U9、领克 07 GT、五菱宏光 S、兰博基尼 Revuelto、迈凯伦 750S……跑环岛公路和山道，也能开进江西泰和的真实村路，接任务、漂移、飞坡，被警车和直升机围追堵截。键盘、手柄、手机触屏都能玩。" />
 <meta name="theme-color" content="#1a1030" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -18,24 +18,25 @@
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=b0c2588e" />
+<link rel="stylesheet" href="./style.css?v=67397c32" />
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="speedfx"></div>
 
-<div id="loading" class="show"><div class="ld-logo">落日狂飙</div><div class="ld-txt" id="ld-txt">正在生成鸣沙岛…</div></div>
+<div id="loading" class="show"><div class="ld-logo">落日狂飙</div><div class="ld-txt" id="ld-txt">正在生成地图…</div></div>
 
 <!-- ============ title ============ -->
 <section id="title" class="screen">
   <div class="title-inner">
     <div class="logo"><span class="l1">落日狂飙</span><span class="l2">SUNDOWN RUSH</span></div>
-    <p class="tagline">鸣沙岛 · 开放世界赛车</p>
+    <p class="tagline"><span id="t-map">鸣沙岛</span> · 开放世界赛车</p>
     <div class="title-btns">
       <button id="btn-start" class="btn primary" type="button">开始驾驶</button>
       <button id="btn-garage-t" class="btn ghost" type="button">车库</button>
       <button id="btn-help-t" class="btn ghost" type="button">玩法说明</button>
     </div>
+    <div class="maps" id="maps"></div>
     <div class="title-credits"><span id="t-car"></span> · <span id="t-credits"></span> 金币</div>
     <a class="back-link" href="/games/">← 返回游戏列表</a>
   </div>
@@ -95,7 +96,8 @@
       <button class="btn primary" data-act="resume" type="button">继续驾驶</button>
       <button class="btn ghost" data-act="events" type="button">任务与赛事</button>
       <button class="btn ghost" data-act="garage" type="button">车库</button>
-      <button class="btn ghost" data-act="map" type="button">岛屿地图</button>
+      <button class="btn ghost" data-act="map" type="button">看地图</button>
+      <button class="btn ghost" data-act="world" type="button" id="btn-world">换地图</button>
       <button class="btn ghost" data-act="help" type="button">玩法说明</button>
       <button class="btn ghost" data-act="feel" type="button" id="btn-feel">手感：真实</button>
       <button class="btn ghost" data-act="time" type="button" id="btn-time">时段：白天</button>
@@ -129,9 +131,9 @@
 <section id="mapm" class="modal">
   <div class="panel map-panel">
     <button class="close" type="button" aria-label="关闭">✕</button>
-    <h2>鸣沙岛 <small>边开边看，箭头就是你 · 点赛事图标直接前往</small></h2>
-    <div class="map-box"><canvas id="bigmap"></canvas><button id="btn-follow" class="btn ghost sm" type="button">看全岛</button></div>
-    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span><span><i style="background:#ff3344"></i>警车</span></div>
+    <h2><span id="mapm-name">鸣沙岛</span> <small>边开边看，箭头就是你 · 点赛事图标直接前往</small></h2>
+    <div class="map-box"><canvas id="bigmap"></canvas><button id="btn-follow" class="btn ghost sm" type="button">看全图</button></div>
+    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span><span><i style="background:#ff3344"></i>警车</span></div><p class="map-src" id="mapm-src"></p>
   </div>
 </section>
 
@@ -150,6 +152,7 @@
   <div class="panel">
     <button class="close" type="button" aria-label="关闭">✕</button>
     <h2>玩法说明</h2>
+    <p><b>两张地图</b>：<b>鸣沙岛</b>是虚构的海岛；<b>泰和 · 早住村</b>照着江西吉安泰和县澄江镇的真实道路和地势做，105 国道、X800、泉南高速和村里的水泥路都能开。标题页或暂停菜单里换，成绩分开记。</p>
     <p>鸣沙岛上正在办<b>落日嘉年华</b>。你可以在岛上自由开，也可以开进彩色光柱参加比赛：海岸公路赛、港湾镇环道赛、雪松岭山道赛、盐滩越野赛，还有坚持 60 秒的五星追捕「警网突围」。</p>
     <p><b>技巧连击</b>：漂移、和车流擦身而过（险过）、飞坡、高速狂飙、撞飞路边护栏、逆行，都会累积技巧分，连续做技巧倍率会涨。停手 3.5 秒自动入账换成金币；中途撞车，这一串就没了。</p>
     <p><b>街头挑战</b>：穿过蓝色<b>测速区</b>龙门、冲上黄黑条纹的<b>危险标志</b>坡道、在紫色立柱之间的<b>漂移区</b>刷分，都有星级记录。</p>
@@ -165,7 +168,7 @@
       <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
       <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「暂停」</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
     </div>
-    <p class="fine">非官方粉丝作品：小米、比亚迪仰望、极氪、领克、蔚来、坦克、五菱、保时捷、兰博基尼、法拉利、迈凯伦、奥迪的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。</p>
+    <p class="fine">非官方粉丝作品：小米、比亚迪仰望、极氪、领克、蔚来、坦克、五菱、保时捷、兰博基尼、法拉利、迈凯伦、奥迪的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。早住村地图的道路、铁路、高压线数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL），高程来自 NASA SRTM；村庄、水塘位置按卫星影像手工描画，房屋外观是推想的。</p>
   </div>
 </section>
 
@@ -178,6 +181,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=9948eb16"></script>
+<script type="module" src="./js/main.js?v=cf9ec028"></script>
 </body>
 </html>

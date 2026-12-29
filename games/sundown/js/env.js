@@ -1,6 +1,6 @@
 // 落日狂飙 — 天空、太阳、昼夜循环
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, smoothstep } from './noise.js?v=9948eb16';
+import { clamp, smoothstep } from './noise.js?v=cf9ec028';
 
 const C = (h) => new THREE.Color(h);
 // keyframes by sun elevation (sin)
@@ -66,8 +66,9 @@ export function createEnv(scene, renderer, quality) {
     const u = Math.random() * 2 * Math.PI, v = Math.acos(Math.random() * 0.95);
     sp.push(Math.cos(u) * Math.sin(v) * 8000, Math.cos(v) * 8000, Math.sin(u) * Math.sin(v) * 8000);
   }
+  const sc = []; for (let i = 0; i < 1600; i++) { const b = 0.18 + Math.pow(Math.random(), 4) * 0.82, w = Math.random() * 0.18; sc.push(b * (1 - w), b * (1 - w * 0.5), b); } sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
   sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, vertexColors: true, blending: THREE.AdditiveBlending, size: 1.6 * Math.min(2, devicePixelRatio), sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
   const stars = new THREE.Points(sg, starMat);
   stars.frustumCulled = false;
   scene.add(stars);

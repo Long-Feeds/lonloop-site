@@ -1,6 +1,6 @@
 // 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
-import { VGEARS } from './engine.js?v=9948eb16';
-import { clamp, lerp } from './noise.js?v=9948eb16';
+import { VGEARS } from './engine.js?v=cf9ec028';
+import { clamp, lerp } from './noise.js?v=cf9ec028';
 
 export const G = 24;
 const H = 1 / 120;
@@ -79,7 +79,7 @@ export class Vehicle {
     let vF = this.vx * fx + this.vz * fz;
     let vR = this.vx * rx + this.vz * rz;
     const sp = Math.hypot(vF, vR);
-    const gi = this.gi || W.groundInfo(this.x, this.z);
+    const gi = this.gi || W.groundInfo(this.x, this.z, this.y);
     this.onRoad = gi.onRoad;
     const surf = gi.onRoad ? 1 : lerp(0.55, 1, s.offroad);
     const contact = this.y - gi.y < 0.38;
@@ -188,7 +188,7 @@ export class Vehicle {
     }
 
     // vertical
-    const g2 = W.groundInfo(this.x, this.z);
+    const g2 = W.groundInfo(this.x, this.z, this.y);
     this.gi = g2;
     // 地面高度突变（路肩、草地接缝、从侧面压上坡台）只是台阶，不能换算成向上的速度，否则车会被弹上天
     const hs = Math.hypot(this.vx, this.vz), dG = g2.y - this.groundPrev, slopeVy = Math.abs(dG) > hs * h * 0.5 + 0.01 ? 0 : clamp(dG / h, -30, 30);
@@ -213,7 +213,8 @@ export class Vehicle {
     this.groundPrev = g2.y;
 
     // water
-    if (g2.y < -0.6 && this.y < 0.6) {
+    const wl = W.waterAt(this.x, this.z);
+    if (g2.y < wl - 0.6 && this.y < wl + 0.6) {
       this.inWater += h;
       this.vx *= Math.exp(-2.2 * h); this.vz *= Math.exp(-2.2 * h);
     } else this.inWater = 0;
@@ -296,8 +297,8 @@ export class Vehicle {
       tp = clamp(-this.vy * 0.025, -0.5, 0.5);
     } else {
       const a = s.wheelX || 1.4, b = (s.W || 1.9) / 2;
-      const hf = W.groundY(this.x + fx * a, this.z + fz * a), hb = W.groundY(this.x - fx * a, this.z - fz * a);
-      const hr = W.groundY(this.x + rx * b, this.z + rz * b), hl = W.groundY(this.x - rx * b, this.z - rz * b);
+      const hf = W.groundY(this.x + fx * a, this.z + fz * a, this.y), hb = W.groundY(this.x - fx * a, this.z - fz * a, this.y);
+      const hr = W.groundY(this.x + rx * b, this.z + rz * b, this.y), hl = W.groundY(this.x - rx * b, this.z - rz * b, this.y);
       tp = -Math.atan2(hf - hb, a * 2);
       tr = -Math.atan2(hr - hl, b * 2);
     }

@@ -1,7 +1,7 @@
 // 落日狂飙 — 视角：追尾、低机位、车内、车头、侧拍、俯视、电影机位；追尾类可拖动环视、滚轮拉远近
 import * as THREE from '../vendor/three.module.min.js';
-import { cabin } from './carmodel.js?v=9948eb16';
-import { clamp, wrapAngle } from './noise.js?v=9948eb16';
+import { cabin } from './carmodel.js?v=cf9ec028';
+import { clamp, wrapAngle } from './noise.js?v=cf9ec028';
 
 export const VIEWS = [['near', '近追尾'], ['far', '远追尾'], ['low', '低机位'], ['cockpit', '车内'], ['hood', '车头'], ['side', '侧面跟拍'], ['top', '俯视'], ['cine', '电影机位']];
 const CHASE = { near: { d: 6.7, h: 1.72, l: 1.2, f: 58 }, far: { d: 9.8, h: 2.9, l: 1.4, f: 58 }, low: { d: 5.6, h: 0.95, l: 0.95, f: 70 }, side: { d: 6.6, h: 1.35, l: 0.85, f: 52, yaw: Math.PI / 2 } };
@@ -46,7 +46,7 @@ export function createCamera(camera, canvas, world, P, getMesh) {
       const velYaw = sp > 6 ? Math.atan2(P.vx, P.vz) : H, tgt = P.forwardSpeed < -2 ? H : P.drifting ? H + wrapAngle(velYaw - H) * 0.55 : H;
       yaw += wrapAngle(tgt - yaw) * Math.min(1, dt * 5); camera.up.set(0, 1, 0);
       idle += dt; if (!drag && idle > 1.4 && sp > 3) { const k = Math.exp(-dt * 3); oy = wrapAngle(oy) * k; op *= k; }
-      const g = (x, z, h) => world.groundY(x, z) + h; let f = 60;
+      const g = (x, z, h) => world.groundY(x, z, P.y + 2) + h; let f = 60;
       if (spin > 0) {
         spin -= dt; const a = H + 0.6 + spin * 0.9; pos.set(P.x + Math.sin(a) * 6.4, P.y + 1.5, P.z + Math.cos(a) * 6.4); pos.y = Math.max(pos.y, g(pos.x, pos.z, 0.7)); camera.position.copy(pos); look.set(P.x, P.y + 0.7, P.z); f = 46;
       } else if (inside || mode === 'hood') {

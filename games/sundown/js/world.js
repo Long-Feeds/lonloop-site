@@ -1,12 +1,11 @@
-// 落日狂飙 — 鸣沙岛：地形、道路、城镇、植被、可破坏物、坡道
+// 落日狂飙 — 世界：道路、地形、建筑、植被、可破坏物、坡道。地图有两张：鸣沙岛（虚构）和早住村（真实地理，见 taihe.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=9948eb16';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=cf9ec028';
+import { TAIHE } from './taihe.js?v=cf9ec028';
+import { groundMaterial, createForest, createGrass } from './nature.js?v=cf9ec028';
 
-export const HALF = 1300;
-const SEG = 360;
-const CELL = (HALF * 2) / SEG;
-export const TOWN = { x: 300, z: 330, hw: 190, hh: 140, y: 12 };
-export const DESERT = { x: -470, z: 430, r: 250 };
+const ISLE_TOWN = { x: 300, z: 330, hw: 190, hh: 140, y: 12 };
+const ISLE_DESERT = { x: -470, z: 430, r: 250 };
 const ROAD_CELL = 20;
 
 const N = makeNoise(20261221);
@@ -15,10 +14,10 @@ function islandR(a) {
   return 1000 + 110 * N.n2(Math.cos(a) * 1.4 + 5, Math.sin(a) * 1.4 + 5) + 45 * N.n2(Math.cos(a) * 3.1 - 2, Math.sin(a) * 3.1 + 8);
 }
 function townMask(x, z) {
-  const dx = Math.max(0, Math.abs(x - TOWN.x) - TOWN.hw - 24), dz = Math.max(0, Math.abs(z - TOWN.z) - TOWN.hh - 24);
+  const dx = Math.max(0, Math.abs(x - ISLE_TOWN.x) - ISLE_TOWN.hw - 24), dz = Math.max(0, Math.abs(z - ISLE_TOWN.z) - ISLE_TOWN.hh - 24);
   return smoothstep(110, 0, Math.hypot(dx, dz));
 }
-function desertMask(x, z) { return smoothstep(DESERT.r + 130, DESERT.r - 40, Math.hypot(x - DESERT.x, z - DESERT.z)); }
+function desertMask(x, z) { return smoothstep(ISLE_DESERT.r + 130, ISLE_DESERT.r - 40, Math.hypot(x - ISLE_DESERT.x, z - ISLE_DESERT.z)); }
 
 function rawHeight(x, z) {
   const d = Math.hypot(x, z), a = Math.atan2(z, x);
@@ -30,7 +29,7 @@ function rawHeight(x, z) {
   h += mw * N.ridge(x * 0.0016 + 3, z * 0.0016 + 9, 5) * 230;
   const dw = desertMask(x, z) * land;
   h = lerp(h, 5 + 2.5 * N.fbm(x * 0.012, z * 0.012, 2) + 1.5, dw);
-  h = lerp(h, TOWN.y, townMask(x, z));
+  h = lerp(h, ISLE_TOWN.y, townMask(x, z));
   return h;
 }
 
@@ -101,45 +100,8 @@ function boxBlur(arr, radius, closed, passes) {
   return a;
 }
 
-// ---------- textures ----------
-function roadTexture(kind) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = kind === 'town' ? '#5c5f66' : '#55585e'; g.fillRect(0, 0, 128, 256);
-  const r = rng(kind === 'town' ? 7 : 3);
-  for (let i = 0; i < 2600; i++) { const v = 70 + r() * 45 | 0; g.fillStyle = `rgba(${v},${v},${v + 4},.5)`; g.fillRect(r() * 128, r() * 256, 1.5, 1.5); }
-  g.fillStyle = '#e8e8e2'; g.fillRect(5, 0, 4, 256); g.fillRect(119, 0, 4, 256);
-  if (kind === 'town') { g.fillStyle = '#f0f0ea'; g.fillRect(62, 0, 4, 120); }
-  else if (kind === 'pass') { g.fillStyle = '#f2c230'; g.fillRect(59, 0, 3, 256); g.fillRect(66, 0, 3, 256); }
-  else { g.fillStyle = '#f2c230'; g.fillRect(62, 0, 4, 150); }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-function windowTextures() {
-  const mk = (lit) => {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-    const g = c.getContext('2d');
-    g.fillStyle = lit ? '#000' : '#fff'; g.fillRect(0, 0, 128, 128);
-    const r = rng(lit ? 11 : 11);
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      const on = r() < 0.55;
-      if (lit) g.fillStyle = on ? `hsl(${38 + r() * 14},90%,${60 + r() * 20}%)` : '#000';
-      else g.fillStyle = '#5d6a7c';
-      g.fillRect(x * 32 + 7, y * 32 + 8, 18, 16);
-    }
-    if (!lit) { g.fillStyle = '#d8d2c6'; g.fillRect(0, 0, 128, 3); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
-  };
-  return { base: mk(false), lit: mk(true) };
-}
 
-// ===================================================================
-export function buildWorld(scene, quality) {
-  const W = { roads: [], ramps: [], lampMats: [], windowMat: null };
-  const R = rng(4242);
-
-  // ---------- roads (2D first) ----------
+function isleDefs() {
   const coastCtrl = [];
   for (let k = 0; k < 22; k++) {
     const a = (k / 22) * Math.PI * 2;
@@ -148,23 +110,103 @@ export function buildWorld(scene, quality) {
   }
   const defs = [];
   defs.push({ name: '环岛海岸公路', kind: 'coast', closed: true, width: 16, ctrl: coastCtrl, spacing: 3 });
-  defs.push({ name: '港湾镇环路', kind: 'town', closed: true, width: 14, ctrl: roundedRect(TOWN.x, TOWN.z, TOWN.hw, TOWN.hh, 46), spacing: 3, flat: TOWN.y });
-  defs.push({ name: '中央大街', kind: 'town', closed: false, width: 13, ctrl: [[TOWN.x, TOWN.z - TOWN.hh], [TOWN.x, TOWN.z + TOWN.hh]], spacing: 3, flat: TOWN.y });
-  defs.push({ name: '灯塔路', kind: 'town', closed: false, width: 13, ctrl: [[TOWN.x - TOWN.hw, TOWN.z], [TOWN.x + TOWN.hw, TOWN.z]], spacing: 3, flat: TOWN.y });
+  defs.push({ name: '港湾镇环路', kind: 'town', closed: true, width: 14, ctrl: roundedRect(ISLE_TOWN.x, ISLE_TOWN.z, ISLE_TOWN.hw, ISLE_TOWN.hh, 46), spacing: 3, flat: ISLE_TOWN.y });
+  defs.push({ name: '中央大街', kind: 'town', closed: false, width: 13, ctrl: [[ISLE_TOWN.x, ISLE_TOWN.z - ISLE_TOWN.hh], [ISLE_TOWN.x, ISLE_TOWN.z + ISLE_TOWN.hh]], spacing: 3, flat: ISLE_TOWN.y });
+  defs.push({ name: '灯塔路', kind: 'town', closed: false, width: 13, ctrl: [[ISLE_TOWN.x - ISLE_TOWN.hw, ISLE_TOWN.z], [ISLE_TOWN.x + ISLE_TOWN.hw, ISLE_TOWN.z]], spacing: 3, flat: ISLE_TOWN.y });
   const coastAt = (ang) => { const r = islandR(ang) * 0.83; return [Math.cos(ang) * r, Math.sin(ang) * r]; };
   defs.push({ name: '雪松岭山道', kind: 'pass', closed: false, width: 12, spacing: 3, hostStart: 0, hostEnd: 0,
     ctrl: [coastAt(-2.55), [-560, -430], [-400, -470], [-300, -600], [-150, -520], [-40, -650], [90, -560], [210, -640], [360, -520], [470, -470], coastAt(-0.62)] });
   defs.push({ name: '嘉年华大道', kind: 'coast', closed: false, width: 14, spacing: 3, hostStart: 1, hostEnd: 0,
-    ctrl: [[TOWN.x, TOWN.z + TOWN.hh], [TOWN.x, TOWN.z + TOWN.hh + 90], [TOWN.x + 30, TOWN.z + TOWN.hh + 200], coastAt(1.12)] });
+    ctrl: [[ISLE_TOWN.x, ISLE_TOWN.z + ISLE_TOWN.hh], [ISLE_TOWN.x, ISLE_TOWN.z + ISLE_TOWN.hh + 90], [ISLE_TOWN.x + 30, ISLE_TOWN.z + ISLE_TOWN.hh + 200], coastAt(1.12)] });
   defs.push({ name: '盐滩公路', kind: 'coast', closed: false, width: 14, spacing: 3, hostStart: 1, hostEnd: 0,
-    ctrl: [[TOWN.x - TOWN.hw, TOWN.z], [TOWN.x - TOWN.hw - 90, TOWN.z - 10], [-20, 260], [-250, 220], [-520, 170], coastAt(2.85)] });
+    ctrl: [[ISLE_TOWN.x - ISLE_TOWN.hw, ISLE_TOWN.z], [ISLE_TOWN.x - ISLE_TOWN.hw - 90, ISLE_TOWN.z - 10], [-20, 260], [-250, 220], [-520, 170], coastAt(2.85)] });
   defs.push({ name: '松林北路', kind: 'coast', closed: false, width: 13, spacing: 3, hostStart: 1, hostEnd: 4,
-    ctrl: [[TOWN.x, TOWN.z - TOWN.hh], [TOWN.x - 6, TOWN.z - TOWN.hh - 90], [250, 30], [180, -160], [150, -330], [110, -470]] });
+    ctrl: [[ISLE_TOWN.x, ISLE_TOWN.z - ISLE_TOWN.hh], [ISLE_TOWN.x - 6, ISLE_TOWN.z - ISLE_TOWN.hh - 90], [250, 30], [180, -160], [150, -330], [110, -470]] });
   defs.push({ name: '东岬路', kind: 'coast', closed: false, width: 13, spacing: 3, hostStart: 1, hostEnd: 0,
-    ctrl: [[TOWN.x + TOWN.hw, TOWN.z], [TOWN.x + TOWN.hw + 90, TOWN.z + 6], coastAt(0.42)] });
+    ctrl: [[ISLE_TOWN.x + ISLE_TOWN.hw, ISLE_TOWN.z], [ISLE_TOWN.x + ISLE_TOWN.hw + 90, ISLE_TOWN.z + 6], coastAt(0.42)] });
 
+  return defs;
+}
+function isleColor(x, z, h, slope, nz, c) {
+  const dw = desertMask(x, z), tw = townMask(x, z);
+  if (h < 0.5) return c.setRGB(0.55, 0.5, 0.36).lerp(T1.setRGB(0.18, 0.3, 0.32), smoothstep(0.5, -8, h));
+  if (h < 3.2) return c.setRGB(0.8, 0.71, 0.5);
+  c.setRGB(0.25 + nz * 0.07, 0.37 + nz * 0.07, 0.15);
+  if (h > 60) c.lerp(T1.setRGB(0.2, 0.3, 0.17), smoothstep(60, 110, h));
+  if (slope > 0.5 || h > 130) c.lerp(T1.setRGB(0.42, 0.39, 0.36), Math.max(smoothstep(0.5, 0.85, slope), smoothstep(130, 160, h)));
+  if (h > 165) c.lerp(T1.setRGB(0.95, 0.96, 0.98), smoothstep(165, 185, h));
+  c.lerp(T1.setRGB(0.8 + nz * 0.05, 0.66 + nz * 0.05, 0.45), dw); return c.lerp(T1.setRGB(0.45, 0.45, 0.43), smoothstep(0.35, 0.8, tw));
+}
+const T1 = new THREE.Color();
+const ISLE = {
+  id: 'isle', name: '鸣沙岛', areas: [['港湾镇', 300, 330], ['雪松岭', -60, -640], ['盐滩', -470, 470], ['落日嘉年华', 330, 600]], half: 1300, seg: 360, town: ISLE_TOWN, desert: ISLE_DESERT, sea: true, rawHeight, get defs() { return isleDefs(); }, color: isleColor, minRoad: 3.2,
+  treeStep: 14,
+  treeAt(x, z, R, N) { const h = rawHeight(x, z); if (h < 3.5 || h > 160 || townMask(x, z) > 0.05 || Math.hypot(x, z) > 1150) return null; if (desertMask(x, z) > 0.4) return R() < 0.012 ? ['palm', 0.8 + R() * 0.4] : null; const d = N.fbm(x * 0.006 + 40, z * 0.006, 3); if (R() > (d < -0.12 ? 0.05 : 0.5)) return null; const s = 0.75 + R() * 0.6; return h < 9 && Math.hypot(x, z) > 650 ? ['palm', s] : h > 45 || z < -250 ? ['pine', s * 1.1] : [R() < 0.08 ? 'bamboo' : 'broad', s]; },
+  shoulder: (x, z) => (townMask(x, z) > 0.5 ? null : 'rgba(118,100,74,.8)'),
+  grass: (x, z, h) => (h > 4 && h < 120 && desertMask(x, z) < 0.3 && townMask(x, z) < 0.3 ? 1 : 0),
+};
+
+/** 当前地图：网址 ?map= 优先，其次是上次的选择 */
+export const MAPS = { isle: ISLE, taihe: TAIHE };
+const pick = (() => { try { return new URLSearchParams(location.search).get('map') || JSON.parse(localStorage.getItem('sundown-save-v1') || '{}').map; } catch (_) { return null; } })();
+export const M = MAPS[pick] || ISLE;
+export const HALF = M.half, TOWN = M.town, DESERT = M.desert;
+const SEG = M.seg, CELL = (HALF * 2) / SEG;
+
+/** 折线 → 等距点，再按 round 个点的窗口磨圆拐角 */
+function smoothLine(P, closed, step, round) {
+  const L = closed ? P.concat([P[0]]) : P, out = [L[0].slice()]; let acc = 0;
+  for (let i = 1; i < L.length; i++) { let [ax, az] = L[i - 1]; const [bx, bz] = L[i]; let d = Math.hypot(bx - ax, bz - az); while (acc + d >= step) { const k = (step - acc) / d; ax += (bx - ax) * k; az += (bz - az) * k; out.push([ax, az]); d = Math.hypot(bx - ax, bz - az); acc = 0; } acc += d; }
+  if (closed && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < step * 0.5) out.pop();
+  const n = out.length; let a = out;
+  for (let p = 0; p < 3; p++) a = a.map((_, i) => { let x = 0, z = 0; const r = closed ? round : Math.min(round, i, n - 1 - i); for (let k = -r; k <= r; k++) { const q = a[(i + k + n) % n]; x += q[0]; z += q[1]; } return [x / (2 * r + 1), z / (2 * r + 1)]; });
+  return a;
+}
+
+// ---------- textures ----------
+const ROAD_LEN = 28; // 一张路面贴图对应的长度（米）
+function roadTexture(kind) {
+  const W0 = kind === 'expwy' ? 512 : 256, H0 = 512, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'), r = rng(kind.length * 7 + 3), slab = kind === 'village';
+  g.fillStyle = slab ? '#a39f95' : { town: '#4d4a45', pass: '#545049', county: '#5b574e' }[kind] || '#494640'; g.fillRect(0, 0, W0, H0);
+  for (let i = 0; i < 9000; i++) { const v = (slab ? 120 : 50) + r() * 70 | 0; g.fillStyle = `rgba(${v + 3},${v},${v - 5},.34)`; g.fillRect(r() * W0, r() * H0, 1 + r() * 1.4, 1 + r() * 1.4); }
+  const lanes = kind === 'expwy' ? [0.11, 0.235, 0.36, 0.64, 0.765, 0.89] : slab ? [0.5] : [0.27, 0.73];
+  if (!slab) for (const l of lanes) for (const o of [-0.045, 0.045]) { const w = W0 * (kind === 'expwy' ? 0.03 : 0.07), x = (l + o * (kind === 'expwy' ? 0.55 : 1.5)) * W0, q = g.createLinearGradient(x - w, 0, x + w, 0); q.addColorStop(0, 'rgba(20,20,24,0)'); q.addColorStop(0.5, 'rgba(20,20,24,.3)'); q.addColorStop(1, 'rgba(20,20,24,0)'); g.fillStyle = q; g.fillRect(x - w, 0, w * 2, H0); }
+  if (slab) { g.fillStyle = 'rgba(60,58,52,.55)'; for (let y = 0; y < H0; y += H0 / 7) g.fillRect(0, y, W0, 1.6); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(110,92,66,${0.05 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * W0, r() * H0, 10 + r() * 34, 6 + r() * 22, r() * 3, 0, 7); g.fill(); } }
+  g.strokeStyle = 'rgba(30,28,26,.3)'; g.lineWidth = 0.6; for (let i = 0; i < (kind === 'expwy' ? 2 : 5); i++) { let x = r() * W0, y = r() * H0; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (r() - 0.5) * 34; y += r() * 26; g.lineTo(x, y); } g.stroke(); }
+  if (!slab && kind !== 'expwy') for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(34,35,40,.42)'; g.fillRect(r() * W0 * 0.8, r() * H0, 20 + r() * 50, 30 + r() * 90); }
+  const line = (x, w, col, y0 = 0, y1 = H0) => { g.fillStyle = col; g.globalAlpha = 0.9; g.fillRect(x * W0 - w / 2, y0, w, y1 - y0); g.globalAlpha = 1; }, wh = '#e6e6e0', ye = '#e0ae2c', dash = (x, w, col) => { line(x, w, col, 0, H0 * 0.2); line(x, w, col, H0 * 0.5, H0 * 0.7); };
+  if (kind === 'expwy') { for (const x of [0.045, 0.422, 0.578, 0.955]) line(x, 5, wh); for (const x of [0.17, 0.298, 0.702, 0.83]) dash(x, 4, wh); g.fillStyle = '#4d5d33'; g.fillRect(0.45 * W0, 0, 0.1 * W0, H0); for (let i = 0; i < 700; i++) { g.fillStyle = `hsl(${80 + r() * 30},${30 + r() * 20}%,${18 + r() * 22}%)`; g.fillRect((0.452 + r() * 0.094) * W0, r() * H0, 3 + r() * 4, 3 + r() * 4); } line(0.447, 5, '#9a9a94'); line(0.553, 5, '#9a9a94'); }
+  else if (!slab) { line(0.045, 6, wh); line(0.955, 6, wh); if (kind === 'town') dash(0.5, 6, wh); else if (kind === 'county') dash(0.5, 6, ye); else if (kind === 'pass' || kind === 'g105') { line(0.483, 4.5, ye); line(0.517, 4.5, ye); } else dash(0.5, 6, ye); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/** 城镇楼房的贴图：upper 是标准层（4×4 格，每格一间），shop 是临街底商（4 间） */
+function windowTextures() {
+  const S = 512, C = S / 4, names = ['便利店', '海鲜大排档', '药 房', '奶茶', '五金建材', '理发', '粮油副食', '修车补胎'], signs = ['#b3261e', '#1f6f43', '#1d4f91', '#c2571a'];
+  const mk = (kind, lit) => {
+    const c = document.createElement('canvas'); c.width = S; c.height = kind === 'shop' ? C * 2 : S; const g = c.getContext('2d'), r = rng(11); g.fillStyle = lit ? '#000' : '#fff'; g.fillRect(0, 0, S, S);
+    const glass = (x, y, w, h, on) => { if (lit) { if (on) { g.fillStyle = `hsl(${36 + r() * 14},85%,${56 + r() * 18}%)`; g.fillRect(x, y, w, h); } return; } const q = g.createLinearGradient(x, y, x + w * 0.6, y + h); q.addColorStop(0, '#8fa9b8'); q.addColorStop(0.45, '#3c4f5e'); q.addColorStop(1, '#5a7180'); g.fillStyle = q; g.fillRect(x, y, w, h); g.fillStyle = `rgba(235,225,205,${r() * 0.55})`; g.fillRect(x, y, w * (0.2 + r() * 0.3), h); };
+    if (kind === 'shop') {
+      for (let i = 0; i < 4; i++) { const x = i * C, y = C, on = r() < 0.75; if (!lit) { g.fillStyle = '#cfcac0'; g.fillRect(x, 0, C, C * 2); } glass(x + 8, 92, C - 16, C * 2 - 96, on); g.fillStyle = lit ? (on ? signs[i] : '#000') : signs[i]; g.fillRect(x + 4, 34, C - 8, 46); g.fillStyle = lit && !on ? '#000' : '#fff3d6'; g.font = '800 27px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(names[i], x + C / 2, 58, C - 18); if (!lit) { g.fillStyle = '#e8e6e0'; g.fillRect(x + C / 2 - 2, 92, 4, C * 2); g.fillRect(x + 8, 92, C - 16, 3); g.fillStyle = '#8d877b'; g.fillRect(x, 0, 6, C * 2); g.fillRect(x, 0, C, 24); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 6, 80, C - 12, 12); } void y; }
+    } else for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const X = x * C, Y = y * C, bal = (x + y * 2) % 4 === 1, on = r() < 0.5;
+      if (!lit) { g.fillStyle = `rgba(90,80,64,${0.03 + r() * 0.06})`; g.fillRect(X, Y, C, C); for (let k = 0; k < 9; k++) { g.fillStyle = `rgba(60,54,44,${r() * 0.07})`; g.fillRect(X + r() * C, Y + r() * 40, 2 + r() * 5, 40 + r() * 80); } g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(X, Y + C - 7, C, 4); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(X, Y + C - 11, C, 4); g.fillStyle = '#f4f2ec'; g.fillRect(X + 18, Y + 20, C - 36, bal ? 84 : 68); }
+      glass(X + 22, Y + 24, C - 44, bal ? 78 : 60, on);
+      if (!lit) { g.fillStyle = '#f4f2ec'; g.fillRect(X + C / 2 - 2, Y + 24, 4, bal ? 78 : 60); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X + 14, Y + (bal ? 104 : 88), C - 28, 4); if (bal) { g.fillStyle = 'rgba(245,244,240,.95)'; g.fillRect(X + 10, Y + 66, C - 20, 5); for (let k = X + 12; k < X + C - 12; k += 8) g.fillRect(k, Y + 66, 2.4, 38); } else if (r() < 0.45) { g.fillStyle = '#dfe1df'; g.fillRect(X + 80, Y + 94, 30, 20); g.fillStyle = '#7b8084'; g.beginPath(); g.arc(X + 92, Y + 104, 7, 0, 7); g.fill(); } }
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  return { upper: [mk('upper'), mk('upper', 1)], shop: [mk('shop'), mk('shop', 1)] };
+}
+
+// ===================================================================
+export function buildWorld(scene, quality) {
+  const W = { roads: [], ramps: [], lampMats: [], windowMat: null, map: M, txt: M.txt || ((s) => s), waterAt: M.waterAt || (() => 0) };
+  const R = rng(4242);
+
+  // ---------- roads (2D first) ----------
+  const defs = M.defs;
   for (const d of defs) {
-    const pts = splinePoints(d.ctrl, d.closed, d.spacing);
+    const pts = d.pts ? smoothLine(d.pts, d.closed, d.spacing, d.round || 5) : splinePoints(d.ctrl, d.closed, d.spacing);
     const n = pts.length;
     const road = { id: W.roads.length, name: d.name, kind: d.kind, closed: d.closed, width: d.width, n,
       x: new Float32Array(n), z: new Float32Array(n), y: new Float32Array(n), dx: new Float32Array(n), dz: new Float32Array(n), cum: new Float32Array(n), def: d };
@@ -211,15 +253,27 @@ export function buildWorld(scene, quality) {
     return { road, i: s, along, side, dist: Math.abs(side), y, dx: road.dx[s], dz: road.dz[s], s: road.cum[s] + along };
   }
   W.roadQuery = roadQuery;
+  /** 立交附近：按车所在高度选上层或下层的路 */
+  function layerQuery(x, z, y) {
+    let top = null; for (const b of W.bridges) { if (Math.abs(b.x - x) > 60 || Math.abs(b.z - z) > 60) continue; for (const r of [b.up, b.lo]) { const q = roadQuery(x, z, 1, r.id); if (q && q.dist < r.width / 2 + 0.6 && q.y < y + 2.6 && (!top || q.y > top.y)) top = q; } if (top) return top; const q = roadQuery(x, z, 1, b.lo.id); return q && q.y < y + 2.6 ? q : undefined; }
+    return undefined;
+  }
 
   // road heights
   for (const road of W.roads) {
     const d = road.def;
     if (d.flat !== undefined) { road.y.fill(d.flat); continue; }
     const raw = new Float32Array(road.n);
-    for (let i = 0; i < road.n; i++) raw[i] = rawHeight(road.x[i], road.z[i]);
+    for (let i = 0; i < road.n; i++) raw[i] = M.rawHeight(road.x[i], road.z[i]);
     let sm = boxBlur(raw, 18, road.closed, 3);
-    for (let i = 0; i < road.n; i++) road.y[i] = Math.max(3.2, sm[i]);
+    for (let i = 0; i < road.n; i++) road.y[i] = Math.max(M.minRoad, sm[i]);
+  }
+  // 立交：上面那条路抬高，过去前后各 170 米缓坡
+  W.bridges = [];
+  for (const up of W.roads) for (const lowId of up.def.over || []) {
+    const lo = W.roads[lowId]; let b = 1e9, bi = 0, bj = 0; for (let i = 0; i < up.n; i++) for (let j = 0; j < lo.n; j += 2) { const d = (up.x[i] - lo.x[j]) ** 2 + (up.z[i] - lo.z[j]) ** 2; if (d < b) { b = d; bi = i; bj = j; } }
+    if (b > 100) continue; const need = lo.y[bj] + 7.4 - up.y[bi]; if (need > 0) for (let i = Math.max(0, bi - 58); i < Math.min(up.n, bi + 59); i++) up.y[i] += need * smoothstep(58, 8, Math.abs(i - bi));
+    const span = Math.ceil((lo.width / 2 + 9) / 3); W.bridges.push({ up, lo, i: bi, j: bj, x: up.x[bi], z: up.z[bi], span });
   }
   // junction blends (hosts resolved after host heights exist)
   for (const road of W.roads) {
@@ -241,20 +295,13 @@ export function buildWorld(scene, quality) {
   // ---------- heightmap ----------
   const NV = SEG + 1;
   const hm = new Float32Array(NV * NV);
-  const roadDistMap = new Float32Array(NV * NV);
-  for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) {
-    const x = -HALF + i * CELL, z = -HALF + j * CELL;
-    let h = rawHeight(x, z);
-    const q = roadQuery(x, z, 2);
-    let rd = 999;
-    if (q) {
-      rd = q.dist;
-      const inner = q.road.width / 2 + 2.5, outer = inner + 24;
-      const target = q.y - 0.3;
-      if (q.dist < outer) h = lerp(h, target, smoothstep(outer, inner, q.dist));
-    }
-    hm[j * NV + i] = h; roadDistMap[j * NV + i] = rd;
-  }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) hm[j * NV + i] = M.rawHeight(-HALF + i * CELL, -HALF + j * CELL);
+  // 路基：每个路点往周围的格点写距离和高度，离路近的地面拉平到路面
+  const rd = new Float32Array(NV * NV).fill(1e9), ry = new Float32Array(NV * NV), rw = new Float32Array(NV * NV), OUT = 24;
+  const splat = (road, i0, i1, force) => { for (let i = i0; i <= i1; i++) { const R0 = road.width / 2 + CELL * 0.85, r = R0 + OUT, a = Math.max(0, Math.ceil((road.x[i] - r + HALF) / CELL)), b = Math.min(SEG, Math.floor((road.x[i] + r + HALF) / CELL)), c = Math.max(0, Math.ceil((road.z[i] - r + HALF) / CELL)), d = Math.min(SEG, Math.floor((road.z[i] + r + HALF) / CELL)); for (let v = c; v <= d; v++) for (let u = a; u <= b; u++) { const k = v * NV + u, e = Math.hypot(-HALF + u * CELL - road.x[i], -HALF + v * CELL - road.z[i]); if (force ? e < R0 + 5 && (rw[k] >= 0 || e < rd[k]) : e < rd[k]) { rd[k] = e; ry[k] = road.y[i]; rw[k] = force ? -R0 - 5 : R0; } } } };
+  for (const road of W.roads) splat(road, 0, road.n - 1);
+  for (const b of W.bridges) splat(b.lo, Math.max(0, b.j - Math.ceil(b.up.width / 6) - 3), Math.min(b.lo.n - 1, b.j + Math.ceil(b.up.width / 6) + 3), true);
+  for (let k = 0; k < hm.length; k++) if (rd[k] < 1e8) { const R0 = Math.abs(rw[k]); hm[k] = lerp(hm[k], ry[k] - 0.3, rw[k] < 0 ? 1 : smoothstep(R0 + OUT, R0, rd[k])); }
   function terrainH(x, z) {
     const fx = clamp((x + HALF) / CELL, 0, SEG - 0.001), fz = clamp((z + HALF) / CELL, 0, SEG - 0.001);
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j;
@@ -269,7 +316,7 @@ export function buildWorld(scene, quality) {
   function addRamp(roadId, s, label) {
     const road = W.roads[roadId];
     const i = Math.round(s / 3) % road.n;
-    const ramp = { x: road.x[i], z: road.z[i], y: road.y[i], dx: road.dx[i], dz: road.dz[i], len: 16, w: 9, h: 3.2, label, road: roadId, i };
+    const la = road.kind === 'expwy' ? 7 : 0, ramp = { x: road.x[i] - road.dz[i] * la, z: road.z[i] + road.dx[i] * la, y: road.y[i], dx: road.dx[i], dz: road.dz[i], len: 16, w: Math.min(9, road.width - 1), h: 3.2, label, road: roadId, i };
     W.ramps.push(ramp);
     return ramp;
   }
@@ -287,64 +334,40 @@ export function buildWorld(scene, quality) {
   }
   W.rampHeight = rampHeight;
 
-  function groundInfo(x, z) {
-    const q = roadQuery(x, z, 1);
+  function groundInfo(x, z, y0) {
+    let q; if (W.bridges.length && y0 !== undefined) q = layerQuery(x, z, y0); if (q === undefined) q = roadQuery(x, z, 1);
     let y, onRoad = false;
     if (q && q.dist < q.road.width / 2 + 0.6) { y = q.y; onRoad = true; }
     else y = terrainH(x, z);
     const r = W.ramps.length ? rampHeight(x, z) : null;
-    if (r) y += r.h;
+    if (r && Math.abs(r.ramp.y - y) < 4) y += r.h;
     return { y, onRoad, q, ramp: r ? r.ramp : null };
   }
   W.groundInfo = groundInfo;
-  W.groundY = (x, z) => groundInfo(x, z).y;
+  W.groundY = (x, z, y0) => groundInfo(x, z, y0).y;
 
-  // ---------- terrain mesh ----------
+  // ---------- 地面：底图画在一张大画布上，网格分块（看不见的块不画） ----------
   {
-    const pos = new Float32Array(NV * NV * 3), col = new Float32Array(NV * NV * 3);
-    const c = new THREE.Color();
-    for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) {
-      const k = j * NV + i, x = -HALF + i * CELL, z = -HALF + j * CELL, h = hm[k];
-      pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
-      const hx = hm[j * NV + Math.min(NV - 1, i + 1)] - hm[j * NV + Math.max(0, i - 1)];
-      const hz = hm[Math.min(NV - 1, j + 1) * NV + i] - hm[Math.max(0, j - 1) * NV + i];
-      const slope = Math.hypot(hx, hz) / (2 * CELL);
-      const nz = N.n2(x * 0.02, z * 0.02) * 0.5 + 0.5;
-      const dw = desertMask(x, z), tw = townMask(x, z);
-      if (h < 0.5) c.setRGB(0.55, 0.5, 0.36).lerp(new THREE.Color(0.18, 0.3, 0.32), smoothstep(0.5, -8, h));
-      else if (h < 3.2) c.setRGB(0.86, 0.78, 0.56);
-      else {
-        c.setRGB(0.32 + nz * 0.1, 0.5 + nz * 0.1, 0.22);
-        if (h > 60) c.lerp(new THREE.Color(0.26, 0.4, 0.24), smoothstep(60, 110, h));
-        if (slope > 0.55 || h > 130) c.lerp(new THREE.Color(0.46, 0.43, 0.4), Math.max(smoothstep(0.55, 0.9, slope), smoothstep(130, 160, h)));
-        if (h > 165) c.lerp(new THREE.Color(0.95, 0.96, 0.98), smoothstep(165, 185, h));
-        c.lerp(new THREE.Color(0.88 + nz * 0.05, 0.74 + nz * 0.05, 0.52), dw);
-        c.lerp(new THREE.Color(0.55, 0.55, 0.53), smoothstep(0.35, 0.8, tw));
-      }
-      const rd = roadDistMap[k];
-      if (rd < 14 && h > 1 && tw < 0.5) c.lerp(new THREE.Color(0.52, 0.45, 0.35), smoothstep(14, 9, rd) * 0.7);
-      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+    const S0 = quality === 'low' ? 384 : 512, S = quality === 'low' ? 1024 : 2048, base = document.createElement('canvas'); base.width = base.height = S0; const bg = base.getContext('2d'), im = bg.createImageData(S0, S0), c = new THREE.Color();
+    for (let y = 0; y < S0; y++) for (let x = 0; x < S0; x++) { const wx = -HALF + (x + 0.5) / S0 * HALF * 2, wz = -HALF + (y + 0.5) / S0 * HALF * 2, h = terrainH(wx, wz), sl = Math.hypot(terrainH(wx + CELL, wz) - h, terrainH(wx, wz + CELL) - h) / CELL; M.color(wx, wz, h, sl, N.n2(wx * 0.02, wz * 0.02) * 0.5 + 0.5, c); const o = (y * S0 + x) * 4; im.data[o] = clamp(c.r, 0, 1) * 255; im.data[o + 1] = clamp(c.g, 0, 1) * 255; im.data[o + 2] = clamp(c.b, 0, 1) * 255; im.data[o + 3] = 255; }
+    bg.putImageData(im, 0, 0);
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(base, 0, 0, S, S); const k = S / (HALF * 2), X = (v) => (v + HALF) * k;
+    M.paint?.(g, X, k, W); // 稻田、村子、红土、果园
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const road of W.roads) { const col = M.shoulder ? M.shoulder(road.x[road.n >> 1], road.z[road.n >> 1], road) : null; if (!col) continue; for (const [w, a] of [[7, 0.35], [3.4, 0.8]]) { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = (road.width + w) * k; g.beginPath(); for (let i = 0; i < road.n; i += 2) i ? g.lineTo(X(road.x[i]), X(road.z[i])) : g.moveTo(X(road.x[i]), X(road.z[i])); if (road.closed) g.closePath(); g.stroke(); } }
+    g.globalAlpha = 1; W.groundCanvas = cv;
+    const mat = groundMaterial(cv, HALF * 2), B = 12, Q = SEG / B, grp = new THREE.Group();
+    for (let bj = 0; bj < B; bj++) for (let bi = 0; bi < B; bi++) {
+      const m = Q + 1, pos = new Float32Array(m * m * 3), nor = new Float32Array(m * m * 3), uv = new Float32Array(m * m * 2), idx = new Uint16Array(Q * Q * 6); let p = 0;
+      for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const u = bi * Q + i, v = bj * Q + j, q = j * m + i, h = hm[v * NV + u], hx = hm[v * NV + Math.min(SEG, u + 1)] - hm[v * NV + Math.max(0, u - 1)], hz = hm[Math.min(SEG, v + 1) * NV + u] - hm[Math.max(0, v - 1) * NV + u], l = Math.hypot(hx, 2 * CELL, hz); pos.set([-HALF + u * CELL, h, -HALF + v * CELL], q * 3); nor.set([-hx / l, 2 * CELL / l, -hz / l], q * 3); uv.set([u / SEG, 1 - v / SEG], q * 2); }
+      for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const a = j * m + i, b = a + 1, cc = a + m, d = cc + 1; idx[p++] = a; idx[p++] = cc; idx[p++] = b; idx[p++] = b; idx[p++] = cc; idx[p++] = d; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1)); const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; grp.add(mesh);
     }
-    const idx = new Uint32Array(SEG * SEG * 6);
-    let p = 0;
-    for (let j = 0; j < SEG; j++) for (let i = 0; i < SEG; i++) {
-      const a = j * NV + i, b = a + 1, cc = a + NV, d = cc + 1;
-      idx[p++] = a; idx[p++] = cc; idx[p++] = b; idx[p++] = b; idx[p++] = cc; idx[p++] = d;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-    W.terrainMesh = mesh;
-    W.terrainColors = col; W.NV = NV;
+    scene.add(grp); W.terrainMesh = grp;
   }
 
   // ---------- sea ----------
-  {
+  if (M.sea) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshStandardMaterial({ color: 0x1b5a80, roughness: 0.18, metalness: 0.15, transparent: true, opacity: 0.88 }));
     sea.rotation.x = -Math.PI / 2; sea.position.y = 0;
     scene.add(sea); W.sea = sea;
@@ -364,26 +387,40 @@ export function buildWorld(scene, quality) {
       const y = road.y[i] + 0.04;
       pos.set([road.x[i] + lx * hw, y, road.z[i] + lz * hw, road.x[i] - lx * hw, y, road.z[i] - lz * hw], k * 6);
       nor.set([0, 1, 0, 0, 1, 0], k * 6);
-      const v = (k === segs && road.closed ? road.len : road.cum[i]) / 14;
+      const v = (k === segs && road.closed ? road.len : road.cum[i]) / ROAD_LEN;
       uv.set([0, v, 1, v], k * 4);
     }
     const idx = [];
-    for (let k = 0; k < segs; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const hosts = [road.def.hostStart, road.def.hostEnd].filter((v) => v !== undefined).map((v) => W.roads[v]); // 接进别的路时不盖住人家的路面
+    const hid = (k) => hosts.some((o) => { const q = roadQuery(road.x[k % n], road.z[k % n], 2, o.id); return q && q.dist < o.width / 2 - 1.6; });
+    for (let k = 0; k < segs; k++) { if (hosts.length && !M.sea && (hid(k) && hid(k + 1))) continue; const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(idx);
     // winding check: flip if facing down
-    const mat = new THREE.MeshLambertMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: -2 - ri, polygonOffsetUnits: -4 - ri * 2, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: kind === 'village' ? 0.95 : 0.86, metalness: 0, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2 - ri, polygonOffsetUnits: -4 - ri * 2, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     scene.add(mesh);
   });
 
+  // ---------- 立交桥：桥面板、护栏、桥墩、桥头挡墙 ----------
+  if (W.bridges.length) {
+    const con = new THREE.MeshLambertMaterial({ color: 0xa9a79f }), rail = new THREE.MeshLambertMaterial({ color: 0xc9ccce }), list = [];
+    const box = (x, y, z, a, sx, sy, sz, m) => { const q = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); q.position.set(x, y, z); q.rotation.y = a; q.castShadow = q.receiveShadow = true; list.push(q); };
+    for (const b of W.bridges) {
+      const R0 = b.up, hw = R0.width / 2; for (let i = b.i - b.span; i < b.i + b.span; i++) { if (i < 0 || i >= R0.n) continue; const a = Math.atan2(R0.dx[i], R0.dz[i]), nx = -R0.dz[i], nz = R0.dx[i]; box(R0.x[i], R0.y[i] - 0.75, R0.z[i], a, R0.width + 0.8, 1.4, 3.15, con); for (const sd of [-1, 1]) box(R0.x[i] + nx * (hw + 0.2) * sd, R0.y[i] + 0.45, R0.z[i] + nz * (hw + 0.2) * sd, a, 0.3, 0.9, 3.15, rail); }
+      for (const o of [-b.span, b.span]) { const i = clamp(b.i + o, 0, R0.n - 1), y0 = b.lo.y[b.j] - 1; box(R0.x[i], (R0.y[i] - 0.4 + y0) / 2, R0.z[i], Math.atan2(R0.dx[i], R0.dz[i]), R0.width + 0.8, R0.y[i] - 0.4 - y0, 2, con); }
+      if (b.lo.width > 11) continue; // 窄路不立中墩
+    }
+    list.forEach((m) => scene.add(m));
+  }
+
   // ---------- static colliders ----------
-  const SC = 24, shash = new Map();
+  const SC = 24, shash = new Map(), lazy = new Map(); // lazy：树太多，开到附近才登记碰撞
   function addCollider(o) {
     const r = o.r || Math.max(o.hx, o.hz) * 1.5;
     for (let cx = Math.floor((o.x - r) / SC); cx <= Math.floor((o.x + r) / SC); cx++)
@@ -412,7 +449,8 @@ export function buildWorld(scene, quality) {
   };
   W.collide = function (x, z, rad, out) {
     out.length = 0;
-    const a = shash.get(hk(Math.floor(x / SC), Math.floor(z / SC)));
+    const key = hk(Math.floor(x / SC), Math.floor(z / SC)), lz0 = lazy.get(key); if (lz0) { lazy.delete(key); lz0.forEach((f) => f()); }
+    const a = shash.get(key);
     if (!a) return out;
     for (const o of a) {
       if (o.gone) continue;
@@ -420,6 +458,11 @@ export function buildWorld(scene, quality) {
         const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = rad + o.r;
         if (d < m && d > 1e-4) out.push({ nx: dx / d, nz: dz / d, pen: m - d, o });
       } else {
+        if (o.a) { // 转过角度的房子：换到它自己的坐标里算
+          const cs = Math.cos(o.a), sn = Math.sin(o.a), rx = x - o.x, rz = z - o.z, lx = rx * cs - rz * sn, lz = rx * sn + rz * cs, qx = clamp(lx, -o.hx, o.hx), qz = clamp(lz, -o.hz, o.hz); let ex = lx - qx, ez = lz - qz, d = Math.hypot(ex, ez), pen = rad - d; if (d >= rad) continue;
+          if (d < 1e-4) { const px = o.hx - Math.abs(lx), pz = o.hz - Math.abs(lz); if (px < pz) { ex = Math.sign(lx) || 1; ez = 0; pen = px + rad; } else { ex = 0; ez = Math.sign(lz) || 1; pen = pz + rad; } d = 1; }
+          ex /= d; ez /= d; out.push({ nx: ex * cs + ez * sn, nz: -ex * sn + ez * cs, pen, o }); continue;
+        }
         const px = clamp(x, o.x - o.hx, o.x + o.hx), pz = clamp(z, o.z - o.hz, o.z + o.hz);
         const dx = x - px, dz = z - pz, d = Math.hypot(dx, dz);
         if (d < rad) {
@@ -436,30 +479,25 @@ export function buildWorld(scene, quality) {
   const nearRoad = (x, z, m) => { const q = roadQuery(x, z, 2); return q && q.dist < q.road.width / 2 + m; };
 
   // ---------- town buildings ----------
-  const winTex = windowTextures();
-  {
-    const P = [], NRM = [], UV = [], COL = [], IDX = [];
-    const col = new THREE.Color();
-    function addBox(cx, cz, w, d, h, y0, tint) {
-      const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, y1 = y0 + h;
-      const floors = Math.max(1, Math.round(h / 4.2)), cols = (len) => Math.max(1, Math.round(len / 5));
-      const faces = [
-        [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], cols(w)],
-        [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], cols(w)],
-        [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], cols(d)],
-        [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], cols(d)],
-      ];
-      for (const f of faces) {
-        const base = P.length / 3;
-        for (let k = 0; k < 4; k++) { P.push(...f[k]); NRM.push(...f[4]); COL.push(tint.r, tint.g, tint.b); }
-        const u = f[5] / 4, v = floors / 4;
-        UV.push(0, 0, u, 0, u, v, 0, v);
-        IDX.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  W.windowMat = new THREE.MeshLambertMaterial();
+  if (M.sea) {
+    const winTex = windowTextures(), buf = () => ({ P: [], N: [], U: [], C: [], I: [] }), up = buf(), shop = buf(), plain = buf(), col = new THREE.Color();
+    const quad = (b, p, n, u, v, t, k = 1) => { const o = b.P.length / 3; for (let i = 0; i < 4; i++) { b.P.push(...p[i]); b.N.push(...n); b.C.push(t.r * k, t.g * k, t.b * k); } b.U.push(0, 0, u, 0, u, v, 0, v); b.I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+    const walls = (b, x0, x1, z0, z1, y0, y1, uv, t, k) => { for (const [p, q, n, l] of [[[x0, z1], [x1, z1], [0, 0, 1], x1 - x0], [[x1, z0], [x0, z0], [0, 0, -1], x1 - x0], [[x1, z1], [x1, z0], [1, 0, 0], z1 - z0], [[x0, z0], [x0, z1], [-1, 0, 0], z1 - z0]]) { const [u, v] = uv(l); quad(b, [[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], n, u, v, t, k); } };
+    const top = (x0, x1, z0, z1, y, t, k) => quad(plain, [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], [0, 1, 0], 1, 1, t, k), white = new THREE.Color(1, 1, 1), grey = new THREE.Color(0.62, 0.61, 0.58);
+    /** 一栋楼：底商（town 才有）+ 标准层 + 女儿墙 + 屋顶机房和水箱；小房子是坡屋顶 */
+    function addBox(cx, cz, w, d, h, y0, tint, town) {
+      const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, one = () => [0, 0]; let y = y0; const cols = (l) => Math.max(1, Math.round(l / 4.6)) / 4;
+      if (town) { walls(shop, x0, x1, z0, z1, y, y + 4.6, (l) => [Math.max(1, Math.round(l / 5.5)) / 4, 1], white); y += 4.6; walls(plain, x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, y - 0.25, y + 0.15, one, tint, 0.8); top(x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, y + 0.15, tint, 0.8); }
+      const fl = Math.max(1, Math.round((y0 + h - y) / 3.5)), y1 = y + fl * 3.5; walls(up, x0, x1, z0, z1, y, y1, (l) => [cols(l), fl / 4], tint);
+      if (town) {
+        walls(plain, x0 - 0.15, x1 + 0.15, z0 - 0.15, z1 + 0.15, y1, y1 + 1.1, one, tint, 0.9); walls(plain, x1 - 0.2, x0 + 0.2, z1 - 0.2, z0 + 0.2, y1 + 0.1, y1 + 1.1, one, tint, 0.6); top(x0, x1, z0, z1, y1 + 0.1, grey); const rw = Math.min(6, w * 0.35), rx = x0 + 2 + R() * Math.max(0.1, w - rw - 4), rz = z0 + 2 + R() * Math.max(0.1, d - 8);
+        walls(plain, rx, rx + rw, rz, rz + 5, y1 + 0.1, y1 + 3.2, one, tint, 0.82); top(rx, rx + rw, rz, rz + 5, y1 + 3.2, grey, 1.1); if (R() < 0.6) { const tx = x1 - 3.4, tz = z1 - 3.6; walls(plain, tx, tx + 2, tz, tz + 2, y1 + 0.8, y1 + 2.8, one, new THREE.Color(0.55, 0.66, 0.72)); top(tx, tx + 2, tz, tz + 2, y1 + 2.8, new THREE.Color(0.6, 0.7, 0.75)); }
+      } else {
+        const o = 0.6, rh = d * 0.26, rc = new THREE.Color(...[[0.3, 0.09, 0.055], [0.11, 0.12, 0.14], [0.22, 0.12, 0.075]][R() * 3 | 0]), ln = Math.hypot(rh, d / 2), ny = d / 2 / ln, nz = rh / ln;
+        quad(plain, [[x0 - o, y1 - 0.2, z1 + o], [x1 + o, y1 - 0.2, z1 + o], [x1 + o, y1 + rh, cz], [x0 - o, y1 + rh, cz]], [0, ny, nz], 1, 1, rc); quad(plain, [[x1 + o, y1 - 0.2, z0 - o], [x0 - o, y1 - 0.2, z0 - o], [x0 - o, y1 + rh, cz], [x1 + o, y1 + rh, cz]], [0, ny, -nz], 1, 1, rc);
+        for (const [x, q] of [[x1, 1], [x0, -1]]) { const k = plain.P.length / 3; plain.P.push(x, y1, q > 0 ? z1 : z0, x, y1, q > 0 ? z0 : z1, x, y1 + rh * 0.97, cz); for (let i = 0; i < 3; i++) { plain.N.push(q, 0, 0); plain.C.push(tint.r * 0.9, tint.g * 0.9, tint.b * 0.9); plain.U.push(0, 0); } plain.I.push(k, k + 1, k + 2); }
       }
-      const base = P.length / 3;
-      P.push(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
-      for (let k = 0; k < 4; k++) { NRM.push(0, 1, 0); COL.push(tint.r * 0.6, tint.g * 0.6, tint.b * 0.6); UV.push(0.01, 0.995); }
-      IDX.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
     const blocks = [
       [TOWN.x - TOWN.hw, TOWN.x, TOWN.z - TOWN.hh, TOWN.z], [TOWN.x, TOWN.x + TOWN.hw, TOWN.z - TOWN.hh, TOWN.z],
@@ -479,7 +517,7 @@ export function buildWorld(scene, quality) {
         const h = 9 + R() * 18 + Math.max(0, centrality) * R() * 55;
         const pc = palette[(R() * palette.length) | 0];
         col.setRGB(pc[0], pc[1], pc[2]);
-        addBox(cx, cz, w, d, h, TOWN.y - 0.5, col);
+        addBox(cx, cz, w, d, h, TOWN.y - 0.5, col, true);
         addCollider({ x: cx, z: cz, hx: w / 2, hz: d / 2, kind: 'building' });
       }
     }
@@ -497,81 +535,32 @@ export function buildWorld(scene, quality) {
       addCollider({ x, z, hx: w / 2, hz: d / 2, kind: 'building' });
       houses++;
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(NRM, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(COL, 3));
-    geo.setIndex(IDX);
-    const mat = new THREE.MeshLambertMaterial({ map: winTex.base, vertexColors: true, emissiveMap: winTex.lit, emissive: 0xffffff, emissiveIntensity: 0 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    scene.add(mesh);
-    W.windowMat = mat;
+    const mats = [[up, winTex.upper], [shop, winTex.shop], [plain, null]].map(([b, t]) => {
+      const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', b.P, 3], ['normal', b.N, 3], ['uv', b.U, 2], ['color', b.C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(b.I);
+      const m = new THREE.MeshLambertMaterial(t ? { map: t[0], vertexColors: true, emissiveMap: t[1], emissive: 0xffffff, emissiveIntensity: 0 } : { vertexColors: true }), o = new THREE.Mesh(g, m); o.castShadow = quality !== 'low'; o.receiveShadow = true; scene.add(o); return m; });
+    W.windowMat = { set emissiveIntensity(v) { mats[0].emissiveIntensity = mats[1].emissiveIntensity = v; } };
   }
 
-  // ---------- trees ----------
+  // ---------- 树林与草 ----------
   {
-    const isMobile = quality === 'low';
-    const target = isMobile ? 1700 : 3600;
-    const pine = [], round = [], palm = [];
-    for (let t = 0; t < target * 6 && pine.length + round.length + palm.length < target; t++) {
-      const x = (R() * 2 - 1) * 1150, z = (R() * 2 - 1) * 1150;
-      const h = terrainH(x, z);
-      if (h < 3.5 || h > 160) continue;
-      if (townMask(x, z) > 0.05) continue;
-      const dw = desertMask(x, z);
-      if (dw > 0.4 && R() > 0.04) continue;
-      const dens = N.fbm(x * 0.006 + 40, z * 0.006, 3);
-      if (dens < -0.15 && R() > 0.15) continue;
-      const q = roadQuery(x, z, 2);
-      if (q && q.dist < q.road.width / 2 + 5) continue;
-      const hx = terrainH(x + 4, z) - h, hz = terrainH(x, z + 4) - h;
-      if (Math.hypot(hx, hz) / 4 > 0.8) continue;
-      const s = 0.75 + R() * 0.7;
-      const T = [x, h, z, s, R() * 6.28, fellable(x, h, z, 'tree', 0.7 * s, { min: 6, loss: 0.13 * s, c: 2.6 * s, lie: 0.9 * s })];
-      if (h < 9 && Math.hypot(x, z) > 650) palm.push(T);
-      else if (h > 45 || z < -250) pine.push(T);
-      else round.push(T);
+    const low = quality === 'low', F = (W.forest = createForest(scene, quality, HALF)), step = (M.treeStep || 13) * (low ? 1.45 : 1), span = HALF - 60;
+    for (let gx = -span; gx < span; gx += step) for (let gz = -span; gz < span; gz += step) {
+      const x = gx + R() * step, z = gz + R() * step, t = M.treeAt(x, z, R, N, W); if (!t) continue; const h = terrainH(x, z), q = roadQuery(x, z, 2); if (q && q.dist < q.road.width / 2 + 5) continue;
+      if (Math.hypot(terrainH(x + 4, z) - h, terrainH(x, z + 4) - h) / 4 > 0.95) continue; if (M.sea && (h < 3.5 || h > 165)) continue;
+      F.add(t[0], x, h, z, t[1], R() * 6.28, R());
     }
-    const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
-    const c = new THREE.Color();
-    function inst(geo, mat, list, sx, sy, oy, tintFn) {
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach((t, i) => {
-        e.set(0, t[4], 0); q4.setFromEuler(e); sv.set(t[3] * sx, t[3] * sy, t[3] * sx); pv.set(t[0], t[1] + oy * t[3], t[2]);
-        m4.compose(pv, q4, sv); im.setMatrixAt(i, m4);
-        if (tintFn) { tintFn(c, i); im.setColorAt(i, c); }
-      });
-      list.forEach((t, i) => part(t[5], im, i));
-      im.castShadow = !isMobile; im.receiveShadow = false;
-      scene.add(im); return im;
-    }
-    const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a33, flatShading: true });
-    const leafMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
-    const trunk = new THREE.CylinderGeometry(0.25, 0.4, 1, 5); trunk.translate(0, 0.5, 0);
-    inst(trunk, trunkMat, pine.concat(round), 1, 3, -0.3);
-    const cone = new THREE.ConeGeometry(2.4, 7, 6); cone.translate(0, 6, 0);
-    inst(cone, leafMat, pine, 1, 1, 0, (cc) => cc.setRGB(0.16 + R() * 0.06, 0.34 + R() * 0.08, 0.2));
-    const ball = new THREE.IcosahedronGeometry(2.8, 0); ball.translate(0, 4.6, 0);
-    inst(ball, leafMat, round, 1, 1, 0, (cc) => cc.setHSL(0.22 + R() * 0.08, 0.5, 0.32 + R() * 0.1));
-    const ptrunk = new THREE.CylinderGeometry(0.18, 0.3, 8, 5); ptrunk.translate(0, 4, 0);
-    inst(ptrunk, trunkMat, palm, 1, 1, 0);
-    const fronds = new THREE.BufferGeometry();
-    {
-      const g = [];
-      for (let k = 0; k < 7; k++) {
-        const b = new THREE.BoxGeometry(0.9, 0.08, 4.2); b.translate(0, 0, 2.1); b.rotateX(0.35); b.rotateY((k / 7) * Math.PI * 2); b.translate(0, 8, 0);
-        g.push(b);
-      }
-      const merged = mergeGeos(g); fronds.copy(merged);
-    }
-    inst(fronds, leafMat, palm, 1, 1, 0, (cc) => cc.setHSL(0.27, 0.55, 0.3 + R() * 0.08));
-    W.treeCount = pine.length + round.length + palm.length;
+    F.build((v, im, i) => {
+      const [x, y, z, s] = v, r = 0.55 * s, seen = new Set(), reg = () => { if (v[6]) return; v[6] = 1; part(fellable(x, y, z, 'tree', r, { min: 6, loss: 0.13 * s, c: 2.6 * s, lie: 0.9 * s }), im, i); };
+      for (const ax of [-r, r]) for (const az of [-r, r]) { const k = hk(Math.floor((x + ax) / SC), Math.floor((z + az) / SC)); if (seen.has(k)) continue; seen.add(k); const L = lazy.get(k); L ? L.push(reg) : lazy.set(k, [reg]); }
+    });
+    W.treeCount = F.count;
+    const grass = createGrass(scene, quality, (x, z) => { if (Math.abs(x) > HALF - 30 || Math.abs(z) > HALF - 30) return 0; const q = roadQuery(x, z, 1); if (q && q.dist < q.road.width / 2 + 1.3) return 0; return M.grass(x, z, terrainH(x, z)); }, terrainH);
+    W.updateNature = (dt, cx, cz) => { F.update(dt, cx, cz); grass.update(cx, cz); };
   }
+  if (M.build) M.build(W, { scene, quality, R, N, terrainH, roadQuery, addCollider, fellable, part, nearRoad, mergeGeos, hk });
 
   // ---------- rocks ----------
-  {
+  if (M.sea) {
     const list = [];
     for (let t = 0; t < 3000 && list.length < 260; t++) {
       const x = (R() * 2 - 1) * 1100, z = -200 - R() * 900;
@@ -588,21 +577,20 @@ export function buildWorld(scene, quality) {
 
   // ---------- roadside posts & lamps ----------
   {
-    const posts = [], lamps = [];
+    const posts = [], lamps = [], blocked = (x, z, own, m) => W.roads.some((r) => { if (r === own) m = Math.min(m, 0.6); const lim = (r.width / 2 + m) ** 2; for (let i = 0; i < r.n; i++) if ((r.x[i] - x) ** 2 + (r.z[i] - z) ** 2 < lim) return true; return false; });
     for (const road of W.roads) {
       if (road.kind === 'town') {
         for (let i = 0; i < road.n; i += 14) for (const sd of [1, -1]) {
           const off = road.width / 2 + 2.2;
           const x = road.x[i] - road.dz[i] * off * sd, z = road.z[i] + road.dx[i] * off * sd;
-          if (nearRoad(x, z, 1.2) && roadQuery(x, z, 1).road !== road) continue;
+          if (blocked(x, z, road, 1.2)) continue;
           lamps.push([x, road.y[i], z, Math.atan2(road.dx[i], road.dz[i]) + (sd > 0 ? Math.PI / 2 : -Math.PI / 2)]);
         }
       } else {
         for (let i = 0; i < road.n; i += 9) for (const sd of [1, -1]) {
           const off = road.width / 2 + 1.4;
           const x = road.x[i] - road.dz[i] * off * sd, z = road.z[i] + road.dx[i] * off * sd;
-          const q = roadQuery(x, z, 1);
-          if (q && q.road !== road && q.dist < q.road.width / 2 + 1) continue;
+          if (blocked(x, z, road, 1)) continue;
           posts.push([x, road.y[i], z]);
         }
       }
@@ -658,6 +646,7 @@ export function buildWorld(scene, quality) {
     // cones around town
     const town = W.roads[1];
     for (let i = 0; i < town.n; i += 70) addRow(town, i, 5, 1, 'cone');
+    for (const [ri, i0] of M.cones || []) addRow(W.roads[ri], i0, 6, 1, 'cone');
     items.forEach((it) => { it.hrot = it.rot; });
     const fenceGeo = mergeGeos([new THREE.BoxGeometry(0.12, 1.0, 0.12).translate(-1.3, 0.5, 0), new THREE.BoxGeometry(0.12, 1.0, 0.12).translate(1.3, 0.5, 0), new THREE.BoxGeometry(2.9, 0.22, 0.06).translate(0, 0.85, 0), new THREE.BoxGeometry(2.9, 0.22, 0.06).translate(0, 0.45, 0)]);
     fenceGeo.rotateY(Math.PI / 2);
@@ -709,10 +698,11 @@ export function buildWorld(scene, quality) {
   // ---------- festival hub ----------
   {
     const road = W.roads[5];
-    const i = 40;
+    const i = (W.hubIdx = M.hubIdx || 40);
     const hx = road.x[i], hz = road.z[i], hy = road.y[i];
     const ang = Math.atan2(road.dx[i], road.dz[i]);
     W.hub = { x: hx, z: hz, y: hy, heading: ang };
+    if (M.sea) {
     const g = new THREE.Group();
     g.position.set(hx, hy, hz); g.rotation.y = ang;
     // giant arch over the road
@@ -734,11 +724,12 @@ export function buildWorld(scene, quality) {
     for (let k = 0; k < 9; k++) {
       const side = k % 2 ? 1 : -1;
       const lx = side * (22 + (k % 3) * 9), lz = -30 + k * 9;
-      const tent = new THREE.Mesh(new THREE.ConeGeometry(4.5, 6, 6), new THREE.MeshLambertMaterial({ color: tentCols[k % tentCols.length], flatShading: true }));
+      const tent = new THREE.Group(), tm = new THREE.MeshLambertMaterial({ color: tentCols[k % tentCols.length], side: THREE.DoubleSide }), wm = new THREE.MeshLambertMaterial({ color: 0xf2efe8, side: THREE.DoubleSide });
+      const canopy = new THREE.Mesh(new THREE.LatheGeometry([[0.05, 3.4], [0.35, 2.3], [1.1, 1.2], [2.6, 0.35], [4.7, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 4).rotateY(Math.PI / 4), k % 3 ? wm : tm), val = new THREE.Mesh(new THREE.CylinderGeometry(4.72, 4.72, 0.6, 4, 1, true).rotateY(Math.PI / 4).translate(0, -0.28, 0), tm), desk = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1, 0.9).translate(0, -2.4, 2.2), tm); canopy.castShadow = val.castShadow = true; tent.add(canopy, val, desk);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 6).translate(a * 3.28, -1.6, b * 3.28), wm); tent.add(p); }
       tent.position.set(lx, 3, lz);
       const wx = hx + Math.cos(ang) * lx + Math.sin(ang) * lz, wz = hz - Math.sin(ang) * lx + Math.cos(ang) * lz;
       tent.position.y = terrainH(wx, wz) - hy + 3;
-      tent.castShadow = true;
       g.add(tent);
       addCollider({ x: wx, z: wz, r: 3.6, kind: 'tent' });
     }
@@ -752,28 +743,20 @@ export function buildWorld(scene, quality) {
       g.add(pole, flag);
     }
     scene.add(g);
+    }
   }
 
   // ---------- minimap base ----------
   {
-    const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d');
-    const img = g.createImageData(S, S);
-    const col = W.terrainColors;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const wx = -HALF + (x / S) * HALF * 2, wz = -HALF + (y / S) * HALF * 2;
-      const i = clamp(Math.round((wx + HALF) / CELL), 0, SEG), j = clamp(Math.round((wz + HALF) / CELL), 0, SEG);
-      const k = j * NV + i, h = hm[k], o = (y * S + x) * 4;
-      if (h < 0.3) { img.data[o] = 22; img.data[o + 1] = 60; img.data[o + 2] = 92; }
-      else { img.data[o] = col[k * 3] * 200; img.data[o + 1] = col[k * 3 + 1] * 200; img.data[o + 2] = col[k * 3 + 2] * 200; }
-      img.data[o + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
+    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(W.groundCanvas, 0, 0, S, S);
+    if (M.sea) { const s0 = 256, t = document.createElement('canvas'); t.width = t.height = s0; const tg = t.getContext('2d'), im = tg.createImageData(s0, s0); for (let y = 0; y < s0; y++) for (let x = 0; x < s0; x++) { const h = terrainH(-HALF + (x + 0.5) / s0 * HALF * 2, -HALF + (y + 0.5) / s0 * HALF * 2), o = (y * s0 + x) * 4; im.data.set([22, 60, 92, clamp((0.8 - h) * 160, 0, 255)], o); } tg.putImageData(im, 0, 0); g.drawImage(t, 0, 0, S, S); }
+    M.mapExtra?.(g, (v) => ((v + HALF) / (HALF * 2)) * S, W);
     g.lineCap = 'round'; g.lineJoin = 'round';
     const toM = (v) => ((v + HALF) / (HALF * 2)) * S;
     for (const pass of [0, 1]) for (const road of W.roads) {
       g.strokeStyle = pass ? (road.kind === 'pass' ? '#ffd27a' : '#f4f1ea') : 'rgba(20,20,30,.7)';
-      g.lineWidth = pass ? 2.2 : 4.4;
+      g.lineWidth = (pass ? 4.4 : 8.8) * (road.kind === 'village' ? 0.55 : road.kind === 'expwy' ? 1.25 : 1) * (M.sea ? 1 : 0.8);
       g.beginPath();
       for (let i = 0; i < road.n; i += 2) { const X = toM(road.x[i]), Y = toM(road.z[i]); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
       if (road.closed) g.closePath();
@@ -782,7 +765,7 @@ export function buildWorld(scene, quality) {
     W.mapCanvas = c; W.mapScale = S / (HALF * 2);
   }
 
-  W.addRamp = addRamp;
+  W.addRamp = addRamp; W.addCollider = addCollider;
   W.rng = R;
   return W;
 }

@@ -1,20 +1,20 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF } from './world.js?v=fbac7599';
-import { createEnv } from './env.js?v=fbac7599';
-import { CARS, buildCar, paintsOf } from './cars.js?v=fbac7599';
-import { Vehicle } from './physics.js?v=fbac7599';
-import { createInput } from './input.js?v=fbac7599';
-import { createAudio } from './audio.js?v=fbac7599';
-import { createTraffic } from './traffic.js?v=fbac7599';
-import { createEvents, routeAt } from './events.js?v=fbac7599';
-import { createSkills } from './skills.js?v=fbac7599';
-import { createHUD, fmtTime } from './hud.js?v=fbac7599';
-import { createCamera, VIEWS } from './camera.js';
-import { MATCH } from './engine.js?v=fbac7599';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=fbac7599';
-import { loadModel } from './carmodel.js?v=fbac7599';
-import { clamp, wrapAngle } from './noise.js?v=fbac7599';
+import { buildWorld, HALF } from './world.js?v=9948eb16';
+import { createEnv } from './env.js?v=9948eb16';
+import { CARS, buildCar, paintsOf } from './cars.js?v=9948eb16';
+import { Vehicle } from './physics.js?v=9948eb16';
+import { createInput } from './input.js?v=9948eb16';
+import { createAudio } from './audio.js?v=9948eb16';
+import { createTraffic } from './traffic.js?v=9948eb16';
+import { createEvents, routeAt } from './events.js?v=9948eb16';
+import { createSkills } from './skills.js?v=9948eb16';
+import { createHUD, fmtTime } from './hud.js?v=9948eb16';
+import { createCamera, VIEWS } from './camera.js?v=9948eb16';
+import { MATCH } from './engine.js?v=9948eb16';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=9948eb16';
+import { loadModel } from './carmodel.js?v=9948eb16';
+import { clamp, wrapAngle } from './noise.js?v=9948eb16';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');

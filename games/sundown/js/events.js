@@ -1,10 +1,10 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=fbac7599';
-import { carContact } from './traffic.js?v=fbac7599';
-import { createMissions } from './missions.js';
-import { splinePoints, DESERT, TOWN } from './world.js?v=fbac7599';
-import { clamp, wrapAngle } from './noise.js?v=fbac7599';
+import { CARS, buildCar } from './cars.js?v=9948eb16';
+import { carContact } from './traffic.js?v=9948eb16';
+import { createMissions } from './missions.js?v=9948eb16';
+import { splinePoints, DESERT, TOWN } from './world.js?v=9948eb16';
+import { clamp, wrapAngle } from './noise.js?v=9948eb16';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
@@ -284,7 +284,7 @@ export function createEvents(scene, world, game) {
       game.traffic.wanted.enabled = true; game.traffic.wanted.noEscape = false;
       game.player.frozen = false;
       this.active = null;
-      if (!silent) game.onEventEnd();
+      game.traffic.focus = false; if (!silent) game.onEventEnd();
     },
     // player's along-route distance (monotone, near last known)
     trackPlayer(player) {

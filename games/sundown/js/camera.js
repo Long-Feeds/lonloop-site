@@ -1,10 +1,10 @@
 // 落日狂飙 — 视角：追尾、低机位、车内、车头、侧拍、俯视、电影机位；追尾类可拖动环视、滚轮拉远近
 import * as THREE from '../vendor/three.module.min.js';
-import { cabin } from './carmodel.js';
-import { clamp, wrapAngle } from './noise.js';
+import { cabin } from './carmodel.js?v=9948eb16';
+import { clamp, wrapAngle } from './noise.js?v=9948eb16';
 
 export const VIEWS = [['near', '近追尾'], ['far', '远追尾'], ['low', '低机位'], ['cockpit', '车内'], ['hood', '车头'], ['side', '侧面跟拍'], ['top', '俯视'], ['cine', '电影机位']];
-const CHASE = { near: { d: 7.4, h: 2.55, l: 1.45, f: 60 }, far: { d: 11.5, h: 4.2, l: 1.8, f: 60 }, low: { d: 5.6, h: 0.95, l: 0.95, f: 70 }, side: { d: 6.6, h: 1.35, l: 0.85, f: 52, yaw: Math.PI / 2 } };
+const CHASE = { near: { d: 6.7, h: 1.72, l: 1.2, f: 58 }, far: { d: 9.8, h: 2.9, l: 1.4, f: 58 }, low: { d: 5.6, h: 0.95, l: 0.95, f: 70 }, side: { d: 6.6, h: 1.35, l: 0.85, f: 52, yaw: Math.PI / 2 } };
 
 export function createCamera(camera, canvas, world, P, getMesh) {
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3();
@@ -62,7 +62,7 @@ export function createCamera(camera, canvas, world, P, getMesh) {
         camera.position.copy(spot); look.set(P.x, P.y + 0.7, P.z); f = clamp(2 * Math.atan(5.2 / Math.max(6, spot.distanceTo(look))) * 57.3, 9, 58); fov += (f - fov) * Math.min(1, dt * 12);
       } else {
         const K = CHASE[mode], a = yaw + oy + (back ? Math.PI : 0) + (K.yaw || 0), fx = Math.sin(a), fz = Math.cos(a), d = (K.d + (K.yaw ? 0 : Math.min(1.5, sp * 0.02))) * zoom, c = Math.cos(op), py = pos.y;
-        pos.set(P.x - fx * d * c, P.y + K.h + Math.sin(op) * d, P.z - fz * d * c); if (Math.abs(py - pos.y) < 15 && idle > 0.3) pos.y = py + (pos.y - py) * (1 - Math.exp(-dt * 6)); pos.y = Math.max(pos.y, g(pos.x, pos.z, mode === 'low' ? 0.55 : mode === 'side' ? 0.7 : 1.2)); camera.position.copy(pos);
+        pos.set(P.x - fx * d * c, P.y + K.h + Math.sin(op) * d, P.z - fz * d * c); if (Math.abs(py - pos.y) < 15 && idle > 0.3) pos.y = py + (pos.y - py) * (1 - Math.exp(-dt * 6)); pos.y = Math.max(pos.y, g(pos.x, pos.z, mode === 'low' ? 0.55 : mode === 'side' ? 0.7 : 1)); camera.position.copy(pos);
         const ah = K.yaw || Math.abs(oy) > 0.3 ? 0 : 6; look.set(P.x + fx * ah, P.y + K.l, P.z + fz * ah); f = K.f;
       }
       if (inside && (scT -= dt) < 0) { scT = 0.12; drawScreen(); }

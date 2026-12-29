@@ -1,5 +1,5 @@
 // 落日狂飙 — 车型数据
-import { buildModelCar, addFar } from './carmodel.js?v=fbac7599';
+import { buildModelCar, addFar } from './carmodel.js?v=9948eb16';
 
 export const paintsOf = (key) => CARS[key].paints;
 // sim（真实手感用，单位质量）：pw 轮上功率 W/kg，a0 起步加速度上限，mu 横向附着系数，wf 前轴重量占比，drv 前轴动力占比，br 最大制动，df 下压力系数，soft 悬架软硬
@@ -42,7 +42,7 @@ export const CARS = {
     key: 'ultra', model: 'ultra', real: true, ev: true, name: '小米 SU7 Ultra', en: 'XIAOMI SU7 ULTRA', type: '纯电性能旗舰', color: 0xffc400, plate: 'ULTRA',
     top: 97, accel: 19, grip: 11.6, turn: 1.95, drift: 0.95, offroad: 0.35, mass: 1.35,
     sim: { pw: 405, a0: 15.6, mu: 1.32, wf: 0.47, drv: 0.33, br: 12.9, hcg: 0.45, df: 0.00025, cd: 0.00026, soft: 0.65 },
-    desc: '三电机 1548 马力，岛上最快的车。直线没有对手，弯前记得早点刹车。', info: '1548 马力 · 0-100 km/h 1.98 秒（不含起步）· 极速 350 km/h',
+    desc: '三电机 1548 马力，岛上加速最猛的车。直线没有对手，弯前记得早点刹车。', info: '1548 马力 · 0-100 km/h 1.98 秒（不含起步）· 极速 350 km/h',
     paints: [['闪电黄', 0xffc400], ['曜石黑', 0x0a0b0e], ['太空银', 0xa9adb2], ['竞速绿', 0x0d5a3a], ['珍珠白', 0xf0f1f1]],
     L: 5.05, W: 1.97, wheelR: 0.357, wheelX: 1.5, track: 0.85, ride: 0,
   },
@@ -106,7 +106,7 @@ export const CARS = {
     key: 'lynk07gt', model: 'lynk07gt', real: true, name: '领克 07 GT', en: 'LYNK & CO 07 GT', type: '旅行车 · 插混四驱', color: 0xd9b06a, plate: '07 GT',
     top: 62, accel: 13, grip: 10, turn: 1.95, drift: 1.05, offroad: 0.6, mass: 1.3,
     sim: { pw: 168, a0: 8.4, mu: 1.04, wf: 0.52, drv: 0.6, br: 11.2, hcg: 0.5, soft: 1, gears: [13.5, 22.5, 32.5, 44, 57, 66], shift: 0.12 },
-    desc: '领克第一台旅行车，插混四驱，装得下全家的行李，也跑得动山路。', info: '四驱版约 530 马力 · 百公里加速 4 秒级 · 轴距 2843 mm',
+    desc: '领克第一台旅行车，插混四驱，装得下全家的行李，也跑得动山路。', info: '四驱版 390 kW（约 530 马力）· 轴距 2843 mm',
     paints: [['纳米比亚黄', 0xd9b06a], ['帕米尔蓝', 0x2fa3d6], ['哑光勃朗灰', 0x55575b], ['帕尔马紫', 0x43364f], ['极光银', 0xa9adb3], ['拂晓白', 0xeff1f2], ['维克黑', 0x0b0c0f]],
     L: 4.846, W: 1.9, wheelR: 0.347, wheelX: 1.4215, track: 0.822, ride: 0,
   },

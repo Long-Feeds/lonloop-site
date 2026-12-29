@@ -1,9 +1,9 @@
 // 落日狂飙 — 任务：送豆花、外卖、限速炸弹、追赃车、寻宝、夜路快递、婚车、漂移课、险过、打卡、单挑
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js';
-import { carContact } from './traffic.js';
-import { DESERT } from './world.js';
-import { clamp } from './noise.js';
+import { CARS, buildCar } from './cars.js?v=9948eb16';
+import { carContact } from './traffic.js?v=9948eb16';
+import { DESERT } from './world.js?v=9948eb16';
+import { clamp } from './noise.js?v=9948eb16';
 
 export function createMissions({ scene, world, game, makeRoute, roadSlice, routeAt, bestStraight }) {
   const roads = world.roads, coast = roads[0], pass = roads[4];
@@ -116,12 +116,12 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
       hit(A, v) { A.v -= 8 + v * 2; }, tick(A, dt, P) { this.tail(A, P); const k = P.speed * 3.6, bad = A.t > 7 && (k < 45 || k > 80); if (bad) A.v -= dt * 6; if (Math.abs(P.ax || 0) > 7 && A.t > 7) A.v -= dt * 5;
         A.big = String(Math.round(k)); A.unit = 'km/h'; A.sub = `${bad ? (k < 45 ? '太慢了 · ' : '太快了 · ') : ''}体面 ${pct(A.v)}`; A.prog = A.v / 100; if (A.v <= 0) return fail('新娘换了一台头车。'); if (stops(A, dt, P) === 0) return win(by(A.v, 55, 80), `体面 ${pct(A.v)}`, '准时到场，全场鼓掌'); } },
     { id: 'drift', name: '漂移课', type: '漂移 · 60 秒', color: 0xb57bff, who: '教练', car: 'hongguang', start: at(4, 0.1),
-      desc: '在雪松岭的连续弯里甩尾得分，撞墙扣分。', goal: '3000 分一星，7000 分两星，12000 分三星',
+      desc: '在雪松岭的连续弯里甩尾得分，撞墙扣分。', goal: '2000 分一星，4500 分两星，8000 分三星',
       begin(A) { A.v = 0; A.fixed = true; A.route = makeRoute(roadSlice(pass, Math.floor(pass.n * 0.1), 1, 99999), false, 1, 12); A.pd = 0; A.pIdx = 0; say(A, '进弯前拉手刹，然后反打、给油，让车尾一直滑着。'); },
-      hit(A, v) { A.v = Math.max(0, A.v - v * 25); }, tick(A, dt, P) { follow(A, dt, P); A.nextCp = A.guide; if (P.drifting && P.speed > 9) A.v += P.speed * Math.min(1, Math.abs(P.slip) * 1.6) * dt * 16; clockHud(A, 60, `漂移 ${Math.round(A.v).toLocaleString('en-US')} 分`, A.v / 12000); if (A.t >= 60) return A.v >= 3000 ? win(by(A.v, 7000, 12000), `漂移 ${Math.round(A.v).toLocaleString('en-US')} 分`) : fail(`只有 ${Math.round(A.v)} 分，至少要 3000。`); } },
+      hit(A, v) { A.v = Math.max(0, A.v - v * 25); }, tick(A, dt, P) { follow(A, dt, P); A.nextCp = A.guide; if (P.drifting && P.speed > 9) A.v += P.speed * Math.min(1, Math.abs(P.slip) * 1.6) * dt * 16; clockHud(A, 60, `漂移 ${Math.round(A.v).toLocaleString('en-US')} 分`, A.v / 8000); if (A.t >= 60) return A.v >= 2000 ? win(by(A.v, 4500, 8000), `漂移 ${Math.round(A.v).toLocaleString('en-US')} 分`) : fail(`只有 ${Math.round(A.v)} 分，至少要 2000。`); } },
     { id: 'near', name: '擦身而过', type: '胆量 · 75 秒', color: 0x5fc8ff, who: '直播间', car: 'u9', start: at(0, 0.82),
       desc: '在海岸车流里贴着别的车超过去，离得越近越好，碰上就扣一次。', goal: '2 次一星，4 次两星，7 次三星',
-      begin(A) { A.v = 0; const i = Math.floor(0.82 * (coast.n - 1)); A.fixed = true; A.route = makeRoute(roadSlice(coast, i, 1, 5000), false, 1, 15); A.pd = 0; A.pIdx = 0; say(A, '家人们，今天挑战贴身超车，碰到算输！'); },
+      begin(A) { A.v = 0; game.traffic.focus = true; const i = Math.floor(0.82 * (coast.n - 1)); A.fixed = true; A.route = makeRoute(roadSlice(coast, i, 1, 5000), false, 1, 15); A.pd = 0; A.pIdx = 0; say(A, '家人们，今天挑战贴身超车，碰到算输！'); },
       near(A) { A.v++; game.toast(`贴身超车 ×${A.v}`, 'good'); }, carHit(A) { A.v = Math.max(0, A.v - 1); }, tick(A, dt, P) { follow(A, dt, P); A.nextCp = A.guide; clockHud(A, 75, `贴身超车 ${A.v} 次`, A.v / 7); if (A.t >= 75) return A.v >= 2 ? win(by(A.v, 4, 7), `贴身超车 ${A.v} 次`) : fail(`只有 ${A.v} 次，至少要 2 次。`); } },
     { id: 'photo', name: '环岛打卡', type: '观光 · 4 个机位', color: 0xffb0e0, who: '摄影师', car: 'zeekr001', start: at(5, 0.3),
       desc: '带摄影师跑四个机位。开进光圈停稳，镜头会绕着车拍一张。', goal: '剩 35 秒两星，剩 80 秒三星',

@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { buildWorld, HALF } from './world.js?v=fbac7599';
 import { createEnv } from './env.js?v=fbac7599';
-import { CARS, buildCar, paintsOf, trafficLightMat } from './cars.js?v=fbac7599';
+import { CARS, buildCar, paintsOf } from './cars.js?v=fbac7599';
 import { Vehicle } from './physics.js?v=fbac7599';
 import { createInput } from './input.js?v=fbac7599';
 import { createAudio } from './audio.js?v=fbac7599';
@@ -625,7 +625,6 @@ async function boot() {
     world.poolMat.opacity = n * 0.6;
     head.intensity = n * 420;
     mesh.userData.headMat.emissiveIntensity = 0.5 + n * 3;
-    trafficLightMat.emissiveIntensity = 0.3 + n * 2;
     renderer.toneMappingExposure = 1.0 + n * 0.25;
   }
 

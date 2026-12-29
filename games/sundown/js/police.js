@@ -1,6 +1,6 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildCar, POLICE, POLICE_SUV } from './cars.js?v=fbac7599';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=fbac7599';
 import { Vehicle } from './physics.js?v=fbac7599';
 import { carContact } from './traffic.js?v=fbac7599';
 import { clamp, wrapAngle } from './noise.js?v=fbac7599';
@@ -19,7 +19,7 @@ export function createPolice(scene, world, game, quality, T) {
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const mkGlow = (col) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.visible = false; return s; };
   function mkUnit(spec) {
-    const mesh = buildCar(spec, undefined, { quality });
+    const mesh = buildFarCar(spec, undefined, { quality });
     const gr = mkGlow(0xff2028), gb = mkGlow(0x2a58ff), y = spec.suv ? 1.68 : 1.55;
     gr.position.set(-0.42, y, -0.3); gb.position.set(0.42, y, -0.3); mesh.add(gr, gb); scene.add(mesh);
     // 前大灯光晕：迎面开来或出现在后视镜里时一眼能看到
@@ -435,6 +435,7 @@ export function createPolice(scene, world, game, quality, T) {
         const [s, on] = strobe(W.clock + u.phase), S = u.mesh.userData.siren, a = u.lights && s === 0 && on, b = u.lights && s === 1 && on;
         if (S) { S.red.color.setHex(a ? 0xff3a3a : 0x2a0204); S.blue.color.setHex(b ? 0x4a78ff : 0x03082a); }
         u.glow[0].visible = a; u.glow[1].visible = b; if (a || b) { const d = Math.hypot(u.x - camX, u.z - camZ), k = 1.5 + night * 1 + Math.min(4, d * 0.018); u.glow[0].scale.setScalar(k); u.glow[1].scale.setScalar(k); }
+        const F = u.mesh.userData; if (F.setFar && u.mesh.visible) F.setFar(Math.hypot(u.x - camX, u.z - camZ) > (hi ? 48 : 26) + (F.isFar ? -4 : 4));
         u.beams[0].visible = u.lights && (s === 0 || !on); u.beams[1].visible = u.lights && (s === 1 || !on);
         u.mesh.userData.headMat.emissiveIntensity = u.lights ? 2.2 + (on ? 1.5 : 0) : 0.5 + night * 2.5;
       }

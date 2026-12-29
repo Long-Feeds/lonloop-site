@@ -1,6 +1,6 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildCar, CARS } from './cars.js?v=fbac7599';
+import { buildFarCar, CARS } from './cars.js?v=fbac7599';
 import { createPolice } from './police.js?v=fbac7599';
 import { clamp } from './noise.js?v=fbac7599';
 
@@ -61,7 +61,7 @@ function flipStep(c, dt, world) {
 // 路上的社会车辆：全部用真实车型的简模，家用车多、超跑少
 const STREET = ['hongguang', 'su7', 'lynk03', 'yu7gt', 'hongguang', 'zeekr001', 'tank300', 'su7', 'lynk03'];
 export function createTraffic(scene, world, game, quality) {
-  const N = quality === 'low' ? 16 : 26;
+  const N = quality === 'low' ? 16 : 26, FAR = quality === 'low' ? 26 : 48;
   const roads = world.roads;
   const tmp = {}, ct = {};
   const cars = [];
@@ -88,7 +88,7 @@ export function createTraffic(scene, world, game, quality) {
 
   for (let i = 0; i < N; i++) {
     const m = CARS[STREET[i % STREET.length]];
-    const mesh = buildCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' });
+    const mesh = buildFarCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' });
     scene.add(mesh);
     const c = { mesh, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i, W: m.W, L: m.L };
     cars.push(c);
@@ -175,7 +175,8 @@ export function createTraffic(scene, world, game, quality) {
           else if (c.minD < 7) { if (!c.hit && c.minD < 3.9 && c.relV > 12) game.onNearMiss(c); c.minD = 99; c.hit = false; }
         }
         if (c.state === 'flip') { c.mesh.quaternion.copy(c.q); c.mesh.position.set(0, -HY + 0.03, 0).applyQuaternion(c.q); c.mesh.position.x += c.x; c.mesh.position.y += c.cy; c.mesh.position.z += c.z; } else { c.mesh.position.set(c.x, c.y + 0.045, c.z); c.mesh.rotation.set(0, c.h, 0); }
-        const wh = c.mesh.userData.wheels; if (wh) { c.roll = (c.roll || 0) + (c.state === 'drive' ? c.speed : 0) * dt / 0.35; for (const w of wh) w.spin.rotation.x = c.roll; }
+        const dc = Math.hypot(c.x - camera.position.x, c.z - camera.position.z), F = c.mesh.userData; if (F.setFar) F.setFar(dc > FAR + (F.isFar ? -4 : 4));
+        const wh = F.isFar ? null : F.wheels; if (wh) { c.roll = (c.roll || 0) + (c.state === 'drive' ? c.speed : 0) * dt / 0.35; for (const w of wh) w.spin.rotation.x = c.roll; }
       }
 
       police.update(dt, P, camera);

@@ -7,7 +7,7 @@ export const cabin = {}; // 坐进车里时要调亮的几种内饰材质
 export const MODEL_V = 'f5d33f55';
 export async function loadModel(key, lod = 0, base = new URL('../models/', import.meta.url).href) {
   const id = key + lod;
-  if (!cache.has(id)) cache.set(id, fetch(`${base}${key}${lod ? '.lod' : ''}.bin?v=${MODEL_V}`).then((r) => { if (!r.ok) throw new Error('model ' + r.status); return r.arrayBuffer(); }).then((b) => parse(b, lod)).catch((e) => { cache.delete(id); throw e; }));
+  if (!cache.has(id)) cache.set(id, fetch(`${base}${key}${['', '.lod', '.far'][lod]}.bin?v=${MODEL_V}`).then((r) => { if (!r.ok) throw new Error('model ' + r.status); return r.arrayBuffer(); }).then((b) => parse(b, lod)).catch((e) => { cache.delete(id); throw e; }));
   const m = await cache.get(id); ready.set(id, m); return m;
 }
 const ready = new Map();
@@ -75,6 +75,25 @@ function mergedWheel(model, ax, colors) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
   return (model.wheelCache[id] = g);
+}
+// 远景车：整台车（含四个轮子）合成一个网格、一次绘制，约 6000 个三角形；颜色超过 1 的部分当作自发光（车灯）
+let farMat = null;
+export function addFar(root, spec, color) {
+  if (!spec.model) return root; const D = root.userData;
+  D.setFar = (on) => { if (!D.farMesh) return; if (D.isFar === on) return; D.isFar = on; D.farMesh.visible = on; D.body.visible = !on; D.wheels.forEach((w) => (w.steer.visible = !on)); };
+  loadModel(spec.model, 2).then((model) => {
+    farMat = farMat || (() => { const m = S({ vertexColors: true, roughness: 0.34, metalness: 0.18 }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += max(vColor - vec3(1.), vec3(0.));'); }; return m; })();
+    const st = model.meta.style || {}, dark = 0x0a0b0c, C = { paint: color, accent: st.accent ?? 0x222428, chrome: 0xb8bcc2, glass: 0x0a0d11, w_rim: st.rim ?? 0x121315, w_face: st.face ?? 0xc9ccd1, w_tire: 0x0e0f10 }, P = [], N = [], K = [], c = new THREE.Color();
+    const put = (g, hexs, fx, dx = 0, dy = 0, dz = 0) => { const p = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index.array; if (Array.isArray(hexs)) c.setRGB(...hexs); else c.setHex(hexs); for (let t = 0; t < ix.length; t += 3) for (const q of fx < 0 ? [0, 2, 1] : [0, 1, 2]) { const i = ix[t + q] * 3; P.push(p[i] * fx + dx, p[i + 1] + dy, p[i + 2] + dz); N.push(n[i] * fx, n[i + 1], n[i + 2]); K.push(c.r, c.g, c.b); } };
+    const M = model.meta, R = M.R2 || [M.wheelR, M.wheelR];
+    for (const [name, g] of Object.entries(model.geos)) {
+      const w = name.split('_'); if (name.startsWith('decal_')) continue;
+      if (w[0] === 'w') { const ax = +w[2], col = C['w_' + w[1]] ?? dark; for (const sx of [-1, 1]) put(g, col, sx, sx * M.track[ax], R[ax], ax ? M.zr_ : M.zf); } else put(g, name === 'drl' ? [2.2, 2.3, 2.5] : name === 'tail' ? [1.9, 0.05, 0.07] : name === 'sirenA' ? 0x5a0a10 : name === 'sirenB' ? 0x0a1450 : C[name] ?? dark, 1);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, farMat); m.visible = false; m.castShadow = true; root.add(m); D.farMesh = m;
+  }).catch(() => {});
+  return root;
 }
 let blobTex = null, wheelMat = null;
 function contactShadow(L, W) {

@@ -1,10 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildTraffic, buildCar, CARS } from './cars.js?v=72e19145';
-import { createPolice } from './police.js?v=72e19145';
-import { clamp } from './noise.js?v=72e19145';
-
-const COLORS = [0xf2f2f2, 0x2b2f38, 0x8a1c1c, 0x1f4e8c, 0xc9c9c9, 0x3c6e47, 0xd9b24a, 0x6b4f8f, 0x9a9a9a, 0xe67e22];
+import { buildFarCar, CARS } from './cars.js?v=9948eb16';
+import { createPolice } from './police.js?v=9948eb16';
+import { clamp } from './noise.js?v=9948eb16';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -34,39 +32,69 @@ export function carContact(a, bx, bz, bh, out) {
   return out;
 }
 
+// ---------- 翻滚：撞得够狠的车按刚体翻出去，靠最低的那个角着地，最后停在某一面上 ----------
+const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), HY = 0.72;
+function startFlip(c, dx, dz, v) {
+  c.state = 'flip'; c.t = 0; c.rest = false; c.q = (c.q || new THREE.Quaternion()).setFromEuler(new THREE.Euler(0, c.h, 0, 'YXZ')); c.cy = c.y + HY + 0.05; c.vy = clamp(2 + v * 0.14, 2.4, 6.5);
+  const side = Math.abs(-dx * Math.cos(c.h) + dz * Math.sin(c.h)), rate = clamp(1.8 + v * 0.2, 2.4, 7.5) * (0.45 + 0.55 * side); // 侧面挨撞滚得最快
+  c.w = (c.w || new THREE.Vector3()).set(dz * rate, (Math.random() - 0.5) * (1.5 + v * 0.1), -dx * rate); // 绕「上 × 推力方向」翻
+}
+function flipStep(c, dt, world) {
+  const hx = c.W / 2, hz = c.L / 2; let n = Math.max(1, Math.ceil(dt * 120)); const h = dt / n, first = !c.landed;
+  while (n--) {
+    c.x += c.vx * h; c.z += c.vz * h; const g = world.groundY(c.x, c.z);
+    if (c.rest) { const k = Math.exp(-2.4 * h); c.vx *= k; c.vz *= k; c.cy = g + c.sup; continue; }
+    c.vy -= 13 * h; c.cy += c.vy * h;
+    const a = c.w.length(); if (a > 1e-4) { _q.setFromAxisAngle(_v.copy(c.w).divideScalar(a), a * h); c.q.premultiply(_q); }
+    const ax = _v.set(1, 0, 0).applyQuaternion(c.q).y, ay = _v.set(0, 1, 0).applyQuaternion(c.q).y, az = _v.set(0, 0, 1).applyQuaternion(c.q).y, sup = Math.abs(ax) * hx + Math.abs(ay) * HY + Math.abs(az) * hz;
+    if (c.cy < g + sup) {
+      c.cy = g + sup; if (c.vy < -2.5) c.bump = -c.vy; c.vy = c.vy < -1.2 ? -c.vy * 0.28 : 0; c.landed = true;
+      // 支撑力作用在最低的角上，产生让车倒向某一面的力矩
+      const m = Math.max(Math.abs(ax), Math.abs(ay), Math.abs(az)); _w.set(-Math.sign(ax) * hx, -Math.sign(ay) * HY, -Math.sign(az) * hz).applyQuaternion(c.q); const N = 7.5 * clamp((1 - m) * 14, 0, 1);
+      c.w.x -= _w.z * N * h; c.w.z += _w.x * N * h; c.w.multiplyScalar(Math.exp(-(m > 0.97 ? 5 : 1.1) * h)); const k = Math.exp(-1.5 * h); c.vx *= k; c.vz *= k;
+      if (m > 0.992 && c.w.length() < 0.7) { c.rest = true; c.sup = sup; }
+    }
+  }
+  c.y = world.groundY(c.x, c.z); return first && c.landed;
+}
+
+// 路上的社会车辆：全部用真实车型的简模，家用车多、超跑少
+const STREET = ['hongguang', 'su7', 'lynk03', 'yu7gt', 'hongguang', 'zeekr001', 'tank300', 'et5t', 'lynk07gt', 'rs6'];
 export function createTraffic(scene, world, game, quality) {
-  const N = quality === 'low' ? 16 : 26;
+  const N = quality === 'low' ? 16 : 26, FAR = quality === 'low' ? 26 : 48;
   const roads = world.roads;
   const tmp = {}, ct = {};
   const cars = [];
   const R = Math.random;
 
+  let here = null, focus = null; // 玩家脚下的路；focus：任务要求车流集中到这条路
   function spawn(c, px, pz, minD, maxD, avoidView) {
+    if (focus) { minD = 150; maxD = 520; }
     for (let tries = 0; tries < 40; tries++) {
-      const road = roads[(R() * roads.length) | 0];
-      const u = R() * (road.n - 1);
+      const near = here && R() < (focus ? 0.9 : 0.5), road = near ? here.road : roads[(R() * roads.length) | 0];
+      let u = R() * (road.n - 1); if (near) { u = here.i + (R() < 0.5 ? -1 : 1) * (minD + R() * (maxD - minD)) / 3; if (road.closed) u = ((u % road.n) + road.n) % road.n; else if (u < 0 || u > road.n - 1) continue; }
       roadPoint(road, u, 0, tmp);
       const d = Math.hypot(tmp.x - px, tmp.z - pz);
       if (d < minD || d > maxD) continue;
-      if (avoidView && avoidView(tmp.x, tmp.z)) continue;
+      if (avoidView && d < 380 && avoidView(tmp.x, tmp.z)) continue;
+      if (focus && (tmp.x - px) * focus.fx + (tmp.z - pz) * focus.fz < 0) continue;
+      if (cars.some((o) => o !== c && o.road === road && o.state === 'drive' && Math.abs(o.u - u) < 6)) continue;
       c.road = road; c.u = u; c.dir = R() < 0.5 ? 1 : -1;
       if (!road.closed && (u < 20 || u > road.n - 20)) continue;
       c.lane = (road.width >= 16 ? 4 : 3.2) * c.dir;
       c.base = road.kind === 'town' ? 11 + R() * 4 : road.kind === 'pass' ? 13 + R() * 4 : 18 + R() * 7;
       c.speed = c.base; c.state = 'drive'; c.minD = 99; c.hit = false;
-      c.mesh.visible = true;
+      c.mesh.visible = true; c.landed = false; if (c.L) c.mesh.rotation.set(0, 0, 0);
       return true;
     }
     return false;
   }
 
   for (let i = 0; i < N; i++) {
-    const kind = R() < 0.22 ? 'van' : 'sedan';
-    // 高画质下，一部分社会车辆也用真实车型的简模
-    const m = quality !== 'low' && i % 3 === 0 ? CARS[['su7', 'lynk03', 'yu7gt'][(i / 3 | 0) % 3]] : null;
-    const mesh = m ? buildCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' }) : buildTraffic(kind, COLORS[(R() * COLORS.length) | 0]);
+    const m = CARS[STREET[i % STREET.length]];
+    const mesh = buildFarCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' });
     scene.add(mesh);
-    const c = { mesh, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i };
+    const c = { mesh, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i, W: m.W, L: m.L };
     cars.push(c);
   }
 
@@ -78,10 +106,11 @@ export function createTraffic(scene, world, game, quality) {
   const api = {
     cars, police, units: police.units, wanted: W,
     init(px, pz) { for (const c of cars) spawn(c, px, pz, 40, 500); police.init(px, pz); },
-    clearAll: police.clearAll, addStar: police.addStar, setStars: police.setStars,
+    clearAll: police.clearAll, addStar: police.addStar, setStars: police.setStars, keepStars: police.keepStars,
 
     update(dt, P, camera) {
-      const px = P.x, pz = P.z;
+      const px = P.x, pz = P.z; const rq = world.roadQuery(px, pz, 2); here = rq && rq.dist < 30 ? rq : here;
+      focus = api.focus ? { fx: Math.sin(P.heading), fz: Math.cos(P.heading) } : null;
       cam = camera; camera.getWorldDirection(viewDir);
       const sirens = W.stars > 0 && !W.search ? police.units.filter((u) => u.mode === 'chase') : [];
 
@@ -120,11 +149,16 @@ export function createTraffic(scene, world, game, quality) {
           c.y = world.groundY(c.x, c.z);
           if (c.t > 5 && Math.hypot(c.x - px, c.z - pz) > 70) spawn(c, px, pz, 220, 480, inView);
         }
+        else if (c.state === 'flip') {
+          c.t += dt; if (flipStep(c, dt, world) || c.bump > 3) { game.sparks(c.x, c.y + 0.3, c.z, 14, c.vx, c.vz); game.audio.sfx('crash', clamp(0.25 + (c.bump || 0) * 0.06, 0, 0.8)); } c.bump = 0;
+          if (c.rest && c.t < 30 && (c.smoke = (c.smoke || 0) - dt) < 0) { c.smoke = 0.22; game.puff(c.x + (R() - 0.5), c.cy + 0.6, c.z + (R() - 0.5), 0x5a5a60, 1.6, 1.3); }
+          if (c.t > 9 && Math.hypot(c.x - px, c.z - pz) > 90 && !inView(c.x, c.z)) { spawn(c, px, pz, 220, 480, inView); continue; }
+        }
         // recycle far cars
         const d = Math.hypot(c.x - px, c.z - pz);
-        if (d > 560) spawn(c, px, pz, 220, 480, inView);
+        if (d > 560 || (focus && d > 60 && (c.x - px) * focus.fx + (c.z - pz) * focus.fz < 0)) spawn(c, px, pz, 220, 480, inView);
         // player contact
-        if (d < 6 && carContact(P, c.x, c.z, c.h, ct)) {
+        if (d < 6 && !(c.state === 'flip' && c.cy - c.y > 2.2) && carContact(P, c.x, c.z, c.h, ct)) {
           const rvx = P.vx - c.vx, rvz = P.vz - c.vz;
           const vn = rvx * ct.nx + rvz * ct.nz;
           P.x += ct.nx * ct.pen * 0.7; P.z += ct.nz * ct.pen * 0.7;
@@ -132,20 +166,23 @@ export function createTraffic(scene, world, game, quality) {
             const m1 = P.spec.mass || 1, m2 = 1.0;
             const j = -(1.3 * vn) / (1 / m1 + 1 / m2);
             P.vx += (j / m1) * ct.nx; P.vz += (j / m1) * ct.nz;
-            if (c.state !== 'knocked') { c.state = 'knocked'; c.t = 0; }
+            const was = c.state === 'flip', hard = -vn * Math.sqrt(m1), side = Math.abs(-ct.nx * Math.cos(c.h) + ct.nz * Math.sin(c.h));
             c.vx -= (j / m2) * ct.nx; c.vz -= (j / m2) * ct.nz; c.spin = (Math.random() - 0.5) * 3;
+            const flip = !was && hard > (side > 0.55 ? 8.5 : 13); if (flip || (was && c.rest && hard > 9)) startFlip(c, -ct.nx, -ct.nz, hard); else if (!was && c.state !== 'knocked') { c.state = 'knocked'; c.t = 0; }
             c.x -= ct.nx * ct.pen * 0.3; c.z -= ct.nz * ct.pen * 0.3;
             c.hit = true;
-            if (-vn > 3) game.onCarHit(-vn, 'traffic');
+            if (-vn > 3 && !(was && !flip)) game.onCarHit(-vn, 'traffic', flip);
           }
         }
         // near-miss tracking
         if (c.state === 'drive') {
-          if (d < 7) { c.minD = Math.min(c.minD, d); c.relV = Math.hypot(P.vx - c.vx, P.vz - c.vz); }
-          else if (c.minD < 7) { if (!c.hit && c.minD < 3.9 && c.relV > 12) game.onNearMiss(c); c.minD = 99; c.hit = false; }
+          // 按相对运动算最近距离，高速会车时不会因为帧率低漏判
+          if (d < 16) { const rx = c.x - P.x, rz = c.z - P.z, wx = c.vx - P.vx, wz = c.vz - P.vz, w2 = wx * wx + wz * wz || 1, tc = clamp(-(rx * wx + rz * wz) / w2, -dt, dt); c.minD = Math.min(c.minD, Math.hypot(rx + wx * tc, rz + wz * tc)); c.relV = Math.sqrt(w2); }
+          else if (c.minD < 99) { if (!c.hit && c.minD < 4.2 && c.relV > 12) game.onNearMiss(c); c.minD = 99; c.hit = false; }
         }
-        c.mesh.position.set(c.x, c.y + 0.045, c.z); c.mesh.rotation.y = c.h;
-        const wh = c.mesh.userData.wheels; if (wh) { c.roll = (c.roll || 0) + (c.state === 'drive' ? c.speed : 0) * dt / 0.35; for (const w of wh) w.spin.rotation.x = c.roll; }
+        if (c.state === 'flip') { c.mesh.quaternion.copy(c.q); c.mesh.position.set(0, -HY + 0.03, 0).applyQuaternion(c.q); c.mesh.position.x += c.x; c.mesh.position.y += c.cy; c.mesh.position.z += c.z; } else { c.mesh.position.set(c.x, c.y + 0.045, c.z); c.mesh.rotation.set(0, c.h, 0); }
+        const dc = Math.hypot(c.x - camera.position.x, c.z - camera.position.z), F = c.mesh.userData; if (F.setFar) F.setFar(dc > FAR + (F.isFar ? -4 : 4));
+        const wh = F.isFar ? null : F.wheels; if (wh) { c.roll = (c.roll || 0) + (c.state === 'drive' ? c.speed : 0) * dt / 0.35; for (const w of wh) w.spin.rotation.x = c.roll; }
       }
 
       police.update(dt, P, camera);

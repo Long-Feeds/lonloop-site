@@ -1,5 +1,5 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, EngineSim } from './engine.js?v=72e19145';
+import { ENGINES, EngineSim } from './engine.js?v=9948eb16';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {
@@ -34,7 +34,7 @@ export function createAudio() {
 
   function buildEngine() {
     // 声浪：在音频线程里逐样本合成；不支持 AudioWorklet 的浏览器退回主线程
-    const eOut = ctx.createGain(); eOut.gain.value = ENGINE_VOL; eOut.connect(master);
+    const eOut = ctx.createGain(); eOut.gain.value = ENGINE_VOL; const cab = ctx.createBiquadFilter(); cab.type = 'lowpass'; cab.frequency.value = 18000; cab.Q.value = 0.3; eOut.connect(cab); cab.connect(master); // cab：坐在车里时隔着车厢听
     let send = () => {}, last = null; const post = (m) => { last = { ...last, ...m, shift: 0 }; send(m); };
     const fallback = () => {
       const sim = new EngineSim(ctx.sampleRate), sp = ctx.createScriptProcessor(1024, 1, 2);
@@ -53,6 +53,8 @@ export function createAudio() {
     // wind
     const wn = noiseSrc(); const wl = ctx.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 600;
     const wg = ctx.createGain(); wg.gain.value = 0; wn.connect(wl); wl.connect(wg); wg.connect(master); wn.start();
+    // 路噪：轮胎滚动的低频隆隆声，巡航时比发动机还明显
+    const rn = noiseSrc(), rl = ctx.createBiquadFilter(), rg = ctx.createGain(); rl.type = 'lowpass'; rl.frequency.value = 180; rl.Q.value = 0.5; rg.gain.value = 0; rn.connect(rl); rl.connect(rg); rg.connect(master); rn.start();
     // 电机原声：压低、压闷的和声加一点气流感，不再有尖锐啸叫
     const eg = ctx.createGain(), el = ctx.createBiquadFilter(); eg.gain.value = 0; el.type = 'lowpass'; el.frequency.value = 500; el.Q.value = 0.4; el.connect(eg); eg.connect(master);
     const em = [[1, 'triangle', 0.5, -5], [1, 'triangle', 0.5, 6], [1.5, 'sine', 0.32, 0], [2.005, 'sine', 0.2, 0], [0.5, 'sine', 0.5, 0]].map(([k, type, v, det]) => { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = type; o.detune.value = det; q.gain.value = v; o.connect(q); q.connect(el); o.start(); return [o, k]; });
@@ -72,13 +74,14 @@ export function createAudio() {
         const t = ctx.currentTime;
         const dt = Math.min(0.1, t - lastT); lastT = t;
         // 声浪：车库 / 暂停菜单里可以单独试听（轰两脚油门）
-        let key = st.sound, on = st.paused ? 0 : 1, rpm = st.rpm, th = st.throttle, spd = st.speed; const pv = A._pv;
-        if (pv) { const p = t - pv.t; if (p > 3.4 || !st.paused) A._pv = null; else { key = pv.key; on = p < 3 ? 1 : 0; th = (p > 0.35 && p < 0.75) || (p > 1.25 && p < 2) ? 1 : 0; pv.r += ((th ? 1 : 0.13) - pv.r) * (1 - Math.exp(-dt * (th ? 4.2 : 2.6))); rpm = pv.r; spd = pv.r * 60; gear = 0; } }
+        let key = st.sound, on = st.paused ? 0 : 1, rpm = st.rpm, th = st.throttle, spd = st.speed, open = st.open ?? 1; const pv = A._pv;
+        if (pv) { const p = t - pv.t; if (p > 3.4 || !st.paused) A._pv = null; else { key = pv.key; on = p < 3 ? 1 : 0; th = (p > 0.35 && p < 0.75) || (p > 1.25 && p < 2) ? 1 : 0; pv.r += ((th ? 1 : 0.13) - pv.r) * (1 - Math.exp(-dt * (th ? 4.2 : 2.6))); rpm = pv.r; spd = pv.r * 60; gear = 0; open = 1; } }
         const ice = !!ENGINES[key];
         if (!pv && ice && st.gear > gear && gear > 0 && th > 0.3) post({ shift: 1 });
-        if (!pv && st.gear < gear && st.gear > 0 && th < 0.2) blip = 0.13; gear = pv ? 0 : st.gear; // 降挡补一脚油
+        if (!pv && st.gear < gear && st.gear > 0 && th < 0.2 && open > 0.8) blip = 0.13; gear = pv ? 0 : st.gear; // 降挡补一脚油
         if (blip > 0) { blip -= dt; th = Math.max(th, 0.5); }
-        post({ key: ice ? key : undefined, rpm, thr: th, on: ice ? on : 0 });
+        post({ key: ice ? key : undefined, rpm, thr: th, open, on: ice ? on : 0 });
+        cab.frequency.setTargetAtTime(st.inside && !pv ? 1500 : 18000, t, 0.1); rg.gain.setTargetAtTime(st.paused ? 0 : Math.min(0.34, spd * 0.0085) * (st.onRoad === false ? 1.7 : 1), t, 0.12); rl.frequency.setTargetAtTime(130 + spd * 3.2, t, 0.15);
         // 电机
         const w = 62 + spd * 2.7; for (const [o, k] of em) o.frequency.setTargetAtTime(w * k, t, 0.06); ab.frequency.setTargetAtTime(500 + spd * 14, t, 0.1);
         el.frequency.setTargetAtTime(280 + spd * 6 + th * 260, t, 0.08);
@@ -124,6 +127,8 @@ export function createAudio() {
       case 'horn': tone(392, 'square', 0.35, 0.09); tone(494, 'square', 0.35, 0.07); break;
       case 'burst': noiseHit(0.12, 0.6, 1400); noiseHit(0.9, 0.12, 2600, 'highpass'); break;
       case 'radio': noiseHit(0.07, 0.1, 2400, 'bandpass'); tone(1250, 'square', 0.05, 0.025, 0.06); break;
+      case 'shutter': noiseHit(0.05, 0.3, 4200, 'highpass'); setTimeout(() => noiseHit(0.06, 0.22, 3000, 'highpass'), 90); break;
+      case 'tick': noiseHit(0.07, 0.16, 1500, 'bandpass'); break;
       case 'trap': tone(1800, 'sine', 0.08, 0.12); tone(2400, 'sine', 0.1, 0.1, 0.07); break;
     }
   }

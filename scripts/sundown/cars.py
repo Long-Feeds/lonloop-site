@@ -488,8 +488,16 @@ BUILD = {'su7': build_su7, 'ultra': build_ultra, 'yu7gt': build_yu7gt, 'gt3rs': 
 LODMAP = {'trim': 'black', 'carbon': 'black', 'gap': 'black', 'housing': 'black'}   # 简模合并材质，少几次绘制
 LODS = {'police': (1,), 'policesuv': (1,)}
 LOCK = ('paint', 'glass', 'black', 'trim', 'carbon', 'accent', 'gap', 'lens', 'redlens')
+def load_extra():
+    # 每台新车一个文件：car_<key>.py，里面给出 SPEC（dict）和 build()（返回 b, S, SPEC）
+    import glob, importlib
+    sys.modules.setdefault('cars', sys.modules[__name__])
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'car_*.py'))):
+        k = os.path.basename(f)[4:-3]
+        if len(sys.argv) > 2 and k not in sys.argv[2].split(','): continue
+        m = importlib.import_module('car_' + k); SPECS[k] = m.SPEC; BUILD[k] = m.build
 def main():
-    out = sys.argv[1]; keys = sys.argv[2].split(',') if len(sys.argv) > 2 else BUILD
+    load_extra(); out = sys.argv[1]; keys = sys.argv[2].split(',') if len(sys.argv) > 2 else BUILD
     for k in keys:
         for lod in LODS.get(k, (0, 1)):
             t = time.time(); Q.update(dict(h=.014, ref=2, seg=1.) if not lod else dict(h=.030, ref=1, seg=.4))

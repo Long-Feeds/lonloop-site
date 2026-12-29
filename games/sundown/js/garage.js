@@ -1,9 +1,9 @@
 // 落日狂飙 — 3D 展厅车库：转台、影棚灯光、地面倒影、拖动旋转，右侧选车、左侧参数与换色
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar, paintsOf } from './cars.js?v=72e19145';
-import { modelReady } from './carmodel.js?v=72e19145';
-import { ENGINES, MATCH } from './engine.js?v=72e19145';
-import { clamp } from './noise.js?v=72e19145';
+import { CARS, buildCar, paintsOf } from './cars.js?v=9948eb16';
+import { modelReady } from './carmodel.js?v=9948eb16';
+import { ENGINES, MATCH } from './engine.js?v=9948eb16';
+import { clamp } from './noise.js?v=9948eb16';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
@@ -14,10 +14,12 @@ export function paintUI(key, col) {
   return `<div class="g-ph"><b>车身颜色</b><small>${hit ? hit[0] : '自定义 ' + hex(col).toUpperCase()}</small></div><div class="g-paints">${P.map(([n, h]) => `<button type="button" class="${h === col ? 'on' : ''}" data-paint="${h}" title="${n}" aria-label="${n}" style="--c:${hex(h)}"></button>`).join('')}<label class="g-pick ${hit ? '' : 'on'}" title="自己调一个颜色"><input type="color" value="${hex(col)}" aria-label="自定义颜色" /></label></div>`;
 }
 /** 声浪选择条：点一下就换并试听；电车多一个「电机原声」 */
-export const soundsOf = (key) => [...Object.keys(ENGINES), ...(CARS[key].ev ? ['ev'] : [])].sort((a, b) => (b === MATCH[key]) - (a === MATCH[key]));
-export const soundInfo = (id) => ENGINES[id] || { name: '电机原声', note: '低沉安静，没有排气声' };
+// 原装声音：燃油车是自己的发动机，电车就是安静的电机；其余都算选装
+export const stockSound = (key) => (CARS[key].ev ? 'ev' : MATCH[key] || 'i4');
+export const soundsOf = (key) => [...new Set([stockSound(key), MATCH[key], ...Object.keys(ENGINES)])].filter(Boolean);
+export const soundInfo = (id) => ENGINES[id] || { name: '电机原声', note: '电车原装：安静、线性，只有电机和路噪' };
 export function soundUI(key, cur) {
-  return `<div class="g-ph"><b>声浪</b><small>${soundInfo(cur).note}</small></div><div class="g-snds">${soundsOf(key).map((id) => `<button type="button" class="${id === cur ? 'on' : ''}" data-snd="${id}" aria-pressed="${id === cur}">${soundInfo(id).name}</button>`).join('')}</div>`;
+  return `<div class="g-ph"><b>声浪</b><small>${cur === stockSound(key) ? '原装' : '选装'} · ${soundInfo(cur).note}</small></div><div class="g-snds">${soundsOf(key).map((id) => `<button type="button" class="${id === cur ? 'on' : ''}" data-snd="${id}" aria-pressed="${id === cur}">${soundInfo(id).name}</button>`).join('')}</div>`;
 }
 export function createGarage(renderer, quality, api) {
   const hi = quality !== 'low';
@@ -56,13 +58,14 @@ export function createGarage(renderer, quality, api) {
     renderUI();
   }
   // ---- 界面 ----
-  const real = Object.values(CARS).filter((c) => c.real), orig = Object.values(CARS).filter((c) => !c.real);
-  const max = { top: 97, accel: 19, grip: 13 };
+  const GROUPS = [['国产车', ['su7', 'yu7gt', 'ultra', 'u9', 'zeekr001', 'lynk03', 'tank300', 'hongguang']], ['旅行车', ['lynk07gt', 'et5t', 'rs6']], ['超跑', ['revuelto', 'sf90', 'mc750s', 'gt3rs']]];
+  const ORDER = GROUPS.flatMap((g) => g[1]);
+  const max = { top: 98, accel: 19, grip: 13 };
   function renderUI() {
     const s = api.save, c = CARS[sel], cur = s.car === sel;
     const item = (k) => `<button type="button" class="g-item ${k.key === sel ? 'on' : ''}" data-car="${k.key}"><img src="./models/${k.key}.webp" alt="" width="240" height="110" loading="lazy" /><span><b>${k.name}</b><small>${s.car === k.key ? '正在开' : ''}</small></span></button>`;
     const box = $('g-list'), top = box.scrollTop, left = box.scrollLeft;
-    box.innerHTML = `<h4>真实车型</h4>${real.map(item).join('')}<h4>原创车型</h4>${orig.map(item).join('')}`; box.scrollTop = top; box.scrollLeft = left;
+    box.innerHTML = GROUPS.map(([n, ks]) => `<h4>${n}</h4>${ks.map((k) => item(CARS[k])).join('')}`).join(''); box.scrollTop = top; box.scrollLeft = left;
     const bar = (n, v, t) => `<div class="stat"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v, 0.05, 1) * 100)}%"></i></div><em>${t}</em></div>`;
     const col = api.color(sel) ?? c.color;
     $('g-info').innerHTML = `<div class="g-en">${c.en}</div><h3>${c.name}</h3><div class="g-type">${c.type}</div><p>${c.desc}</p>${c.info ? `<p class="g-real">实车：${c.info}</p>` : ''}
@@ -92,7 +95,7 @@ export function createGarage(renderer, quality, api) {
     get open() { return open; }, get sel() { return sel; }, renderUI,
     show(key) { open = true; dist = 1; yaw = -0.98; document.body.classList.add('garage'); show(key); },
     close() { open = false; document.body.classList.remove('garage'); if (car) { table.remove(car); if (refl) table.remove(refl); car = refl = null; } },
-    next(d) { const ks = [...real, ...orig].map((c) => c.key); show(ks[(ks.indexOf(sel) + d + ks.length) % ks.length]); const on = el.querySelector('.g-item.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
+    next(d) { show(ORDER[(ORDER.indexOf(sel) + d + ORDER.length) % ORDER.length]); const on = el.querySelector('.g-item.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
     render(dt) {
       if (!env) { env = new THREE.PMREMGenerator(renderer).fromScene(e, 0.008, 0.1, 100); scene.environment = env.texture; scene.environmentIntensity = 0.95; }
       if (!drag) { vyaw += (0.15 - vyaw) * Math.min(1, dt * 1.5); yaw += vyaw * dt; }

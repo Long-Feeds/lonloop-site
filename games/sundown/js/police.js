@@ -1,9 +1,9 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildCar, POLICE, POLICE_SUV } from './cars.js?v=72e19145';
-import { Vehicle } from './physics.js?v=72e19145';
-import { carContact } from './traffic.js?v=72e19145';
-import { clamp, wrapAngle } from './noise.js?v=72e19145';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=9948eb16';
+import { Vehicle } from './physics.js?v=9948eb16';
+import { carContact } from './traffic.js?v=9948eb16';
+import { clamp, wrapAngle } from './noise.js?v=9948eb16';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）
@@ -19,7 +19,7 @@ export function createPolice(scene, world, game, quality, T) {
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const mkGlow = (col) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.visible = false; return s; };
   function mkUnit(spec) {
-    const mesh = buildCar(spec, undefined, { quality });
+    const mesh = buildFarCar(spec, undefined, { quality });
     const gr = mkGlow(0xff2028), gb = mkGlow(0x2a58ff), y = spec.suv ? 1.68 : 1.55;
     gr.position.set(-0.42, y, -0.3); gb.position.set(0.42, y, -0.3); mesh.add(gr, gb); scene.add(mesh);
     // 前大灯光晕：迎面开来或出现在后视镜里时一眼能看到
@@ -354,17 +354,18 @@ export function createPolice(scene, world, game, quality, T) {
       units.forEach((u, i) => { if (i < nPatrol) startPatrol(u, px, pz); else idle(u); });
     },
     addStar(reason) {
-      if (!W.enabled) return;
-      const now = performance.now(); if (now - W.lastHit < 6000 && W.stars > 0) return; W.lastHit = now;
+      if (!W.enabled) return false;
+      const now = performance.now(); if (now - W.lastHit < 6000 && W.stars > 0) return false; W.lastHit = now;
       const before = W.stars; W.stars = Math.min(5, W.stars + 1);
       if (W.stars !== before) { if (!before) { W.wrecks = W.blocks = W.time = 0; W.seen = true; W.lastX = game.player.x; W.lastZ = game.player.z; } game.onWanted(W.stars, reason); api.announce(reason); }
-      W.evade = 0; W.unseenT = 0; W.search = false;
+      W.evade = 0; W.unseenT = 0; W.search = false; return true;
     },
     announce(reason) {
       const P = game.player, car = P.spec.name;
       if (W.stars === 1) say('start', `指挥中心，发现一辆${car}在${where(P)}${reason === 'speed' ? `超速，时速 ${kmh(P)}` : '肇事逃逸'}，开始追捕。`, 3, true);
       else say('star' + W.stars, ['', '', '目标拒绝停车，请求增援。', '调重型拦截车，准备设卡。', '授权强制逼停，呼叫空中支援。', '全岛单位注意，不惜一切拦下他！'][W.stars], 3, true);
     },
+    keepStars(n) { if (W.stars < n) { W.stars = n; W.chaseT = 0; W.search = false; } },
     setStars(n) { W.stars = n; W.evade = W.bust = W.chaseT = W.unseenT = 0; W.search = false; W.seen = true; W.lastX = game.player.x; W.lastZ = game.player.z; if (n) api.announce('ram'); },
 
     update(dt, P, camera) {
@@ -394,7 +395,7 @@ export function createPolice(scene, world, game, quality, T) {
           roadPoint(c.road, c.u, c.lane, tmp); c.x = tmp.x; c.z = tmp.z; c.y = tmp.y; c.h = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir);
           u.mesh.position.set(c.x, c.y + 0.045, c.z); u.mesh.rotation.set(0, c.h, 0); u.spin = (u.spin || 0) + c.speed * dt / 0.34; for (const w of u.mesh.userData.wheels) w.spin.rotation.x = u.spin;
           const d = Math.hypot(c.x - px, c.z - pz);
-          if (W.enabled && d < 75 && P.speed > 44 && W.stars === 0) api.addStar('speed');
+          if (W.enabled && d < 75 && P.speed > 44 && W.stars === 0) game.crime('speed', 45 * dt);
           if (d < 7 && carContact(P, c.x, c.z, c.h, ct)) { P.x += ct.nx * ct.pen; P.z += ct.nz * ct.pen; const vn = P.vx * ct.nx + P.vz * ct.nz; if (vn < 0) { P.vx -= 1.3 * vn * ct.nx; P.vz -= 1.3 * vn * ct.nz; } if (W.enabled) api.addStar('ram'); game.onCarHit(Math.abs(vn), 'police'); }
           u.lights = false;
         } else if ((u.mode === 'chase' || u.mode === 'wreck') && u.veh) {
@@ -406,7 +407,7 @@ export function createPolice(scene, world, game, quality, T) {
             if (d < nearest) { nearest = d; near = u; }
             if (v.inWater > 1.5 || d > (W.search ? 420 : 300)) { u.farT = (u.farT || 0) + dt; if (u.farT > 1.2 && !inView(v.x, v.z)) { u.farT = 0; if (W.search && d > 420) idle(u); else if (!W.search && W.unseenT < 0.3) { placeUnit(u, P, false); v.place(u.x, u.z, u.h, u.v0); } } } else u.farT = 0;
             // 撞开挡路的民车
-            for (const c of cars) { if (Math.abs(c.x - v.x) > 5 || Math.abs(c.z - v.z) > 5 || !carContact(v, c.x, c.z, c.h, ct)) continue; const vn = (v.vx - c.vx) * ct.nx + (v.vz - c.vz) * ct.nz; v.x += ct.nx * ct.pen * 0.5; v.z += ct.nz * ct.pen * 0.5; c.x -= ct.nx * ct.pen * 0.5; c.z -= ct.nz * ct.pen * 0.5; if (vn < 0) { const j = -1.2 * vn / (1 / u.spec.mass + 1); v.vx += j / u.spec.mass * ct.nx; v.vz += j / u.spec.mass * ct.nz; c.vx -= j * ct.nx; c.vz -= j * ct.nz; if (c.state !== 'knocked') { c.state = 'knocked'; c.t = 0; } c.spin = (R() - 0.5) * 4; if (-vn > 14) damage(u, (-vn - 12) * 2, false); } }
+            for (const c of cars) { if (Math.abs(c.x - v.x) > 5 || Math.abs(c.z - v.z) > 5 || !carContact(v, c.x, c.z, c.h, ct)) continue; const vn = (v.vx - c.vx) * ct.nx + (v.vz - c.vz) * ct.nz; v.x += ct.nx * ct.pen * 0.5; v.z += ct.nz * ct.pen * 0.5; c.x -= ct.nx * ct.pen * 0.5; c.z -= ct.nz * ct.pen * 0.5; if (vn < 0) { const j = -1.2 * vn / (1 / u.spec.mass + 1); v.vx += j / u.spec.mass * ct.nx; v.vz += j / u.spec.mass * ct.nz; c.vx -= j * ct.nx; c.vz -= j * ct.nz; if (c.state === 'drive') { c.state = 'knocked'; c.t = 0; } c.spin = (R() - 0.5) * 4; if (-vn > 14) damage(u, (-vn - 12) * 2, false); } }
             for (const o of units) if (o !== u && o.veh && Math.abs(o.veh.x - v.x) < 5 && Math.abs(o.veh.z - v.z) < 5 && carContact(v, o.veh.x, o.veh.z, o.veh.heading, ct)) { const w = o.veh, vn = (v.vx - w.vx) * ct.nx + (v.vz - w.vz) * ct.nz; v.x += ct.nx * ct.pen * 0.5; v.z += ct.nz * ct.pen * 0.5; w.x -= ct.nx * ct.pen * 0.5; w.z -= ct.nz * ct.pen * 0.5; if (vn < 0) { const j = -0.6 * vn; v.vx += j * ct.nx; v.vz += j * ct.nz; w.vx -= j * ct.nx; w.vz -= j * ct.nz; if (-vn > 16) damage(u, (-vn - 14) * 3, false); } }
             u.lights = u.mode === 'chase';
           } else {
@@ -434,6 +435,7 @@ export function createPolice(scene, world, game, quality, T) {
         const [s, on] = strobe(W.clock + u.phase), S = u.mesh.userData.siren, a = u.lights && s === 0 && on, b = u.lights && s === 1 && on;
         if (S) { S.red.color.setHex(a ? 0xff3a3a : 0x2a0204); S.blue.color.setHex(b ? 0x4a78ff : 0x03082a); }
         u.glow[0].visible = a; u.glow[1].visible = b; if (a || b) { const d = Math.hypot(u.x - camX, u.z - camZ), k = 1.5 + night * 1 + Math.min(4, d * 0.018); u.glow[0].scale.setScalar(k); u.glow[1].scale.setScalar(k); }
+        const F = u.mesh.userData; if (F.setFar && u.mesh.visible) F.setFar(Math.hypot(u.x - camX, u.z - camZ) > (hi ? 48 : 26) + (F.isFar ? -4 : 4));
         u.beams[0].visible = u.lights && (s === 0 || !on); u.beams[1].visible = u.lights && (s === 1 || !on);
         u.mesh.userData.headMat.emissiveIntensity = u.lights ? 2.2 + (on ? 1.5 : 0) : 0.5 + night * 2.5;
       }
@@ -454,7 +456,7 @@ export function createPolice(scene, world, game, quality, T) {
         if (W.evade >= need) { const s = W.stars, sum = { wrecks: W.wrecks, blocks: W.blocks, time: W.time }; api.clearAll(px, pz); game.onEscape(s, sum); }
         if (nearest < 8.5 && P.speed < 3.2) W.bust += dt; else W.bust = Math.max(0, W.bust - dt * 1.2);
         const hold = P.sim ? 4 : 2.4; W.bustFrac = clamp(W.bust / hold, 0, 1); if (W.bust > 0.6) say('bust', '熄火！双手放在方向盘上！', 6, true);
-        if (W.bust >= hold) { api.clearAll(px, pz); game.onBusted(); }
+        if (W.bust >= hold) { const sum = { time: W.time, wrecks: W.wrecks, blocks: W.blocks }; api.clearAll(px, pz); game.onBusted(sum); }
       } else { W.evadeFrac = W.bustFrac = 0; W.search = false; }
       // ---- 无线电出队 ----
       if ((radio.t -= dt) <= 0 && radio.q.length) { radio.t = 3.6; game.onRadio(radio.q.shift()); }

@@ -1,19 +1,20 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF } from './world.js?v=72e19145';
-import { createEnv } from './env.js?v=72e19145';
-import { CARS, buildCar, paintsOf, trafficLightMat } from './cars.js?v=72e19145';
-import { Vehicle } from './physics.js?v=72e19145';
-import { createInput } from './input.js?v=72e19145';
-import { createAudio } from './audio.js?v=72e19145';
-import { createTraffic } from './traffic.js?v=72e19145';
-import { createEvents, routeAt } from './events.js?v=72e19145';
-import { createSkills } from './skills.js?v=72e19145';
-import { createHUD, fmtTime } from './hud.js?v=72e19145';
-import { MATCH } from './engine.js?v=72e19145';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo } from './garage.js?v=72e19145';
-import { loadModel } from './carmodel.js?v=72e19145';
-import { clamp, wrapAngle } from './noise.js?v=72e19145';
+import { buildWorld, HALF } from './world.js?v=9948eb16';
+import { createEnv } from './env.js?v=9948eb16';
+import { CARS, buildCar, paintsOf } from './cars.js?v=9948eb16';
+import { Vehicle } from './physics.js?v=9948eb16';
+import { createInput } from './input.js?v=9948eb16';
+import { createAudio } from './audio.js?v=9948eb16';
+import { createTraffic } from './traffic.js?v=9948eb16';
+import { createEvents, routeAt } from './events.js?v=9948eb16';
+import { createSkills } from './skills.js?v=9948eb16';
+import { createHUD, fmtTime } from './hud.js?v=9948eb16';
+import { createCamera, VIEWS } from './camera.js?v=9948eb16';
+import { MATCH } from './engine.js?v=9948eb16';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=9948eb16';
+import { loadModel } from './carmodel.js?v=9948eb16';
+import { clamp, wrapAngle } from './noise.js?v=9948eb16';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -28,10 +29,11 @@ if (params.has('nohud')) document.body.classList.add('nohud');
 
 // ---------- save ----------
 const SAVE_KEY = 'sundown-save-v1';
-const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
+const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, mis: {}, view: 'near', time: 'day', box: 'D', music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) { /* private mode */ } };
 // 所有车都直接能开；第一次进来（或还停在旧的默认车上）先开领克 03+
 if (!save.garageV) { save.garageV = 2; if (save.car === 'lark') save.car = 'lynk03'; }
+if (save.garageV < 3) { save.garageV = 3; save.car = { bison: 'tank300', falcon: 'gt3rs', aurora: 'u9' }[save.car] || save.car; }
 if (!CARS[save.car]) save.car = 'lynk03';
 if (params.get('car') && CARS[params.get('car')]) save.car = params.get('car');
 
@@ -59,7 +61,11 @@ async function boot() {
   G.world = world;
   G.buildMs = Math.round(performance.now() - t0);
   const env = createEnv(scene, renderer, quality);
-  if (params.get('tod')) env.tod = Number(params.get('tod'));
+  // 时段：固定在某个时间，或者跟着昼夜走
+  const TIMES = { day: ['白天', 0.42], morning: ['清晨', 0.285], dusk: ['黄昏', 0.725], night: ['夜晚', 0.93], cycle: ['昼夜交替', null] };
+  function setTime(k) { if (!TIMES[k]) k = 'day'; save.time = k; env.hold = k !== 'cycle'; if (TIMES[k][1] != null) env.tod = TIMES[k][1]; }
+  setTime(save.time); if (params.get('tod')) env.tod = Number(params.get('tod'));
+  function nextTime() { const K = Object.keys(TIMES); setTime(K[(K.indexOf(save.time) + 1) % K.length]); persist(); hud.toast(`时段：<b>${TIMES[save.time][0]}</b>`); }
   G.env = env;
   const input = createInput(); G.input = input;
   input.bindTouch($('touch'));
@@ -69,7 +75,7 @@ async function boot() {
   // ---------- player ----------
   $('ld-txt').textContent = '正在把车开出车库…';
   await Promise.race([first, new Promise((r) => setTimeout(r, 9000))]);
-  const soundOf = (key) => (soundsOf(key).includes(save.snd[key]) ? save.snd[key] : MATCH[key] || 'i4');
+  const soundOf = (key) => (soundsOf(key).includes(save.snd[key]) ? save.snd[key] : stockSound(key));
   const paintOf = (key) => (save.paint[key] ?? CARS[key].color);
   let spec = CARS[save.car];
   let mesh = buildCar(spec, paintOf(spec.key), { quality });
@@ -79,6 +85,10 @@ async function boot() {
   const FEEL = { real: '真实', arcade: '爽快' };
   const setFeel = (f) => { save.feel = f; player.sim = f === 'real'; persist(); };
   setFeel(params.get('feel') || save.feel);
+  // 挡位模式：D 平顺安静，S 高转直给；电车没有挡位，只影响踏板和回收力度
+  function setBox(b, tell = true) { save.box = player.box = b === 'S' ? 'S' : 'D'; persist(); $('btn-box').textContent = player.box + ' 挡'; if (tell) hud.toast(player.box === 'D' ? `<b>D 挡</b> · ${spec.ev ? '线性、安静，松油门有动能回收' : '早升挡、低转速，深踩才降挡'}` : `<b>S 挡</b> · ${spec.ev ? '踏板更直接，选装声浪会模拟换挡' : '拉高转再换挡，排气阀门全开'}`); }
+  setBox(params.get('box') || (AUTOPLAY ? 'S' : save.box), false); $('btn-box').addEventListener('click', () => setBox(player.box === 'D' ? 'S' : 'D'));
+  let cruise = 0; const setCruise = (v) => { cruise = v; $('cruise').textContent = v ? `定速 ${Math.round(v * 3.6)}` : ''; };
   const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   // 氮气尾焰：沿 -z 收尖的锥面，顶点色从亮到黑（叠加混合下黑色等于透明）
   const flameGeo = (() => { const g = new THREE.CylinderGeometry(1, 0.05, 1, 14, 6, true).rotateX(Math.PI / 2).translate(0, 0, -0.5), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const v = Math.pow(1 + p.getZ(i), 1.8); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = v; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; })();
@@ -96,7 +106,7 @@ async function boot() {
     flames.visible = false; m.add(flames); m.userData.flames = flames;
   }
   mesh.userData.L = spec.L; attachLights(mesh);
-  // 只藏车身不藏整组：头灯挂在车上，整组隐藏会改变灯光数量、触发重新编译着色器
+  // 只藏车身不藏整组：头灯挂在车上，整组隐藏会改变灯光数量、触发重新编译着色器（后视镜渲染时用）
   const showBody = (v) => { for (const c of mesh.children) if (!c.isLight && c !== headTarget && c !== mesh.userData.flames) c.visible = v; };
   function switchCar(key) {
     const x = player.x, z = player.z, h = player.heading;
@@ -145,14 +155,24 @@ async function boot() {
   }
 
   // ---------- game callbacks ----------
-  let shake = 0, slowmo = 0; G.trail = [];
+  let slowmo = 0; const bump = (v) => { G.cam.shake = Math.max(G.cam.shake, v); }; G.trail = [];
+  // ---------- 罪证：撞车、撞翻、撞灯都会攒，攒满 100 警察才出动；通缉中继续攒就加星；老实开一会儿会慢慢消掉 ----------
+  const CRIMES = { hit: ['撞了别人的车', 14], flip: ['撞翻别人的车', 34], lamp: ['撞倒路灯', 9], tree: ['撞倒树木', 4], speed: ['在警察面前超速', 0], ram: ['撞警车', 100], run: ['拒不停车', 0] };
+  const CR = (G.evidence = { v: 0, clean: 0, log: new Map(), last: '', t: {}, list: () => [...CR.log].map(([k, n]) => CRIMES[k][0] + (n > 1 ? ` ×${n}` : '')), clear() { CR.v = 0; CR.log.clear(); CR.last = ''; } });
+  G.crime = (k, pts = CRIMES[k][1]) => {
+    const W = traffic.wanted; if (!W.enabled) return; const now = performance.now(), again = k === 'speed' && now - (CR.t[k] || -1e9) < 4000; CR.t[k] = now;
+    if (!again) CR.log.set(k, (CR.log.get(k) || 0) + 1);
+    const seen = k !== 'speed' && W.stars === 0 && traffic.units.some((u) => u.mode === 'patrol' && Math.hypot(u.x - player.x, u.z - player.z) < 100);
+    CR.last = CRIMES[k][0] + (seen ? '（警察看到了）' : ''); CR.v = Math.min(100, CR.v + pts * (W.stars ? 0.6 : seen ? 2 : 1)); CR.clean = 0; CR.key = k;
+  };
+  function updateCrime(dt) { const W = traffic.wanted; CR.clean += dt; if (CR.v >= 100) { if (traffic.addStar(CR.key)) CR.v = 0; } else if (CR.clean > 12 && !W.stars) { CR.v = Math.max(0, CR.v - 2.5 * dt); if (!CR.v) CR.log.clear(); } }
   Object.assign(G, {
     toast: hud.toast, puff, sparks,
-    onRadio(text) { hud.radio(text); audio.sfx('radio'); },
-    onPit() { hud.toast('被警车撞了车尾，反打方向救回来！', 'bad'); shake = 0.7; audio.sfx('crash', 0.7); },
+    onRadio(text, who) { hud.radio(text, who); audio.sfx('radio'); },
+    onPit() { hud.toast('被警车撞了车尾，反打方向救回来！', 'bad'); bump(0.7); audio.sfx('crash', 0.7); },
     onHeli() { hud.toast('警用直升机到了，钻进建筑和山后面能躲开它', 'bad'); },
     onRoadblock(spikes) { hud.big(spikes ? '前方路障 · 有阻胎钉' : '前方路障', 'red'); audio.sfx('wanted'); },
-    onSpiked() { hud.big('爆胎了！', 'red'); audio.sfx('burst'); shake = 0.6; },
+    onSpiked() { hud.big('爆胎了！', 'red'); audio.sfx('burst'); bump(0.6); },
     onBlockPassed(hit) { skills.add(hit ? '冲破路障' : '穿过路障', hit ? 900 : 600); },
     onCopWreck(u, mine) {
       audio.sfx('crash', 1); if (!mine) return;
@@ -166,30 +186,38 @@ async function boot() {
       save.credits += c; persist();
       hud.toast(`技巧入账 <b>+${fmt(c)}</b> 金币（${fmt(pts)} 分）`, 'good'); audio.sfx('bank');
     },
-    onNearMiss() { skills.add('险过', 350); },
-    onCarHit(impact, kind) {
-      if (impact > 6) { skills.crash(); audio.sfx('crash', Math.min(1, impact / 22)); shake = Math.min(1, impact / 25); }
-      if (kind === 'traffic' && impact > 8 && traffic.wanted.stars === 0) {
-        const near = traffic.units.some((u) => u.mode === 'patrol' && Math.hypot(u.x - player.x, u.z - player.z) < 90);
-        if (near) traffic.addStar('crash');
-      }
+    onNearMiss() { skills.add('险过', 350); events.near(); },
+    onCarHit(impact, kind, flip) {
+      events.hit(impact, true);
+      if (flip) { skills.add('撞翻', 300); slowmo = 0.35; audio.sfx('crash', 1); bump(0.8); } else if (impact > 6) { skills.crash(); audio.sfx('crash', Math.min(1, impact / 22)); bump(Math.min(1, impact / 25)); }
+      if (kind === 'traffic' && impact > 4) G.crime(flip ? 'flip' : 'hit');
     },
     onWanted(stars, reason) {
-      const why = { speed: '超速被巡逻警车发现', ram: '撞了警车', crash: '在警察面前撞车', escalate: '追捕升级' }[reason] || '';
-      hud.big(stars === 1 ? '被警察盯上了！' : `通缉 ${stars} 星`, 'red');
-      if (why) hud.toast(`${why} · 通缉 ${'★'.repeat(stars)}`, 'bad');
+      if (reason === 'escalate' && !CR.log.has('run')) CR.log.set('run', 1); if (reason === 'ram' && !CR.log.has('ram')) CR.log.set('ram', 1);
+      hud.big(stars === 1 ? '罪证够了，警察来了！' : `通缉 ${stars} 星`, 'red');
+      hud.toast(`<b>通缉原因</b>：${CR.list().join('、') || '警方在找你'}<br>现在 ${'★'.repeat(stars)}，被围住停下来就会被捕`, 'bad');
       audio.sfx('wanted');
     },
     onEscape(stars, sum = {}) {
+      CR.clear();
       const c = 400 * stars + (sum.blocks || 0) * 300; save.credits += c; persist();
       hud.big('成功甩掉警察', 'blue'); hud.toast(`追捕 ${Math.round(sum.time || 0)} 秒 · 撞毁警车 ${sum.wrecks || 0} · 穿过路障 ${sum.blocks || 0}，奖励 <b>+${fmt(c)}</b>`, 'good'); audio.sfx('bank');
     },
-    onBusted() {
-      const fine = Math.min(save.credits, Math.max(500, Math.round(save.credits * 0.08 / 100) * 100));
-      save.credits -= fine; persist();
-      hud.big('被捕！', 'red'); hud.toast(`罚款 <b>-${fmt(fine)}</b> 金币`, 'bad'); audio.sfx('lose');
-      skills.crash();
-      if (events.active && events.active.chase) events.finishChase(false);
+    onBusted(sum = {}) {
+      const charges = CR.list().length ? CR.list() : ['拒不停车']; CR.clear(); audio.sfx('lose'); skills.crash();
+      const A = events.active;
+      if (A?.chase) { events.finishChase(false); return; }
+      if (A?.mission) { events.finishMission({ win: false, stars: 0, lines: ['被警察逮捕了，货也没了。'] }); return; }
+      const fine = Math.min(save.credits, Math.max(500, Math.round(save.credits * 0.08 / 100) * 100)); save.credits -= fine; persist();
+      showResult('你被捕了 · 游戏结束', `<div class="res-why"><b>为什么被通缉</b><ol>${charges.map((c) => `<li>${c}</li>`).join('')}</ol></div>
+        <p>逃了 ${Math.round(sum.time || 0)} 秒，撞毁警车 ${sum.wrecks || 0} 辆，穿过路障 ${sum.blocks || 0} 处。${fine ? `罚款 ${fmt(fine)} 金币。` : ''}</p><p class="res-tip">想甩掉警察：跑出他们的视线，躲开地图上的红圈，等搜索条走完。</p>`, '重新开始', () => { closeModals(); spawnAtHub(); traffic.clearAll(player.x, player.z); cam.snap(); hud.big('重新上路'); }, '去车库换车', () => { spawnAtHub(); traffic.clearAll(player.x, player.z); cam.snap(); openModal('garage'); });
+    },
+    onRam(v, ct, T) { audio.sfx('crash', Math.min(1, v / 14)); bump(Math.min(0.8, v / 18)); sparks((player.x + T.x) / 2, player.y + 0.6, (player.z + T.z) / 2, 22, player.vx, player.vz); },
+    boom() { audio.sfx('crash', 1.4); audio.sfx('burst'); bump(1.4); sparks(player.x, player.y + 0.8, player.z, 60, 0, 0); },
+    photo() { document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash'); audio.sfx('shutter'); cam.orbit(2.4); },
+    onMissionFinish(def, r) {
+      const reward = r.win ? [0, 1500, 3000, 6000][r.stars] : 0, prev = save.mis[def.id] || 0; if (r.stars > prev) save.mis[def.id] = r.stars; save.credits += reward; persist(); audio.sfx(r.win ? 'win' : 'lose'); lastEvent = def;
+      showResult(`${def.name} · ${r.win ? '完成' : '失败'}`, `<div class="res-stars">${'★'.repeat(r.stars)}<span>${'★'.repeat(3 - r.stars)}</span></div>${r.lines.map((l) => `<p>${l}</p>`).join('')}<p class="res-tip">${def.goal}</p>${reward ? `<div class="res-reward">报酬 +${fmt(reward)} 金币${r.stars > prev ? ' · 新纪录' : ''}</div>` : ''}`);
     },
     onSpeedTrap(t, kmh) { prResult(t.id, t.name, kmh, [140, 190, 240], 'km/h', 'blue'); audio.sfx('trap'); },
     onDangerSign(s, d) { prResult(s.id, s.name, d, [30, 55, 85], '米', ''); },
@@ -201,11 +229,12 @@ async function boot() {
       if (isBest) save.best[res.def.id] = { place: res.place, time: res.time };
       persist();
       audio.sfx(res.place <= 3 ? 'win' : 'lose');
+      if (res.def.mission) save.mis[res.def.id] = Math.max(save.mis[res.def.id] || 0, res.place === 1 ? 3 : 0), persist();
       const medal = ['🥇 冠军', '🥈 第二名', '🥉 第三名', '第四名'][res.place - 1];
       $('res-title').textContent = `${res.def.name} · ${medal}`;
       $('res-body').innerHTML = `<table class="res-table">${res.rows.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}</td><td>${r.name}</td><td>${r.car}</td><td>${fmtTime(r.time)}</td></tr>`).join('')}</table>
         <div class="res-reward">奖金 +${fmt(res.reward)} 金币${isBest ? ' · 新纪录' : ''}</div>`;
-      lastEvent = res.def;
+      lastEvent = res.def; resBtns();
       openModal('result');
     },
     onChaseFinish(win, reward, sum = {}) {
@@ -214,11 +243,15 @@ async function boot() {
       audio.sfx(win ? 'win' : 'lose');
       $('res-title').textContent = win ? '警网突围 · 成功' : '警网突围 · 失败';
       $('res-body').innerHTML = win ? `<p>在五星追捕里坚持了 60 秒。撞毁警车 ${sum.wrecks || 0} 辆，穿过路障 ${sum.blocks || 0} 处。</p><div class="res-reward">奖金 +${fmt(reward)} 金币</div>` : '<p>被警察围住了。换条路线、多用氮气，再来一次？</p>';
-      lastEvent = events.defs.find((d) => d.id === 'chase');
+      lastEvent = events.find('chase'); resBtns();
       openModal('result');
     },
-    onEventEnd() {},
+    onEventEnd() { if (G.boxBack) { G.boxBack = false; setBox('D', false); } },
   });
+  // 结算面板：标题、正文、两个按钮
+  const resAct = [null, null];
+  function resBtns(a = '再来一次', fa = () => { closeModals(); if (lastEvent) startEvent(lastEvent); }, b = '继续自由驾驶', fb = () => closeModals()) { $('res-again').textContent = a; $('res-ok').textContent = b; resAct[0] = fa; resAct[1] = fb; }
+  function showResult(title, html, ...btns) { $('res-title').textContent = title; $('res-body').innerHTML = html; resBtns(...btns); openModal('result'); }
   function prResult(id, name, val, th, unit, cls) {
     const stars = th.filter((t) => val >= t).length;
     const prev = save.pr[id] || 0;
@@ -230,14 +263,19 @@ async function boot() {
     hud.toast(`${name} <b>${fmt(val)} ${unit}</b> ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${extra}`, cls);
   }
   player.onEvent = (type, d) => {
-    if (type === 'crash') { if (d.impact > 7) { skills.crash(); audio.sfx('crash', Math.min(1, d.impact / 22)); shake = Math.min(1, d.impact / 25); } }
+    if (type === 'crash') { events.hit(d.impact); if (d.impact > 7) { skills.crash(); audio.sfx('crash', Math.min(1, d.impact / 22)); bump(Math.min(1, d.impact / 25)); } }
+    else if (type === 'fell') {
+      if (d.kind === 'post') { audio.sfx('tick'); return; }
+      const tree = d.kind === 'tree'; events.hit(4); G.crime(tree ? 'tree' : 'lamp'); audio.sfx('crash', Math.min(0.8, d.v / 40)); audio.sfx('smash'); bump(Math.min(0.5, d.v / 60)); skills.add(tree ? '撞飞大树' : '撞飞路灯', 160);
+      for (let k = 0; k < 6; k++) puff(d.x + (Math.random() - 0.5) * 2, d.y + 0.5 + Math.random() * 2, d.z + (Math.random() - 0.5) * 2, tree ? 0x6f8a4a : 0x9a9a9a, 1.6, 0.9); if (!tree) sparks(d.x, d.y + 1, d.z, 24, player.vx, player.vz);
+    }
     else if (type === 'smash') { skills.add('破坏', 80 * d.n); audio.sfx('smash'); }
     else if (type === 'takeoff') { events.onTakeoff(player, d.ramp); }
     else if (type === 'land') {
       if (d.air > 0.55) skills.add(d.air > 1.4 ? '超远飞跃' : '飞跃', d.air * 650);
       audio.sfx('land', Math.min(1, -d.fall / 15));
       events.onLand(player);
-      if (d.fall < -12) shake = 0.4;
+      if (d.fall < -12) bump(0.4);
     }
   };
 
@@ -249,7 +287,7 @@ async function boot() {
     if (id === 'garage') garage.show(spec.key); else garage.close();
     if (id === 'events') renderEvents();
     if (id === 'mapm') renderMap();
-    if (id === 'pause') { $('btn-quit-event').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; renderPaint(); }
+    if (id === 'pause') { $('btn-quit-event').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; renderPaint(); }
     // 大地图边开边看，不暂停；其余面板打开时暂停
     if (id === 'mapm') { if (G.state === 'pause') G.state = 'play'; } else if (G.state === 'play') G.state = 'pause';
   }
@@ -281,27 +319,32 @@ async function boot() {
     else if (act === 'help') openModal('help');
     else if (act === 'music') { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); a.textContent = `电台：${audio.musicOn ? '开' : '关'}`; }
     else if (act === 'feel') { setFeel(save.feel === 'real' ? 'arcade' : 'real'); a.textContent = `手感：${FEEL[save.feel]}`; hud.toast(save.feel === 'real' ? '真实手感：加速、刹车和抓地按实车来，弯前要早点刹车' : '爽快手感：刹车更猛、过弯更快'); }
+    else if (act === 'time') { nextTime(); a.textContent = `时段：${TIMES[save.time][0]}`; G.night = env.update(0, tmpV.set(player.x, player.y, player.z)); applyNight(env.night); renderer.render(scene, camera); }
     else if (act === 'quit-event') { events.end(); closeModals(); }
     else if (act === 'title') { events.end(true); closeModals(); toTitle(); }
   });
   $('btn-pause').addEventListener('click', () => openModal('pause'));
   $('btn-map').addEventListener('click', toggleMap); $('minimap').addEventListener('click', toggleMap); $('isle').addEventListener('click', toggleMap);
   $('btn-enter').addEventListener('click', () => tryStartMarker());
-  $('res-again').addEventListener('click', () => { closeModals(); if (lastEvent) startEvent(lastEvent); });
-  $('res-ok').addEventListener('click', () => closeModals());
+  $('res-again').addEventListener('click', () => resAct[0]());
+  $('res-ok').addEventListener('click', () => resAct[1]());
 
+  const CALM = ['tofu', 'wedding', 'photo']; // 这几个任务要开得稳，不自动切 S 挡
   function startEvent(def) {
     closeModals();
     skills.crash();
+    if (!CALM.includes(def.id) && player.box === 'D') { player.box = 'S'; $('btn-box').textContent = 'S 挡'; G.boxBack = true; }
     events.start(def, player);
-    camYaw = player.heading;
+    cam.snap();
     G.state = 'play';
     hud.big(def.name);
   }
   function tryStartMarker() { if (events.nearMarker && !events.active) startEvent(events.nearMarker); }
-  function teleport(x, z, h) { events.end(true); player.place(x, z, h, 0); camYaw = h; traffic.clearAll(x, z); closeModals(); }
+  function teleport(x, z, h) { events.end(true); player.place(x, z, h, 0); cam.snap(h); traffic.clearAll(x, z); closeModals(); }
 
   function renderEvents() {
+    const got = events.missions.reduce((n, d) => n + (save.mis[d.id] || 0), 0); $('mis-sum').textContent = `★ ${got} / ${events.missions.length * 3}`;
+    $('mission-list').innerHTML = events.missions.map((d) => { const st = save.mis[d.id] || 0; return `<div class="ev-card" style="--c:#${d.color.toString(16).padStart(6, '0')}"><h3>${d.name}<small>${d.type}</small></h3><p>${d.desc}</p><p class="ev-goal">${d.goal}${d.car ? ` · 推荐 ${CARS[d.car].name}` : ''}</p><div class="best">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div><div style="display:flex;gap:8px"><button class="btn primary sm" data-go="${d.id}" type="button">接任务</button><button class="btn ghost sm" data-tp="${d.id}" type="button">开到起点</button></div></div>`; }).join('');
     $('event-list').innerHTML = events.defs.map((d) => {
       const b = save.best[d.id];
       const best = b ? (d.chase ? `成功 ${b.wins || 1} 次` : `最好成绩：第 ${b.place} 名 · ${fmtTime(b.time)}`) : '还没参加过';
@@ -320,8 +363,8 @@ async function boot() {
   }
   $('events').addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]'), tp = e.target.closest('[data-tp]'), pr = e.target.closest('[data-pr]');
-    if (go) { const d = events.defs.find((x) => x.id === go.dataset.go); if (G.fromTitle) enterPlay(); startEvent(d); }
-    if (tp) { const d = events.defs.find((x) => x.id === tp.dataset.tp); if (G.fromTitle) enterPlay(); teleport(d.start.x - Math.sin(d.start.h) * 30, d.start.z - Math.cos(d.start.h) * 30, d.start.h); }
+    if (go) { const d = events.find(go.dataset.go); if (G.fromTitle) enterPlay(); startEvent(d); }
+    if (tp) { const d = events.find(tp.dataset.tp); if (G.fromTitle) enterPlay(); teleport(d.start.x - Math.sin(d.start.h) * 30, d.start.z - Math.cos(d.start.h) * 30, d.start.h); }
     if (pr) {
       const p = G._pr[+pr.dataset.pr]; if (G.fromTitle) enterPlay();
       const q = world.roadQuery(p.x - Math.sin(p.h) * p.back, p.z - Math.cos(p.h) * p.back, 3);
@@ -356,10 +399,11 @@ async function boot() {
     for (const s of events.signs) dot(s.ramp.x, s.ramp.z, '#ffc21a', 5);
     for (const z of events.zones) dot(z.road.x[z.i0], z.road.z[z.i0], '#b57bff', 5);
     g.font = `700 ${12 * dpr}px system-ui`; g.textAlign = 'center';
-    for (const m of events.markers) { const d = m.def; dot(d.start.x, d.start.z, '#' + d.color.toString(16).padStart(6, '0'), 9); g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3 * dpr; g.strokeText(d.name, X(d.start.x), Z(d.start.z) - 14 * dpr); g.fillText(d.name, X(d.start.x), Z(d.start.z) - 14 * dpr); }
+    for (const m of events.markers) { const d = m.def; dot(d.start.x, d.start.z, '#' + d.color.toString(16).padStart(6, '0'), d.mission ? 6 : 9); if (d.mission && !mapFollow) continue; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3 * dpr; g.strokeText(d.name, X(d.start.x), Z(d.start.z) - 14 * dpr); g.fillText(d.name, X(d.start.x), Z(d.start.z) - 14 * dpr); }
     // 走过的路线、当前赛道、警车都实时画上去
     const A = events.active; g.lineJoin = 'round';
-    if (A && A.route) { g.strokeStyle = 'rgba(255,138,58,.9)'; g.lineWidth = 3 * dpr; g.beginPath(); for (let i = 0; i < A.route.n; i += 4) { const p = A.route.pts[i]; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); } if (A.route.closed) g.closePath(); g.stroke(); for (const r of A.racers) dot(r.x, r.z, '#' + r.color.toString(16).padStart(6, '0'), 4); }
+    if (A && A.mission && A.nextCp) dot(A.nextCp.x, A.nextCp.z, '#fff', 7);
+    if (A && A.route) { g.strokeStyle = 'rgba(255,138,58,.9)'; g.lineWidth = 3 * dpr; g.beginPath(); for (let i = 0; i < A.route.n; i += 4) { const p = A.route.pts[i]; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); } if (A.route.closed) g.closePath(); g.stroke(); for (const r of A.racers) if (r.mesh) dot(r.x, r.z, '#' + r.color.toString(16).padStart(6, '0'), 4); }
     if (G.trail.length > 2) { g.strokeStyle = 'rgba(255,205,110,.95)'; g.lineWidth = 2.4 * dpr; g.setLineDash([5 * dpr, 4 * dpr]); g.beginPath(); G.trail.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.lineTo(X(player.x), Z(player.z)); g.stroke(); g.setLineDash([]); }
     const W = traffic.wanted, blink = (performance.now() / 200 | 0) % 2;
     if (W.stars > 0) { if (W.search) { g.fillStyle = 'rgba(255,70,90,.22)'; g.beginPath(); g.arc(X(W.lastX), Z(W.lastZ), (60 + Math.min(150, W.unseenT * 12)) * k, 0, 7); g.fill(); } for (const u of traffic.units) if (u.mode === 'chase') dot(u.x, u.z, blink ? '#ff3344' : '#3f7bff', 4.5); const rb = traffic.police.rb; if (rb.on) dot(rb.x, rb.z, '#ffd23a', 5); const h = traffic.police.heli; if (h.g.visible) dot(h.x, h.z, '#fff', 5); }
@@ -389,8 +433,7 @@ async function boot() {
     garage.close(); $('title').classList.remove('show'); $('hud').classList.add('show');
     modals.forEach((m) => $(m).classList.remove('show'));
     G.state = 'play';
-    camPos.set(player.x - Math.sin(player.heading) * 8, player.y + 4, player.z - Math.cos(player.heading) * 8);
-    camYaw = player.heading;
+    cam.snap();
   }
   $('btn-start').addEventListener('click', enterPlay);
   $('btn-garage-t').addEventListener('click', () => { audio.unlock(); openModal('garage'); });
@@ -404,10 +447,12 @@ async function boot() {
   function autopilot(dt) {
     const P = player, A = events.active;
     let tx, tz, vt;
-    if (A && A.route) {
+    if (A && A.th) { const T = A.th, gap = Math.hypot(T.x - P.x, T.z - P.z); if (gap < 45 || T.d < A.pd) { tx = T.x + Math.sin(T.h) * 2; tz = T.z + Math.cos(T.h) * 2; vt = T.v + (T.d < A.pd ? -8 : gap > 15 ? 12 : 7); } }
+    if (tx !== undefined) { /* 追赃车 */ } else if (A && A.route) {
       const o = routeAt(A.route, A.pd + 7 + P.speed * 0.32, 0, {});
       tx = o.x; tz = o.z; vt = A.route.spd[o.i] * (P.sim ? Math.min(0.92, Math.sqrt(P.spec.sim.mu * 7.4 / A.route.latA)) : 0.92); if (P.sim && !P.onRoad && !A.def.offroad) vt = Math.min(vt, 16);
-    } else {
+      if (A.mission && A.list) vt = Math.min(vt, A.cap || 99, (A.slow < 20 ? A.slow * 0.7 : 14) + Math.max(0, A.route.len - A.pd - 4) * 0.32);
+    } else if (A && A.nextCp) { tx = A.nextCp.x; tz = A.nextCp.z; vt = Math.min(24, 9 + Math.hypot(tx - P.x, tz - P.z) * 0.35); } else {
       const q = world.roadQuery(P.x, P.z, 2);
       if (q) {
         const sgn = (q.dx * Math.sin(P.heading) + q.dz * Math.cos(P.heading)) >= 0 ? 1 : -1;
@@ -427,40 +472,12 @@ async function boot() {
   }
 
   // ---------- camera ----------
-  const camPos = new THREE.Vector3(), look = new THREE.Vector3();
-  let camYaw = player.heading, camMode = 0, fov = 62;
-  const CAMS = [{ d: 7.4, h: 2.55, l: 1.45 }, { d: 11.5, h: 4.2, l: 1.8 }, { d: -0.2, h: 1.25, l: 1.1 }];
-  let back = false;
-  function updateCamera(dt) {
-    const P = player;
-    const velYaw = P.speed > 6 ? Math.atan2(P.vx, P.vz) : P.heading;
-    const reversing = P.forwardSpeed < -2;
-    const targetYaw = reversing ? P.heading : (P.drifting ? P.heading + wrapAngle(velYaw - P.heading) * 0.55 : P.heading);
-    camYaw += wrapAngle(targetYaw - camYaw) * Math.min(1, dt * (camMode === 2 ? 20 : 5));
-    const C = CAMS[camMode];
-    const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
-    const d = C.d + (camMode === 2 ? 0 : Math.min(1.5, P.speed * 0.02));
-    const want = new THREE.Vector3(P.x - fx * d, P.y + C.h + (P.spec.ride || 0), P.z - fz * d);
-    if (camMode === 2) camPos.copy(want);
-    else {
-      // rigid follow in the ground plane (angular lag comes from camYaw); only height is smoothed
-      const py = camPos.y;
-      camPos.copy(want);
-      if (Math.abs(py - want.y) < 15) camPos.y = py + (want.y - py) * (1 - Math.exp(-dt * 6));
-      const gy = world.groundY(camPos.x, camPos.z);
-      if (camPos.y < gy + 1.2) camPos.y = gy + 1.2;
-    }
-    camera.position.copy(camPos);
-    if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake * 0.6; camera.position.y += (Math.random() - 0.5) * shake * 0.6; shake = Math.max(0, shake - dt * 2); }
-    if (P.speed > 50) { const s = (P.speed - 50) * 0.002; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
-    look.set(P.x + fx * 6, P.y + C.l + (P.spec.ride || 0), P.z + fz * 6);
-    if (back) { const m = camMode === 2; camera.position.set(P.x + fx * (m ? -0.4 : d), P.y + C.h, P.z + fz * (m ? -0.4 : d)); look.set(P.x - fx * 8, P.y + C.l, P.z - fz * 8); }
-    camera.lookAt(look);
-    const fovT = 60 + Math.min(18, P.speed * 0.25) + (P.nitroOn ? 6 : 0);
-    fov += (fovT - fov) * Math.min(1, dt * 3);
-    camera.fov = fov; camera.updateProjectionMatrix();
-    showBody(camMode !== 2);
-  }
+  const cam = (G.cam = createCamera(camera, $('c'), world, player, () => mesh)); let back = false;
+  const pendingView = params.get('view') || save.view; cam.set(VIEWS.some((v) => v[0] === pendingView) && pendingView !== 'cockpit' ? pendingView : 'near');
+  if (pendingView === 'cockpit') (mesh.userData.loading || Promise.resolve()).then(() => cam.set('cockpit'));
+  const viewName = () => VIEWS.find((v) => v[0] === cam.mode)[1];
+  function pickView(m) { if (m ? cam.set(m) : cam.next()) { save.view = cam.mode; persist(); hud.toast(`视角：<b>${viewName()}</b>`); } else hud.toast('这个画质下没有车内视角'); }
+  $('btn-view').addEventListener('click', () => pickView());
 
   function resetToRoad() {
     let q = world.roadQuery(player.x, player.z, 3);
@@ -468,24 +485,25 @@ async function boot() {
     const r = q.road, i = q.i;
     const sgn = (r.dx[i] * Math.sin(player.heading) + r.dz[i] * Math.cos(player.heading)) >= 0 ? 1 : -1;
     player.place(r.x[i] - r.dz[i] * 3.5 * sgn, r.z[i] + r.dx[i] * 3.5 * sgn, Math.atan2(r.dx[i] * sgn, r.dz[i] * sgn), 0);
-    camYaw = player.heading;
+    cam.snap();
   }
 
   // ---------- simulation ----------
-  const tmpV = new THREE.Vector3();
+  const tmpV = new THREE.Vector3(), cruiseInp = {};
   function simulate(dt) {
     player.vgear = !!spec.ev && soundOf(spec.key) !== 'ev';
-    const inp = AUTOPLAY ? autopilot(dt) : input.state;
+    let inp = AUTOPLAY ? autopilot(dt) : input.state;
+    if (cruise) { if (inp.brake > 0 || inp.handbrake || player.speed < 5) setCruise(0); else if (inp.throttle <= 0) { inp = Object.assign(cruiseInp, inp, { throttle: clamp(0.22 + (cruise - player.forwardSpeed) * 0.35, 0, 0.8), analog: true }); } }
     G.lastInput = inp;
     player.update(dt, inp);
     const night = env.night;
-    traffic.update(dt, player, camera);
+    traffic.update(dt, player, camera); updateCrime(dt);
     events.update(dt, player, { resetPressed: input.wasPressed('KeyR') && !!events.active });
     const q = player.onRoad ? world.roadQuery(player.x, player.z, 1) : null;
     let wrongWay = false;
     if (q) { const sgn = (q.dx * player.vx + q.dz * player.vz) >= 0 ? 1 : -1; wrongWay = q.side * sgn < -1.8; }
     skills.update(dt, player, { wrongWay });
-    world.breakables.update(dt, player.x, player.z);
+    world.breakables.update(dt, player.x, player.z); world.updateFelled(dt, player.x, player.z);
     if (player.inWater > 1.3 || Math.abs(player.x) > HALF - 20 || Math.abs(player.z) > HALF - 20) {
       hud.toast('掉进海里了，送你回到路上', 'bad'); skills.crash();
       if (events.active && events.active.route) { const o = routeAt(events.active.route, Math.max(0, events.active.pd - 20), 0, {}); player.place(o.x, o.z, Math.atan2(o.dx, o.dz), 0); } else resetToRoad();
@@ -516,7 +534,7 @@ async function boot() {
           cam.position.set(P.x - fx * 1.2, P.y + 1.75, P.z - fz * 1.2); cam.lookAt(P.x - fx * 30, P.y + 1.1, P.z - fz * 30);
           showBody(false); const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
           renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
-          renderer.shadowMap.autoUpdate = au; showBody(camMode !== 2);
+          renderer.shadowMap.autoUpdate = au; showBody(true);
         }
         const r = el.getBoundingClientRect(), y = innerHeight - r.bottom;
         renderer.autoClear = false; renderer.setScissorTest(true); renderer.setScissor(r.left, y, r.width, r.height); renderer.setViewport(r.left, y, r.width, r.height);
@@ -554,9 +572,13 @@ async function boot() {
     if (G.state === 'play') {
       if (input.wasPressed('Escape') && mapOpen()) closeModals(); else if (input.wasPressed('Escape') || input.wasPressed('KeyP')) openModal('pause');
       if (input.wasPressed('KeyM')) toggleMap();
-      if (input.wasPressed('KeyC')) camMode = (camMode + 1) % 3;
+      if (input.wasPressed('KeyC')) pickView();
+      for (let k = 0; k < VIEWS.length; k++) if (input.wasPressed('Digit' + (k + 1))) pickView(VIEWS[k][0]);
       if (input.wasPressed('KeyV')) nextPaint();
       if (input.wasPressed('KeyL')) nextSound();
+      if (input.wasPressed('KeyT')) nextTime();
+      if (input.wasPressed('KeyG')) setBox(player.box === 'D' ? 'S' : 'D');
+      if (input.wasPressed('KeyX')) { if (cruise) setCruise(0); else if (player.forwardSpeed > 8) { setCruise(player.forwardSpeed); hud.toast(`定速巡航 <b>${Math.round(cruise * 3.6)} km/h</b>，踩刹车退出`); } }
       if (input.wasPressed('KeyH')) audio.sfx('horn');
       if (input.wasPressed('KeyN')) { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); hud.toast(`电台${audio.musicOn ? '开' : '关'}`); }
       if (input.wasPressed('Enter') || input.wasPressed('KeyE')) tryStartMarker();
@@ -571,12 +593,12 @@ async function boot() {
       mesh.userData.flames.visible = player.nitroOn;
       if (player.nitroOn) mesh.userData.flames.scale.set(1, 1, 0.75 + Math.random() * 0.5);
       mesh.userData.tailMat.emissiveIntensity = G.lastInput.brake > 0 && player.forwardSpeed > 0.5 ? 3 : 0.35 + env.night * 0.8;
-      updateCamera(Math.min(0.1, rawDt * timeScale));
+      cam.update(Math.min(0.1, rawDt * timeScale), back);
       speedFx.style.opacity = clamp((player.speed - 30) / 45, 0, 1) * (player.nitroOn ? 1 : 0.7);
       const tl = G.trail[G.trail.length - 1], td = tl ? Math.hypot(tl[0] - player.x, tl[1] - player.z) : 99;
       if (td > 250) G.trail.length = 0; if (td > 10) { G.trail.push([player.x, player.z]); if (G.trail.length > 500) G.trail.shift(); }
       hud.update(G, rawDt); if (mapOpen()) renderMap();
-      const bl = mesh.getObjectByName('blob'); if (bl && camMode !== 2) bl.visible = player.y - world.groundY(player.x, player.z) < 0.35;
+      const bl = mesh.getObjectByName('blob'); if (bl) bl.visible = player.y - world.groundY(player.x, player.z) < 0.35;
     } else if (G.state === 'pause') {
       if (input.wasPressed('Escape')) closeModals();
     }
@@ -591,9 +613,9 @@ async function boot() {
     }
     const W = traffic.wanted, playing = G.state === 'play', chase = playing && W.stars > 0;
     document.body.classList.toggle('cop', chase && !W.search && W.nearest < 70); 
-    audio.update({ sound: soundOf(spec.key), gear: player.gear, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: G.lastInput ? G.lastInput.throttle : 0, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play' });
+    audio.update({ sound: soundOf(spec.key), gear: player.gear, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: player.ped, open: player.box === 'S' || player.frozen || player.nitroOn ? 1 : Math.min(1, 0.1 + 0.95 * Math.pow(player.ped, 3)), inside: cam.inside, onRoad: player.onRoad, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play' });
     renderer.render(scene, camera);
-    if (chase && !back) mirror.render(rawDt); else mirror.hide();
+    if (chase && !back && cam.mode !== 'top' && cam.mode !== 'cine') mirror.render(rawDt); else mirror.hide();
     input.endFrame();
   }
   const bulbOff = new THREE.Color(0x777777), bulbOn = new THREE.Color(0xffe2a8);
@@ -603,7 +625,6 @@ async function boot() {
     world.poolMat.opacity = n * 0.6;
     head.intensity = n * 420;
     mesh.userData.headMat.emissiveIntensity = 0.5 + n * 3;
-    trafficLightMat.emissiveIntensity = 0.3 + n * 2;
     renderer.toneMappingExposure = 1.0 + n * 0.25;
   }
 
@@ -612,7 +633,7 @@ async function boot() {
   toTitle();
   if (params.has('quick') || AUTOPLAY || params.get('event')) {
     enterPlay();
-    const ev = params.get('event') && events.defs.find((d) => d.id === params.get('event'));
+    const ev = params.get('event') && events.find(params.get('event'));
     if (ev) startEvent(ev);
   }
   requestAnimationFrame(frame);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>落日狂飙 · 开放世界赛车 · lonX</title>
-<meta name="description" content="落日狂飙：在浏览器里玩的开放世界赛车。开小米 SU7、SU7 Ultra、YU7 GT、保时捷 911 GT3 RS、领克 03+ 跑环岛公路和山道，漂移、飞坡，被警车和直升机围追堵截。键盘、手柄、手机触屏都能玩。" />
+<meta name="description" content="落日狂飙：在浏览器里玩的开放世界赛车。十五台照着实车建模的车：小米 SU7 Ultra、仰望 U9、领克 07 GT、五菱宏光 S、兰博基尼 Revuelto、迈凯伦 750S……跑环岛公路和山道，接任务、漂移、飞坡，被警车和直升机围追堵截。键盘、手柄、手机触屏都能玩。" />
 <meta name="theme-color" content="#1a1030" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -13,12 +13,12 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="lonX" />
 <meta property="og:title" content="落日狂飙 · 开放世界赛车" />
-<meta property="og:description" content="浏览器里的开放世界赛车：小米 SU7 Ultra、YU7 GT、保时捷 GT3 RS、领克 03+，环岛公路、漂移和五星警察追捕。" />
+<meta property="og:description" content="浏览器里的开放世界赛车：十五台真实车型，环岛公路、街头任务、漂移和五星警察追捕。" />
 <meta property="og:url" content="https://lonloop.com/games/sundown/" />
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=852f4255" />
+<link rel="stylesheet" href="./style.css?v=b0c2588e" />
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -49,10 +49,14 @@
     <div class="pill dim" id="place"></div>
   </div>
   <div class="hud-tr">
+    <button class="icon-btn" id="btn-box" type="button" aria-label="切换 D 挡 / S 挡">D 挡</button>
+    <button class="icon-btn" id="btn-view" type="button" aria-label="切换视角">视角</button>
     <button class="icon-btn" id="btn-map" type="button" aria-label="地图">地图</button>
     <button class="icon-btn" id="btn-pause" type="button" aria-label="暂停">❚❚</button>
   </div>
-  <div id="wanted"><div id="stars"></div><div class="bar"><i id="evade"></i></div><div id="wanted-tip"></div></div>
+  <div id="wanted"><div id="stars"></div><div class="bar"><i id="evade"></i></div><div id="wanted-why"></div><div id="wanted-tip"></div></div>
+  <div id="crime"><div class="cr-top"><b>罪证</b><span id="crime-n">0%</span></div><div class="bar"><i id="crime-bar"></i></div><div id="crime-last"></div></div>
+  <div id="cruise"></div>
   <div id="race">
     <div id="race-name"></div>
     <div class="race-row"><div id="race-pos"></div><div id="race-sub"></div></div>
@@ -89,12 +93,13 @@
     <div id="p-paint"></div>
     <div class="menu">
       <button class="btn primary" data-act="resume" type="button">继续驾驶</button>
-      <button class="btn ghost" data-act="events" type="button">赛事列表</button>
+      <button class="btn ghost" data-act="events" type="button">任务与赛事</button>
       <button class="btn ghost" data-act="garage" type="button">车库</button>
       <button class="btn ghost" data-act="map" type="button">岛屿地图</button>
       <button class="btn ghost" data-act="help" type="button">玩法说明</button>
       <button class="btn ghost" data-act="feel" type="button" id="btn-feel">手感：真实</button>
-        <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
+      <button class="btn ghost" data-act="time" type="button" id="btn-time">时段：白天</button>
+      <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
       <button class="btn ghost" data-act="quit-event" type="button" id="btn-quit-event">退出当前赛事</button>
       <button class="btn ghost" data-act="title" type="button">回到标题</button>
     </div>
@@ -104,7 +109,9 @@
 <section id="events" class="modal">
   <div class="panel wide">
     <button class="close" type="button" aria-label="关闭">✕</button>
-    <h2>落日嘉年华 · 赛事 <small>开到地图上的光柱里也能开始</small></h2>
+    <h2>任务 <small id="mis-sum"></small><small>开到地图上的光柱里也能开始</small></h2>
+    <div id="mission-list"></div>
+    <h2 class="sub">落日嘉年华 · 赛事</h2>
     <div id="event-list"></div>
     <h2 class="sub">街头挑战 <small>自由驾驶时随时触发</small></h2>
     <div id="pr-list"></div>
@@ -146,15 +153,19 @@
     <p>鸣沙岛上正在办<b>落日嘉年华</b>。你可以在岛上自由开，也可以开进彩色光柱参加比赛：海岸公路赛、港湾镇环道赛、雪松岭山道赛、盐滩越野赛，还有坚持 60 秒的五星追捕「警网突围」。</p>
     <p><b>技巧连击</b>：漂移、和车流擦身而过（险过）、飞坡、高速狂飙、撞飞路边护栏、逆行，都会累积技巧分，连续做技巧倍率会涨。停手 3.5 秒自动入账换成金币；中途撞车，这一串就没了。</p>
     <p><b>街头挑战</b>：穿过蓝色<b>测速区</b>龙门、冲上黄黑条纹的<b>危险标志</b>坡道、在紫色立柱之间的<b>漂移区</b>刷分，都有星级记录。</p>
-    <p><b>警察</b>：在巡逻警车附近飙到 160 km/h 以上，或者撞警车，就会被通缉。二星起警车会从侧后方顶你的车尾，让你打转；三星起有重型拦截车和路障，路障缺口可能铺了阻胎钉；四星起有直升机。跑出他们的视线，躲过搜索圈，就算甩掉；停下来被围住会被捕罚款。</p>
+    <p><b>警察</b>：撞别人的车、把车撞翻、撞倒路灯都会攒<b>罪证</b>，警察看见了翻倍；攒满 100% 警察才出动，屏幕右上会写明为什么抓你，老实开一阵子罪证会慢慢消掉。在巡逻警车旁边开到 160 km/h 以上、直接撞警车，来得最快。二星起警车会从侧后方顶你的车尾；三星起有重型拦截车和路障，缺口处可能铺了阻胎钉；四星起有直升机。跑出他们的视线、躲过搜索圈就算甩掉。<b>停下来被围住就会被捕，这一局结束</b>，要重新开始。</p>
     <p><b>车库</b>：所有车都能直接开，不用买。<b>换颜色</b>：车库左侧或暂停菜单里点色块，也能自己调色；开车时按 V 直接换下一个颜色。</p>
-    <p><b>声浪</b>：四缸涡轮、平六、V8、V10、V12 随便选，电车也能装，选了就会跟着模拟换挡；喜欢安静就切回<b>电机原声</b>。在车库或暂停菜单里点一下就能试听，开车时按 L 换。</p>
+    <p><b>驾驶</b>：默认 <b>D 挡</b>，和平时开自动挡一样：轻踩早升挡、转速低、车里安静，连点两下油门按住才是地板油降挡。想要声浪和高转，点右上角换成 <b>S 挡</b>（比赛会自动换）。电车只有一个挡，加速是线性的，松油门会动能回收。</p>
+    <p><b>声浪</b>：燃油车原装就是自己的发动机，电车原装只有安静的电机声。四缸、平六、V8、V10、V12 都是<b>选装</b>，在车库或暂停菜单里点一下试听，开车时按 L 换。</p>
+    <p><b>任务</b>：送豆花、外卖、限速炸弹、追赃车、盐滩寻宝……一共 11 个，暂停菜单里点<b>任务与赛事</b>就能接，也可以开到地图上的光柱。跟着橙线走，每个任务最高三星。</p>
+    <p><b>视角</b>：右上角<b>视角</b>按钮或 C 键切换，数字键 1–8 直接选：近追尾、远追尾、低机位、车内、车头、侧面跟拍、俯视、电影机位。追尾时可以按住画面拖动看四周，滚轮拉远近。</p>
+    <p><b>时段</b>：默认白天，按 T 或在暂停菜单里换成清晨、黄昏、夜晚，也可以让昼夜自己走。<b>树、路灯、护栏</b>够快就能撞飞。</p>
     <p><b>手感</b>：默认是<b>真实</b>，加速、极速、刹车距离和过弯极限按实车水平调，前驱、后驱、四驱各有脾气；想更轻松，在暂停菜单切到<b>爽快</b>。</p>
     <div class="help-cols">
-      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>Shift 氮气加速</li><li>C 切换视角 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
+      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
       <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「暂停」</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
     </div>
-    <p class="fine">非官方粉丝作品：小米、保时捷、领克的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。</p>
+    <p class="fine">非官方粉丝作品：小米、比亚迪仰望、极氪、领克、蔚来、坦克、五菱、保时捷、兰博基尼、法拉利、迈凯伦、奥迪的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。</p>
   </div>
 </section>
 
@@ -167,6 +178,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=72e19145"></script>
+<script type="module" src="./js/main.js?v=9948eb16"></script>
 </body>
 </html>

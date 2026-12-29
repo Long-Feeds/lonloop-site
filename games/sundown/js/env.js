@@ -1,6 +1,6 @@
 // 落日狂飙 — 天空、太阳、昼夜循环
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, smoothstep } from './noise.js?v=72e19145';
+import { clamp, smoothstep } from './noise.js?v=9948eb16';
 
 const C = (h) => new THREE.Color(h);
 // keyframes by sun elevation (sin)
@@ -16,16 +16,22 @@ const KEYS = [
 export function createEnv(scene, renderer, quality) {
   const uniforms = {
     top: { value: new THREE.Color() }, hor: { value: new THREE.Color() },
-    sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, night: { value: 0 },
+    sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, night: { value: 0 }, time: { value: 0 },
   };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), new THREE.ShaderMaterial({
     uniforms, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*p; gl_Position.z = gl_Position.w; }`,
-    fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; uniform float time; varying vec3 vDir;
+      float hs(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+      float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = 0.5, s = 0.; for (int i = 0; i < ${quality === 'low' ? 3 : 5}; i++) { s += a*ns(p); p = p*2.03+7.1; a *= 0.5; } return s; }
       void main(){ float h = vDir.y; vec3 c = mix(hor, top, pow(clamp(h,0.,1.), 0.55));
         if (h < 0.) c = mix(hor, hor*0.55, clamp(-h*4.,0.,1.));
         float d = max(dot(normalize(vDir), sunDir), 0.);
         c += sunCol * (pow(d, 900.)*4. + pow(d, 14.)*0.35) * (1. - night);
+        // 云：白天蓬松的积云，傍晚被太阳染色
+        if (h > 0.02) { vec2 u = vDir.xz/(h+0.16)*1.15 + time*vec2(0.004, 0.0016); float n = fbm(u), k = smoothstep(0.50, 0.74, n) * smoothstep(0.02, 0.16, h);
+          float lit = clamp(0.62 + (n - fbm(u + sunDir.xz*0.16))*2.6, 0.35, 1.15); vec3 cl = mix(hor*0.75 + 0.1, vec3(1.0) * (0.55 + sunCol*0.5), clamp(sunDir.y*3., 0., 1.)) * lit; c = mix(c, cl, k * 0.86 * (1. - night*0.85)); }
         // moon
         float m = max(dot(normalize(vDir), -sunDir), 0.);
         c += vec3(0.85,0.9,1.0) * pow(m, 1400.) * 2. * night;
@@ -82,10 +88,12 @@ export function createEnv(scene, renderer, quality) {
   const tmp = new THREE.Color();
   const env = {
     tod: 0.72, night: 0, sunDir: new THREE.Vector3(), sun, hemi, cycle: 1440,
+    hold: false, // 固定时段时不走时间
     update(dt, focus) {
+      uniforms.time.value += dt;
       const isNight = this.night > 0.6;
       const golden = this.tod > 0.68 && this.tod < 0.77; // linger around sunset
-      this.tod = (this.tod + dt / this.cycle * (isNight ? 2.2 : golden ? 0.4 : 1)) % 1;
+      if (!this.hold) this.tod = (this.tod + dt / this.cycle * (isNight ? 2.2 : golden ? 0.4 : 1)) % 1;
       const ang = (this.tod - 0.25) * Math.PI * 2; // 0 at 6am
       const e = Math.sin(ang);
       const az = this.tod * Math.PI * 2 + 0.6;

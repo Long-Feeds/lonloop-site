@@ -12,3 +12,5 @@
 - `cars.py` 的 `badge()` / `word()` / `quad()` 只切出贴合车身的网格（`decal_<id>`），投影矩形写进 `meta.decals`；图案由网页端 `js/badges.js` 用画布画，改字样不用重建模型。
 - `interior()` 生成座椅、仪表台、方向盘和车手；`L_` 开头的部件不镜像（左舵在 +x 一侧）。
 - 简模（`.lod.bin`）不带贴花和内饰。
+- 每台新车一个 `car_<key>.py`，`cars.py` 会自动加载；`car_sf90.py`、`car_revuelto.py` 借用了 `car_u9.py` 里的几个工具函数。
+- 远景简模（`.far.bin`，约 3000 面，路上的车和警车离远了用）：建完车再跑 `uv run --with numpy,scipy,scikit-image,meshoptimizer python far.py ../../games/sundown/models <key>`。

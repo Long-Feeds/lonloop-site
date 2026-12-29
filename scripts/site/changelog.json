@@ -1,5 +1,8 @@
 [
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：十五台车、街头任务，警察要先攒够罪证才来", "新加仰望 U9、极氪 001 FR、坦克 300、五菱宏光 S、领克 07 GT、蔚来 ET5T、奥迪 RS 6 Avant、兰博基尼 Revuelto、法拉利 SF90、迈凯伦 750S，路上跑的也都换成了真车。十一个街头任务，八种视角，白天黑夜随时切。树、路灯和别人的车都能撞飞撞翻，每次记一笔罪证，攒满警察才来，被捕这局就结束，会列出原因。驾驶重做：燃油车 D 挡早升挡、转速低，想要高转切 S 挡；电车单速线性，声浪算选装。"],
+   "en": ["Sundown Rush: fifteen cars, street missions, and police who need evidence", "Ten new cars: Yangwang U9, Zeekr 001 FR, Tank 300, Wuling Hongguang S, Lynk & Co 07 GT, NIO ET5 Touring, Audi RS 6 Avant, Lamborghini Revuelto, Ferrari SF90 and McLaren 750S. Traffic now drives real models too. There are eleven street missions, eight camera views and a day and night switch. Trees, street lamps and other cars can be knocked over, and each hit adds evidence; police arrive when the meter is full, and an arrest ends the run with the reasons listed. Driving was rebuilt: petrol cars shift early in D and hold revs in S, while EVs pull in one smooth gear with engine sound as an option."]},
+  {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：可以选发动机声浪了", "四缸涡轮、平六、V8、V10、V12 五种声浪随便换，电车也能装，会跟着模拟换挡，松油门有回火声。电车原来的尖啸声去掉了，想安静就选新的电机原声。车库和暂停菜单里点一下能试听，开车时按 L 换。另外修好了车压过路肩会被弹上天的问题，现在只有冲上飞坡台才会离地。"],
    "en": ["Sundown Rush: pick your engine sound", "Choose from turbo four, flat-six, V8, V10 and V12 sounds on any car. EVs can use them too, with simulated gear shifts and lift-off crackle. The old EV whine is gone, replaced by a quieter motor hum. Preview sounds in the garage or pause menu, or press L while driving. Also fixed cars being thrown into the air by road edges; only the jump ramps leave the ground now."]},
   {"date": "2026-12-29", "kind": "update", "url": "/games/sundown/",

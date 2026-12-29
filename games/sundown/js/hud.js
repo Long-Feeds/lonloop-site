@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF } from './world.js?v=72e19145';
+import { HALF } from './world.js?v=9948eb16';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -34,7 +34,7 @@ export function createHUD(world) {
       const el = $('bigmsg'); el.className = 'show ' + cls; el.textContent = text;
       clearTimeout(H._bt); H._bt = setTimeout(() => (el.className = ''), 1400);
     },
-    radio(text) { const el = $('radio'); $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
+    radio(text, who) { const el = $('radio'); el.classList.toggle('tel', !!who); el.firstElementChild.textContent = who || '警用频道'; $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
     drawSpeedo(car, kmh) {
       const s = speedo.width, g = sg, cx = s / 2, cy = s / 2, r = s * 0.42;
       g.clearRect(0, 0, s, s);
@@ -42,9 +42,9 @@ export function createHUD(world) {
       g.lineCap = 'round';
       g.lineWidth = s * 0.05; g.strokeStyle = 'rgba(255,255,255,.12)';
       g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
-      const rpm = car.rpm;
+      const one = car.spec.ev && !(car.vgear && car.box === 'S'), regen = one && car.ped < 0.02 && car.forwardSpeed > 2, rpm = one ? (regen ? 0.16 : car.ped) : car.rpm; // 电车显示功率，松油门显示回收
       const grad = g.createLinearGradient(0, s, s, 0); grad.addColorStop(0, '#ffb347'); grad.addColorStop(0.7, '#ff6a3d'); grad.addColorStop(1, '#ff2d6f');
-      g.strokeStyle = grad;
+      g.strokeStyle = regen ? '#54e08a' : grad;
       g.beginPath(); g.arc(cx, cy, r, a0, a0 + (a1 - a0) * rpm); g.stroke();
       // redline ticks
       g.lineWidth = 2 * dpr; g.strokeStyle = 'rgba(255,255,255,.5)';
@@ -60,7 +60,7 @@ export function createHUD(world) {
       g.font = `600 ${s * 0.07}px system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.65)';
       g.fillText('km/h', cx + s * 0.03, cy + s * 0.13);
       g.font = `800 ${s * 0.11}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffb347';
-      g.fillText(car.gear === 0 ? 'R' : car.spec.ev && !car.vgear ? 'D' : String(car.gear), cx, cy + s * 0.32);
+      g.fillText(car.gear === 0 ? 'R' : one ? (car.box || 'D') : (car.box || '') + car.gear, cx, cy + s * 0.32);
     },
     drawMinimap(state) {
       const s = mini.width, g = mg, P = state.player;
@@ -79,15 +79,15 @@ export function createHUD(world) {
       g.drawImage(world.mapCanvas, -HALF, -HALF, world.mapCanvas.width / ms, world.mapCanvas.height / ms);
       // route
       const A = state.events.active;
-      if (A && A.route) {
+      if (A && (A.route || A.nextCp)) {
         g.strokeStyle = '#ff8a3a'; g.lineWidth = 7 / sc * dpr * 0.5; g.lineJoin = 'round';
         g.beginPath();
-        const R = A.route; for (let i = 0; i < R.n; i += 3) { const p = R.pts[i]; i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z); }
+        const R = A.route || { n: 0, pts: [] }; for (let i = 0; i < R.n; i += 3) { const p = R.pts[i]; i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z); }
         if (R.closed) g.closePath(); g.stroke();
         if (A.nextCp) { g.fillStyle = '#fff'; g.beginPath(); g.arc(A.nextCp.x, A.nextCp.z, 9 / sc * dpr * 0.6, 0, 7); g.fill(); }
         for (const r of A.racers) { g.fillStyle = '#' + r.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(r.x, r.z, 6 / sc * dpr * 0.6, 0, 7); g.fill(); }
       } else {
-        for (const m of state.events.markers) { g.fillStyle = '#' + m.def.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(m.def.start.x, m.def.start.z, 9 / sc * dpr * 0.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2 / sc * dpr * 0.6; g.stroke(); }
+        for (const m of state.events.markers) { const mr = m.def.mission ? 6 : 9; g.fillStyle = '#' + m.def.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(m.def.start.x, m.def.start.z, mr / sc * dpr * 0.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2 / sc * dpr * 0.6; g.stroke(); }
       }
       const pol = state.traffic.police, W = state.traffic.wanted, dot = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r / sc * dpr * 0.6, 0, 7); g.fill(); }, blink = (performance.now() / 200 | 0) % 2;
       if (W.stars > 0 && W.search) { g.fillStyle = 'rgba(255,70,90,.2)'; g.strokeStyle = 'rgba(255,90,110,.9)'; g.lineWidth = 2 / sc * dpr; g.beginPath(); g.arc(W.lastX, W.lastZ, 60 + Math.min(150, W.unseenT * 12), 0, 7); g.fill(); g.stroke(); }
@@ -143,21 +143,25 @@ export function createHUD(world) {
       if (W.stars > 0) {
         wd.classList.add('show');
         $('stars').textContent = '★'.repeat(W.stars) + '☆'.repeat(5 - W.stars);
+        $('wanted-why').textContent = '原因：' + (state.evidence.list().slice(-3).join('、') || '拒不停车');
         $('evade').style.transform = `scaleX(${W.evadeFrac || 0})`;
         $('wanted-tip').textContent = W.bustFrac > 0.05 ? '快跑！警察正在逮捕你' : W.flat > 0 ? '爆胎了，撑住方向' : W.search ? '他们跟丢了，躲开红圈' : W.heliNear > 0.5 ? '直升机盯着你，找掩护' : '甩开警车，离开他们的视线';
         wd.classList.toggle('search', !!W.search); wd.classList.toggle('bust', W.bustFrac > 0.05);
       } else wd.classList.remove('show');
+      const cr = $('crime'), ev = state.evidence; cr.classList.toggle('show', !W.stars && ev.v > 0.5); if (ev.v > 0.5) { $('crime-n').textContent = Math.round(ev.v) + '%'; $('crime-bar').style.transform = `scaleX(${ev.v / 100})`; $('crime-last').textContent = ev.last; cr.classList.toggle('hot', ev.v > 65); }
       // race panel
       const A = state.events.active, rp = $('race');
       if (A) {
         rp.classList.add('show');
         $('race-name').textContent = A.def.name;
-        if (A.chase) {
+        if (A.mission && !A.route0) {
+          $('race-pos').innerHTML = `<b>${A.big}</b><small>${A.unit}</small>`; $('race-sub').textContent = A.sub; $('race-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, A.prog))})`;
+        } else if (A.chase) {
           $('race-pos').innerHTML = `<b>${Math.max(0, A.timeLeft).toFixed(1)}</b><small>秒</small>`;
           $('race-sub').textContent = `撞毁 ${W.wrecks} · 路障 ${W.blocks}`;
           $('race-bar').style.transform = `scaleX(${1 - Math.max(0, A.timeLeft) / 60})`;
         } else {
-          $('race-pos').innerHTML = `<b>${A.place || 4}</b><small>/4</small>`;
+          $('race-pos').innerHTML = `<b>${A.place || A.racers.length + 1}</b><small>/${A.racers.length + 1}</small>`;
           $('race-sub').textContent = (A.route.closed ? `第 ${A.lap || 1}/${A.route.laps} 圈 · ` : '') + fmtTime(A.t);
           $('race-bar').style.transform = `scaleX(${A.progress || 0})`;
         }
@@ -168,10 +172,10 @@ export function createHUD(world) {
         // arrow to next checkpoint
         const ar = $('arrow');
         if (A.nextCp && !A.chase) {
-          const ang = Math.atan2(A.nextCp.x - P.x, A.nextCp.z - P.z) - P.heading;
+          const to = A.guide || A.nextCp, ang = Math.atan2(to.x - P.x, to.z - P.z) - P.heading;
           const deg = -ang * 180 / Math.PI;
           ar.style.transform = `translateX(-50%) rotate(${deg}deg)`; ar.classList.add('show');
-          $('cp-dist').textContent = Math.round(Math.hypot(A.nextCp.x - P.x, A.nextCp.z - P.z)) + ' m';
+          $('cp-dist').textContent = A.def.id === 'bomb' || A.def.id === 'drift' || A.def.id === 'near' ? '' : Math.round(A.mission && A.left > 60 ? A.left : Math.hypot(A.nextCp.x - P.x, A.nextCp.z - P.z)) + ' m';
         } else ar.classList.remove('show');
       } else { rp.classList.remove('show'); $('arrow').classList.remove('show'); $('countdown').className = ''; }
       // drift zone

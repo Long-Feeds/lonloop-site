@@ -10,6 +10,7 @@ Most pages are written in Chinese; the home page, changelog and search page also
 - [Changelog](https://lonloop.com/changelog/): what is new on the site, newest first.
 - [JSON Feed](https://lonloop.com/feed.json): writing, every radar pick in full, and new sections, with dates. The easiest way to read the radar.
 - [RSS](https://lonloop.com/feed.xml): the same items as RSS 2.0.
+- [MCP endpoint](https://lonloop.com/mcp/): a public, read-only MCP server at https://lonloop.com/mcp for looking up projects, radar picks and articles.
 
 ## Projects
 

@@ -1,6 +1,6 @@
 // 落日狂飙 — 天空、太阳、昼夜循环
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, smoothstep } from './noise.js?v=8b212cac';
+import { clamp, smoothstep } from './noise.js?v=5a6dbae1';
 
 const C = (h) => new THREE.Color(h);
 // keyframes by sun elevation (sin)

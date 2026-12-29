@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildTraffic, buildCar, CARS } from './cars.js?v=8b212cac';
-import { createPolice } from './police.js?v=8b212cac';
-import { clamp } from './noise.js?v=8b212cac';
+import { buildTraffic, buildCar, CARS } from './cars.js?v=5a6dbae1';
+import { createPolice } from './police.js?v=5a6dbae1';
+import { clamp } from './noise.js?v=5a6dbae1';
 
 const COLORS = [0xf2f2f2, 0x2b2f38, 0x8a1c1c, 0x1f4e8c, 0xc9c9c9, 0x3c6e47, 0xd9b24a, 0x6b4f8f, 0x9a9a9a, 0xe67e22];
 

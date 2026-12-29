@@ -1,18 +1,18 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF } from './world.js?v=8b212cac';
-import { createEnv } from './env.js?v=8b212cac';
-import { CARS, buildCar, trafficLightMat } from './cars.js?v=8b212cac';
-import { Vehicle } from './physics.js?v=8b212cac';
-import { createInput } from './input.js?v=8b212cac';
-import { createAudio } from './audio.js?v=8b212cac';
-import { createTraffic } from './traffic.js?v=8b212cac';
-import { createEvents, routeAt } from './events.js?v=8b212cac';
-import { createSkills } from './skills.js?v=8b212cac';
-import { createHUD, fmtTime } from './hud.js?v=8b212cac';
-import { createGarage } from './garage.js?v=8b212cac';
-import { loadModel } from './carmodel.js?v=8b212cac';
-import { clamp, wrapAngle } from './noise.js?v=8b212cac';
+import { buildWorld, HALF } from './world.js?v=5a6dbae1';
+import { createEnv } from './env.js?v=5a6dbae1';
+import { CARS, buildCar, trafficLightMat } from './cars.js?v=5a6dbae1';
+import { Vehicle } from './physics.js?v=5a6dbae1';
+import { createInput } from './input.js?v=5a6dbae1';
+import { createAudio } from './audio.js?v=5a6dbae1';
+import { createTraffic } from './traffic.js?v=5a6dbae1';
+import { createEvents, routeAt } from './events.js?v=5a6dbae1';
+import { createSkills } from './skills.js?v=5a6dbae1';
+import { createHUD, fmtTime } from './hud.js?v=5a6dbae1';
+import { createGarage } from './garage.js?v=5a6dbae1';
+import { loadModel } from './carmodel.js?v=5a6dbae1';
+import { clamp, wrapAngle } from './noise.js?v=5a6dbae1';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -27,12 +27,12 @@ if (params.has('nohud')) document.body.classList.add('nohud');
 
 // ---------- save ----------
 const SAVE_KEY = 'sundown-save-v1';
-const save = Object.assign({ credits: 15000, owned: ['lynk03', 'lark'], car: 'lynk03', best: {}, pr: {}, paint: {}, music: true }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
+const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, music: true }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) { /* private mode */ } };
-// 老存档：补送领克 03+；还没换过车的直接开新车
-if (!save.owned.includes('lynk03')) { save.owned.unshift('lynk03'); if (save.car === 'lark') save.car = 'lynk03'; }
+// 所有车都直接能开；第一次进来（或还停在旧的默认车上）先开领克 03+
+if (!save.garageV) { save.garageV = 2; if (save.car === 'lark') save.car = 'lynk03'; }
 if (!CARS[save.car]) save.car = 'lynk03';
-if (params.get('car') && CARS[params.get('car')]) { save.car = params.get('car'); if (!save.owned.includes(save.car)) save.owned.push(save.car); }
+if (params.get('car') && CARS[params.get('car')]) save.car = params.get('car');
 
 // ---------- renderer ----------
 const canvas = $('c');
@@ -69,7 +69,7 @@ async function boot() {
   $('ld-txt').textContent = '正在把车开出车库…';
   await Promise.race([first, new Promise((r) => setTimeout(r, 9000))]);
   const paintOf = (key) => (CARS[key].paints ? save.paint[key] ?? CARS[key].color : undefined);
-  let spec = CARS[save.car], trial = null;
+  let spec = CARS[save.car];
   let mesh = buildCar(spec, paintOf(spec.key), { quality });
   scene.add(mesh);
   const player = new Vehicle(spec, world);
@@ -93,18 +93,16 @@ async function boot() {
   mesh.userData.L = spec.L; attachLights(mesh);
   // 只藏车身不藏整组：头灯挂在车上，整组隐藏会改变灯光数量、触发重新编译着色器
   const showBody = (v) => { for (const c of mesh.children) if (!c.isLight && c !== headTarget && c !== mesh.userData.flames) c.visible = v; };
-  function switchCar(key, isTrial) {
+  function switchCar(key) {
     const x = player.x, z = player.z, h = player.heading;
     scene.remove(mesh);
-    trial = isTrial ? { t: 120 } : null;
-    spec = CARS[key]; if (!isTrial) { save.car = key; persist(); }
+    spec = CARS[key]; save.car = key; persist();
     mesh = buildCar(spec, paintOf(key), { quality }); mesh.userData.L = spec.L; attachLights(mesh); scene.add(mesh);
     player.spec = spec;
     player.topMul = player.gripMul = player.accMul = 1;
     player.place(x, z, h, 0);
     $('t-car').textContent = spec.name;
   }
-  function endTrial(msg) { if (!trial) return; switchCar(save.car); hud.toast(msg || '试驾结束，换回自己的车'); }
   function spawnAtHub() {
     const r = world.roads[5];
     const i = 58;
@@ -277,7 +275,6 @@ async function boot() {
 
   function startEvent(def) {
     closeModals();
-    if (trial) endTrial('比赛要用自己的车，已换回');
     skills.crash();
     events.start(def, player);
     camYaw = player.heading;
@@ -317,12 +314,10 @@ async function boot() {
   });
 
   const garage = (G.garage = createGarage(renderer, quality, {
-    save, isTrial: () => trial, color: paintOf, sfx: audio.sfx,
+    save, color: paintOf, sfx: audio.sfx,
     setColor(key, h) { save.paint[key] = h; persist(); if (key === spec.key && mesh.userData.paint) mesh.userData.paint.color.setHex(h); },
-    buy(key) { const c = CARS[key]; if (save.credits < c.price) return; save.credits -= c.price; save.owned.push(key); switchCar(key); audio.sfx('bank'); hud.toast(`买下了 <b>${c.name}</b>`, 'good'); },
     use(key) { switchCar(key); audio.sfx('cp'); this.go(); },
     go() { G.fromTitle ? enterPlay() : closeModals(); },
-    trial(key) { if (events.active) { events.end(true); } switchCar(key, true); this.go(); hud.toast(`试驾 <b>${CARS[key].name}</b>，2 分钟`, 'blue'); },
   }));
 
   // big map
@@ -549,8 +544,6 @@ async function boot() {
       back = input.held('KeyB');
       let sdt = rawDt; if (slowmo > 0) { slowmo -= rawDt; sdt *= 0.32; }
       for (let k = 0; k < timeScale; k++) simulate(sdt);
-      if (trial && (trial.t -= rawDt) <= 0) endTrial('试驾时间到，换回自己的车');
-      hud.trial(trial && trial.t);
       updateSparks(sdt);
       G.night = env.update(rawDt * timeScale, tmpV.set(player.x, player.y, player.z));
       applyNight(env.night);

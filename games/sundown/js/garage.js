@@ -1,11 +1,10 @@
 // 落日狂飙 — 3D 展厅车库：转台、影棚灯光、地面倒影、拖动旋转，右侧选车、左侧参数与换色
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=8b212cac';
-import { modelReady } from './carmodel.js?v=8b212cac';
-import { clamp } from './noise.js?v=8b212cac';
+import { CARS, buildCar } from './cars.js?v=5a6dbae1';
+import { modelReady } from './carmodel.js?v=5a6dbae1';
+import { clamp } from './noise.js?v=5a6dbae1';
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
 
 export function createGarage(renderer, quality, api) {
@@ -47,9 +46,8 @@ export function createGarage(renderer, quality, api) {
   const real = Object.values(CARS).filter((c) => c.real), orig = Object.values(CARS).filter((c) => !c.real);
   const max = { top: 97, accel: 19, grip: 13 };
   function renderUI() {
-    const s = api.save, c = CARS[sel], owned = s.owned.includes(sel), cur = s.car === sel && !api.isTrial();
-    $('g-credits').textContent = fmt(s.credits);
-    const item = (k) => `<button type="button" class="g-item ${k.key === sel ? 'on' : ''}" data-car="${k.key}"><img src="./models/${k.key}.webp" alt="" width="240" height="110" loading="lazy" /><span><b>${k.name}</b><small>${s.car === k.key ? '正在开' : s.owned.includes(k.key) ? '已拥有' : `● ${fmt(k.price)}`}</small></span></button>`;
+    const s = api.save, c = CARS[sel], cur = s.car === sel;
+    const item = (k) => `<button type="button" class="g-item ${k.key === sel ? 'on' : ''}" data-car="${k.key}"><img src="./models/${k.key}.webp" alt="" width="240" height="110" loading="lazy" /><span><b>${k.name}</b><small>${s.car === k.key ? '正在开' : ''}</small></span></button>`;
     const box = $('g-list'), top = box.scrollTop, left = box.scrollLeft;
     box.innerHTML = `<h4>真实车型</h4>${real.map(item).join('')}<h4>原创车型</h4>${orig.map(item).join('')}`; box.scrollTop = top; box.scrollLeft = left;
     const bar = (n, v, t) => `<div class="stat"><span>${n}</span><div class="bar"><i style="width:${Math.round(clamp(v, 0.05, 1) * 100)}%"></i></div><em>${t}</em></div>`;
@@ -57,7 +55,7 @@ export function createGarage(renderer, quality, api) {
     $('g-info').innerHTML = `<div class="g-en">${c.en}</div><h3>${c.name}</h3><div class="g-type">${c.type}</div><p>${c.desc}</p>${c.info ? `<p class="g-real">实车：${c.info}</p>` : ''}
       ${bar('极速', c.top / max.top, `${Math.round(c.top * 3.6)} km/h`)}${bar('加速', c.accel / max.accel, (c.accel / 1.9).toFixed(1))}${bar('抓地', c.grip / max.grip, (c.grip / 1.3).toFixed(1))}${bar('越野', c.offroad, (c.offroad * 10).toFixed(1))}
       ${c.paints ? `<div class="g-paints">${c.paints.map(([n, h]) => `<button type="button" class="${h === col ? 'on' : ''}" data-paint="${h}" title="${n}" aria-label="${n}" style="--c:${hex(h)}"></button>`).join('')}<small>${(c.paints.find((p) => p[1] === col) || [''])[0]}</small></div>` : ''}
-      <div class="g-act">${cur ? '<button class="btn primary sm" data-act="go" type="button">开出去</button>' : owned ? '<button class="btn primary sm" data-act="use" type="button">开这辆</button>' : `<button class="btn primary sm" data-act="buy" type="button" ${s.credits < c.price ? 'disabled' : ''}>购买 ${fmt(c.price)}</button><button class="btn ghost sm" data-act="trial" type="button">试驾 2 分钟</button>`}</div>${!owned && s.credits < c.price ? `<div class="g-short">还差 ${fmt(c.price - s.credits)} 金币，先试驾看看</div>` : ''}`;
+      <div class="g-act"><button class="btn primary sm" data-act="${cur ? 'go' : 'use'}" type="button">${cur ? '开出去' : '开这辆'}</button></div>`;
   }
   $('garage').addEventListener('click', (ev) => {
     const it = ev.target.closest('[data-car]'), p = ev.target.closest('[data-paint]'), a = ev.target.closest('[data-act]');

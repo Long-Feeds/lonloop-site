@@ -1,9 +1,9 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=8b212cac';
-import { carContact } from './traffic.js?v=8b212cac';
-import { splinePoints, DESERT, TOWN } from './world.js?v=8b212cac';
-import { clamp, wrapAngle } from './noise.js?v=8b212cac';
+import { CARS, buildCar } from './cars.js?v=5a6dbae1';
+import { carContact } from './traffic.js?v=5a6dbae1';
+import { splinePoints, DESERT, TOWN } from './world.js?v=5a6dbae1';
+import { clamp, wrapAngle } from './noise.js?v=5a6dbae1';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开皮卡
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];

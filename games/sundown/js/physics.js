@@ -1,5 +1,5 @@
 // 落日狂飙 — 街机向车辆物理（自行车模型 + 横向抓地衰减 + 漂移态）
-import { clamp, lerp } from './noise.js?v=8b212cac';
+import { clamp, lerp } from './noise.js?v=5a6dbae1';
 
 export const G = 24;
 const H = 1 / 120;

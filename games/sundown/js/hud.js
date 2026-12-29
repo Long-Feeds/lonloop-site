@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF } from './world.js?v=8b212cac';
+import { HALF } from './world.js?v=5a6dbae1';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -35,7 +35,6 @@ export function createHUD(world) {
       clearTimeout(H._bt); H._bt = setTimeout(() => (el.className = ''), 1400);
     },
     radio(text) { const el = $('radio'); $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
-    trial(t) { const el = $('trial'); if (t) { el.style.display = ''; el.textContent = `试驾 ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; } else el.style.display = 'none'; },
     drawSpeedo(car, kmh) {
       const s = speedo.width, g = sg, cx = s / 2, cy = s / 2, r = s * 0.42;
       g.clearRect(0, 0, s, s);

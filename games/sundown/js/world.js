@@ -1,8 +1,8 @@
 // 落日狂飙 — 世界：道路、地形、建筑、植被、可破坏物、坡道。地图有两张：鸣沙岛（虚构）和早住村（真实地理，见 taihe.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=4e946838';
-import { TAIHE } from './taihe.js?v=4e946838';
-import { groundMaterial, createForest, createGrass } from './nature.js?v=4e946838';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=cf9ec028';
+import { TAIHE } from './taihe.js?v=cf9ec028';
+import { groundMaterial, createForest, createGrass } from './nature.js?v=cf9ec028';
 
 const ISLE_TOWN = { x: 300, z: 330, hw: 190, hh: 140, y: 12 };
 const ISLE_DESERT = { x: -470, z: 430, r: 250 };
@@ -139,7 +139,7 @@ function isleColor(x, z, h, slope, nz, c) {
 }
 const T1 = new THREE.Color();
 const ISLE = {
-  id: 'isle', name: '鸣沙岛', half: 1300, seg: 360, town: ISLE_TOWN, desert: ISLE_DESERT, sea: true, rawHeight, get defs() { return isleDefs(); }, color: isleColor, minRoad: 3.2,
+  id: 'isle', name: '鸣沙岛', areas: [['港湾镇', 300, 330], ['雪松岭', -60, -640], ['盐滩', -470, 470], ['落日嘉年华', 330, 600]], half: 1300, seg: 360, town: ISLE_TOWN, desert: ISLE_DESERT, sea: true, rawHeight, get defs() { return isleDefs(); }, color: isleColor, minRoad: 3.2,
   treeStep: 14,
   treeAt(x, z, R, N) { const h = rawHeight(x, z); if (h < 3.5 || h > 160 || townMask(x, z) > 0.05 || Math.hypot(x, z) > 1150) return null; if (desertMask(x, z) > 0.4) return R() < 0.012 ? ['palm', 0.8 + R() * 0.4] : null; const d = N.fbm(x * 0.006 + 40, z * 0.006, 3); if (R() > (d < -0.12 ? 0.05 : 0.5)) return null; const s = 0.75 + R() * 0.6; return h < 9 && Math.hypot(x, z) > 650 ? ['palm', s] : h > 45 || z < -250 ? ['pine', s * 1.1] : [R() < 0.08 ? 'bamboo' : 'broad', s]; },
   shoulder: (x, z) => (townMask(x, z) > 0.5 ? null : 'rgba(118,100,74,.8)'),
@@ -179,22 +179,23 @@ function roadTexture(kind) {
   else if (!slab) { line(0.045, 6, wh); line(0.955, 6, wh); if (kind === 'town') dash(0.5, 6, wh); else if (kind === 'county') dash(0.5, 6, ye); else if (kind === 'pass' || kind === 'g105') { line(0.483, 4.5, ye); line(0.517, 4.5, ye); } else dash(0.5, 6, ye); }
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+/** 城镇楼房的贴图：upper 是标准层（4×4 格，每格一间），shop 是临街底商（4 间） */
 function windowTextures() {
-  const mk = (lit) => {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-    const g = c.getContext('2d');
-    g.fillStyle = lit ? '#000' : '#fff'; g.fillRect(0, 0, 128, 128);
-    const r = rng(lit ? 11 : 11);
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      const on = r() < 0.55;
-      if (lit) g.fillStyle = on ? `hsl(${38 + r() * 14},90%,${60 + r() * 20}%)` : '#000';
-      else g.fillStyle = '#5d6a7c';
-      g.fillRect(x * 32 + 7, y * 32 + 8, 18, 16);
+  const S = 512, C = S / 4, names = ['便利店', '海鲜大排档', '药 房', '奶茶', '五金建材', '理发', '粮油副食', '修车补胎'], signs = ['#b3261e', '#1f6f43', '#1d4f91', '#c2571a'];
+  const mk = (kind, lit) => {
+    const c = document.createElement('canvas'); c.width = S; c.height = kind === 'shop' ? C * 2 : S; const g = c.getContext('2d'), r = rng(11); g.fillStyle = lit ? '#000' : '#fff'; g.fillRect(0, 0, S, S);
+    const glass = (x, y, w, h, on) => { if (lit) { if (on) { g.fillStyle = `hsl(${36 + r() * 14},85%,${56 + r() * 18}%)`; g.fillRect(x, y, w, h); } return; } const q = g.createLinearGradient(x, y, x + w * 0.6, y + h); q.addColorStop(0, '#8fa9b8'); q.addColorStop(0.45, '#3c4f5e'); q.addColorStop(1, '#5a7180'); g.fillStyle = q; g.fillRect(x, y, w, h); g.fillStyle = `rgba(235,225,205,${r() * 0.55})`; g.fillRect(x, y, w * (0.2 + r() * 0.3), h); };
+    if (kind === 'shop') {
+      for (let i = 0; i < 4; i++) { const x = i * C, y = C, on = r() < 0.75; if (!lit) { g.fillStyle = '#cfcac0'; g.fillRect(x, 0, C, C * 2); } glass(x + 8, 92, C - 16, C * 2 - 96, on); g.fillStyle = lit ? (on ? signs[i] : '#000') : signs[i]; g.fillRect(x + 4, 34, C - 8, 46); g.fillStyle = lit && !on ? '#000' : '#fff3d6'; g.font = '800 27px "PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(names[i], x + C / 2, 58, C - 18); if (!lit) { g.fillStyle = '#e8e6e0'; g.fillRect(x + C / 2 - 2, 92, 4, C * 2); g.fillRect(x + 8, 92, C - 16, 3); g.fillStyle = '#8d877b'; g.fillRect(x, 0, 6, C * 2); g.fillRect(x, 0, C, 24); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 6, 80, C - 12, 12); } void y; }
+    } else for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const X = x * C, Y = y * C, bal = (x + y * 2) % 4 === 1, on = r() < 0.5;
+      if (!lit) { g.fillStyle = `rgba(90,80,64,${0.03 + r() * 0.06})`; g.fillRect(X, Y, C, C); for (let k = 0; k < 9; k++) { g.fillStyle = `rgba(60,54,44,${r() * 0.07})`; g.fillRect(X + r() * C, Y + r() * 40, 2 + r() * 5, 40 + r() * 80); } g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(X, Y + C - 7, C, 4); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(X, Y + C - 11, C, 4); g.fillStyle = '#f4f2ec'; g.fillRect(X + 18, Y + 20, C - 36, bal ? 84 : 68); }
+      glass(X + 22, Y + 24, C - 44, bal ? 78 : 60, on);
+      if (!lit) { g.fillStyle = '#f4f2ec'; g.fillRect(X + C / 2 - 2, Y + 24, 4, bal ? 78 : 60); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X + 14, Y + (bal ? 104 : 88), C - 28, 4); if (bal) { g.fillStyle = 'rgba(245,244,240,.95)'; g.fillRect(X + 10, Y + 66, C - 20, 5); for (let k = X + 12; k < X + C - 12; k += 8) g.fillRect(k, Y + 66, 2.4, 38); } else if (r() < 0.45) { g.fillStyle = '#dfe1df'; g.fillRect(X + 80, Y + 94, 30, 20); g.fillStyle = '#7b8084'; g.beginPath(); g.arc(X + 92, Y + 104, 7, 0, 7); g.fill(); } }
     }
-    if (!lit) { g.fillStyle = '#d8d2c6'; g.fillRect(0, 0, 128, 3); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
   };
-  return { base: mk(false), lit: mk(true) };
+  return { upper: [mk('upper'), mk('upper', 1)], shop: [mk('shop'), mk('shop', 1)] };
 }
 
 // ===================================================================
@@ -478,31 +479,25 @@ export function buildWorld(scene, quality) {
   const nearRoad = (x, z, m) => { const q = roadQuery(x, z, 2); return q && q.dist < q.road.width / 2 + m; };
 
   // ---------- town buildings ----------
-  const winTex = windowTextures();
   W.windowMat = new THREE.MeshLambertMaterial();
   if (M.sea) {
-    const P = [], NRM = [], UV = [], COL = [], IDX = [];
-    const col = new THREE.Color();
-    function addBox(cx, cz, w, d, h, y0, tint) {
-      const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, y1 = y0 + h;
-      const floors = Math.max(1, Math.round(h / 4.2)), cols = (len) => Math.max(1, Math.round(len / 5));
-      const faces = [
-        [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], cols(w)],
-        [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], cols(w)],
-        [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], cols(d)],
-        [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], cols(d)],
-      ];
-      for (const f of faces) {
-        const base = P.length / 3;
-        for (let k = 0; k < 4; k++) { P.push(...f[k]); NRM.push(...f[4]); COL.push(tint.r, tint.g, tint.b); }
-        const u = f[5] / 4, v = floors / 4;
-        UV.push(0, 0, u, 0, u, v, 0, v);
-        IDX.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    const winTex = windowTextures(), buf = () => ({ P: [], N: [], U: [], C: [], I: [] }), up = buf(), shop = buf(), plain = buf(), col = new THREE.Color();
+    const quad = (b, p, n, u, v, t, k = 1) => { const o = b.P.length / 3; for (let i = 0; i < 4; i++) { b.P.push(...p[i]); b.N.push(...n); b.C.push(t.r * k, t.g * k, t.b * k); } b.U.push(0, 0, u, 0, u, v, 0, v); b.I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+    const walls = (b, x0, x1, z0, z1, y0, y1, uv, t, k) => { for (const [p, q, n, l] of [[[x0, z1], [x1, z1], [0, 0, 1], x1 - x0], [[x1, z0], [x0, z0], [0, 0, -1], x1 - x0], [[x1, z1], [x1, z0], [1, 0, 0], z1 - z0], [[x0, z0], [x0, z1], [-1, 0, 0], z1 - z0]]) { const [u, v] = uv(l); quad(b, [[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], n, u, v, t, k); } };
+    const top = (x0, x1, z0, z1, y, t, k) => quad(plain, [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], [0, 1, 0], 1, 1, t, k), white = new THREE.Color(1, 1, 1), grey = new THREE.Color(0.62, 0.61, 0.58);
+    /** 一栋楼：底商（town 才有）+ 标准层 + 女儿墙 + 屋顶机房和水箱；小房子是坡屋顶 */
+    function addBox(cx, cz, w, d, h, y0, tint, town) {
+      const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, one = () => [0, 0]; let y = y0; const cols = (l) => Math.max(1, Math.round(l / 4.6)) / 4;
+      if (town) { walls(shop, x0, x1, z0, z1, y, y + 4.6, (l) => [Math.max(1, Math.round(l / 5.5)) / 4, 1], white); y += 4.6; walls(plain, x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, y - 0.25, y + 0.15, one, tint, 0.8); top(x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, y + 0.15, tint, 0.8); }
+      const fl = Math.max(1, Math.round((y0 + h - y) / 3.5)), y1 = y + fl * 3.5; walls(up, x0, x1, z0, z1, y, y1, (l) => [cols(l), fl / 4], tint);
+      if (town) {
+        walls(plain, x0 - 0.15, x1 + 0.15, z0 - 0.15, z1 + 0.15, y1, y1 + 1.1, one, tint, 0.9); walls(plain, x1 - 0.2, x0 + 0.2, z1 - 0.2, z0 + 0.2, y1 + 0.1, y1 + 1.1, one, tint, 0.6); top(x0, x1, z0, z1, y1 + 0.1, grey); const rw = Math.min(6, w * 0.35), rx = x0 + 2 + R() * Math.max(0.1, w - rw - 4), rz = z0 + 2 + R() * Math.max(0.1, d - 8);
+        walls(plain, rx, rx + rw, rz, rz + 5, y1 + 0.1, y1 + 3.2, one, tint, 0.82); top(rx, rx + rw, rz, rz + 5, y1 + 3.2, grey, 1.1); if (R() < 0.6) { const tx = x1 - 3.4, tz = z1 - 3.6; walls(plain, tx, tx + 2, tz, tz + 2, y1 + 0.8, y1 + 2.8, one, new THREE.Color(0.55, 0.66, 0.72)); top(tx, tx + 2, tz, tz + 2, y1 + 2.8, new THREE.Color(0.6, 0.7, 0.75)); }
+      } else {
+        const o = 0.6, rh = d * 0.26, rc = new THREE.Color(...[[0.3, 0.09, 0.055], [0.11, 0.12, 0.14], [0.22, 0.12, 0.075]][R() * 3 | 0]), ln = Math.hypot(rh, d / 2), ny = d / 2 / ln, nz = rh / ln;
+        quad(plain, [[x0 - o, y1 - 0.2, z1 + o], [x1 + o, y1 - 0.2, z1 + o], [x1 + o, y1 + rh, cz], [x0 - o, y1 + rh, cz]], [0, ny, nz], 1, 1, rc); quad(plain, [[x1 + o, y1 - 0.2, z0 - o], [x0 - o, y1 - 0.2, z0 - o], [x0 - o, y1 + rh, cz], [x1 + o, y1 + rh, cz]], [0, ny, -nz], 1, 1, rc);
+        for (const [x, q] of [[x1, 1], [x0, -1]]) { const k = plain.P.length / 3; plain.P.push(x, y1, q > 0 ? z1 : z0, x, y1, q > 0 ? z0 : z1, x, y1 + rh * 0.97, cz); for (let i = 0; i < 3; i++) { plain.N.push(q, 0, 0); plain.C.push(tint.r * 0.9, tint.g * 0.9, tint.b * 0.9); plain.U.push(0, 0); } plain.I.push(k, k + 1, k + 2); }
       }
-      const base = P.length / 3;
-      P.push(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
-      for (let k = 0; k < 4; k++) { NRM.push(0, 1, 0); COL.push(tint.r * 0.6, tint.g * 0.6, tint.b * 0.6); UV.push(0.01, 0.995); }
-      IDX.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
     const blocks = [
       [TOWN.x - TOWN.hw, TOWN.x, TOWN.z - TOWN.hh, TOWN.z], [TOWN.x, TOWN.x + TOWN.hw, TOWN.z - TOWN.hh, TOWN.z],
@@ -522,7 +517,7 @@ export function buildWorld(scene, quality) {
         const h = 9 + R() * 18 + Math.max(0, centrality) * R() * 55;
         const pc = palette[(R() * palette.length) | 0];
         col.setRGB(pc[0], pc[1], pc[2]);
-        addBox(cx, cz, w, d, h, TOWN.y - 0.5, col);
+        addBox(cx, cz, w, d, h, TOWN.y - 0.5, col, true);
         addCollider({ x: cx, z: cz, hx: w / 2, hz: d / 2, kind: 'building' });
       }
     }
@@ -540,17 +535,10 @@ export function buildWorld(scene, quality) {
       addCollider({ x, z, hx: w / 2, hz: d / 2, kind: 'building' });
       houses++;
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(NRM, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(COL, 3));
-    geo.setIndex(IDX);
-    const mat = new THREE.MeshLambertMaterial({ map: winTex.base, vertexColors: true, emissiveMap: winTex.lit, emissive: 0xffffff, emissiveIntensity: 0 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    scene.add(mesh);
-    W.windowMat = mat;
+    const mats = [[up, winTex.upper], [shop, winTex.shop], [plain, null]].map(([b, t]) => {
+      const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', b.P, 3], ['normal', b.N, 3], ['uv', b.U, 2], ['color', b.C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(b.I);
+      const m = new THREE.MeshLambertMaterial(t ? { map: t[0], vertexColors: true, emissiveMap: t[1], emissive: 0xffffff, emissiveIntensity: 0 } : { vertexColors: true }), o = new THREE.Mesh(g, m); o.castShadow = quality !== 'low'; o.receiveShadow = true; scene.add(o); return m; });
+    W.windowMat = { set emissiveIntensity(v) { mats[0].emissiveIntensity = mats[1].emissiveIntensity = v; } };
   }
 
   // ---------- 树林与草 ----------
@@ -569,7 +557,7 @@ export function buildWorld(scene, quality) {
     const grass = createGrass(scene, quality, (x, z) => { if (Math.abs(x) > HALF - 30 || Math.abs(z) > HALF - 30) return 0; const q = roadQuery(x, z, 1); if (q && q.dist < q.road.width / 2 + 1.3) return 0; return M.grass(x, z, terrainH(x, z)); }, terrainH);
     W.updateNature = (dt, cx, cz) => { F.update(dt, cx, cz); grass.update(cx, cz); };
   }
-  if (M.build) M.build(W, { scene, quality, R, N, terrainH, roadQuery, addCollider, nearRoad, mergeGeos, hk });
+  if (M.build) M.build(W, { scene, quality, R, N, terrainH, roadQuery, addCollider, fellable, part, nearRoad, mergeGeos, hk });
 
   // ---------- rocks ----------
   if (M.sea) {
@@ -589,21 +577,20 @@ export function buildWorld(scene, quality) {
 
   // ---------- roadside posts & lamps ----------
   {
-    const posts = [], lamps = [];
+    const posts = [], lamps = [], blocked = (x, z, own, m) => W.roads.some((r) => { if (r === own) m = Math.min(m, 0.6); const lim = (r.width / 2 + m) ** 2; for (let i = 0; i < r.n; i++) if ((r.x[i] - x) ** 2 + (r.z[i] - z) ** 2 < lim) return true; return false; });
     for (const road of W.roads) {
       if (road.kind === 'town') {
         for (let i = 0; i < road.n; i += 14) for (const sd of [1, -1]) {
           const off = road.width / 2 + 2.2;
           const x = road.x[i] - road.dz[i] * off * sd, z = road.z[i] + road.dx[i] * off * sd;
-          if (nearRoad(x, z, 1.2) && roadQuery(x, z, 1).road !== road) continue;
+          if (blocked(x, z, road, 1.2)) continue;
           lamps.push([x, road.y[i], z, Math.atan2(road.dx[i], road.dz[i]) + (sd > 0 ? Math.PI / 2 : -Math.PI / 2)]);
         }
       } else {
         for (let i = 0; i < road.n; i += 9) for (const sd of [1, -1]) {
           const off = road.width / 2 + 1.4;
           const x = road.x[i] - road.dz[i] * off * sd, z = road.z[i] + road.dx[i] * off * sd;
-          const q = roadQuery(x, z, 1);
-          if (q && q.road !== road && q.dist < q.road.width / 2 + 1) continue;
+          if (blocked(x, z, road, 1)) continue;
           posts.push([x, road.y[i], z]);
         }
       }
@@ -737,11 +724,12 @@ export function buildWorld(scene, quality) {
     for (let k = 0; k < 9; k++) {
       const side = k % 2 ? 1 : -1;
       const lx = side * (22 + (k % 3) * 9), lz = -30 + k * 9;
-      const tent = new THREE.Mesh(new THREE.ConeGeometry(4.5, 6, 6), new THREE.MeshLambertMaterial({ color: tentCols[k % tentCols.length], flatShading: true }));
+      const tent = new THREE.Group(), tm = new THREE.MeshLambertMaterial({ color: tentCols[k % tentCols.length], side: THREE.DoubleSide }), wm = new THREE.MeshLambertMaterial({ color: 0xf2efe8, side: THREE.DoubleSide });
+      const canopy = new THREE.Mesh(new THREE.LatheGeometry([[0.05, 3.4], [0.35, 2.3], [1.1, 1.2], [2.6, 0.35], [4.7, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 4).rotateY(Math.PI / 4), k % 3 ? wm : tm), val = new THREE.Mesh(new THREE.CylinderGeometry(4.72, 4.72, 0.6, 4, 1, true).rotateY(Math.PI / 4).translate(0, -0.28, 0), tm), desk = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1, 0.9).translate(0, -2.4, 2.2), tm); canopy.castShadow = val.castShadow = true; tent.add(canopy, val, desk);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 6).translate(a * 3.28, -1.6, b * 3.28), wm); tent.add(p); }
       tent.position.set(lx, 3, lz);
       const wx = hx + Math.cos(ang) * lx + Math.sin(ang) * lz, wz = hz - Math.sin(ang) * lx + Math.cos(ang) * lz;
       tent.position.y = terrainH(wx, wz) - hy + 3;
-      tent.castShadow = true;
       g.add(tent);
       addCollider({ x: wx, z: wz, r: 3.6, kind: 'tent' });
     }

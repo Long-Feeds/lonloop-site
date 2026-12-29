@@ -43,7 +43,7 @@ body.nohud #speedfx{display:none}
 .maps{display:flex;gap:10px;flex-wrap:wrap}
 .maps button{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(20,14,28,.45);color:#fff;text-align:left;font:inherit;cursor:pointer}
 .maps button.on{border-color:var(--o);background:rgba(255,138,58,.2)}
-.maps img{width:54px;height:54px;border-radius:9px;object-fit:cover}
+.maps img{width:96px;height:64px;border-radius:9px;object-fit:cover}
 .maps b{display:block;font-size:14px}.maps small{font-size:11.5px;color:#e8c9b8}
 .title-credits{color:#e8c9b8;font-size:13.5px}
 .back-link{color:#cdb3c4;font-size:13px;text-decoration:none}
@@ -277,3 +277,6 @@ body.touch #wanted-why{max-width:170px;font-size:11px}
 #cruise{position:absolute;right:calc(28px + var(--sr));bottom:calc(196px + var(--sb));font:700 13px ui-monospace,Menlo,monospace;color:#7fe6a4}
 body.touch #crime{top:calc(8px + var(--st));right:calc(252px + var(--sr));width:120px;padding:5px 9px;font-size:11px;gap:3px}body.touch #cruise{right:auto;left:calc(24px + var(--sl));bottom:auto;top:calc(196px + var(--st))}
 #btn-box{margin-right:0}
+
+.panel .map-src{margin:6px 0 0;width:0;min-width:100%;line-height:1.35;font-size:10px;color:#a99bb5}.map-src:empty{display:none}
+@media (max-height:520px){.title-inner{gap:9px;padding-bottom:calc(18px + var(--sb))}.logo .l1{font-size:44px}.logo .l2{margin-top:4px}.maps button{padding:5px 12px 5px 5px}.maps img{width:72px;height:46px}}

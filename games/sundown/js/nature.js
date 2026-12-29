@@ -1,6 +1,6 @@
 // 落日狂飙 — 自然景物：地表材质、树（叶片贴图 + 远近两级 + 随风摆）、车边的草
 import * as THREE from '../vendor/three.module.min.js';
-import { rng, clamp } from './noise.js?v=4e946838';
+import { rng, clamp } from './noise.js?v=cf9ec028';
 
 export const wind = { value: 0 };
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
@@ -49,9 +49,9 @@ function treeAtlas() {
     g.fillStyle = '#6e5a48'; g.fillRect(0, 256, 256, 256); for (let i = 0; i < 900; i++) { const v = 50 + r() * 80 | 0; g.fillStyle = `rgba(${v + 14},${v},${v - 14 < 0 ? 0 : v - 14},.5)`; g.fillRect(r() * 256, 256 + r() * 256, 2 + r() * 3, 12 + r() * 40); }
     g.fillStyle = '#7f9a4a'; g.fillRect(256, 256, 128, 256); g.fillStyle = 'rgba(60,80,30,.7)'; for (let y = 262; y < 512; y += 28) g.fillRect(256, y, 128, 3);
     // 草
-    for (let i = 0; i < 150; i++) { const x = 400 + r() * 226, h = 90 + r() * 150, b = (r() - 0.5) * 60; g.strokeStyle = `hsl(${62 + r() * 32},${26 + r() * 18}%,${20 + r() * 24}%)`; g.lineWidth = 3 + r() * 3; g.beginPath(); g.moveTo(x, 512); g.quadraticCurveTo(x + b * 0.2, 512 - h * 0.6, x + b, 512 - h); g.stroke(); }
+    for (let i = 0; i < 150; i++) { const u = r(), x = 412 + u * 200, h = (70 + r() * 165) * (0.32 + 0.68 * Math.sin(u * 3.1416)), b = (u - 0.5) * 70 + (r() - 0.5) * 40; g.strokeStyle = `hsl(${62 + r() * 32},${26 + r() * 18}%,${20 + r() * 24}%)`; g.lineWidth = 3 + r() * 3; g.beginPath(); g.moveTo(x, 512); g.quadraticCurveTo(x + b * 0.2, 512 - h * 0.6, x + b, 512 - h); g.stroke(); }
     // 稻茬 / 稻丛
-    for (let i = 0; i < 170; i++) { const x = 660 + (i % 5) * 46 + (r() - 0.5) * 34, h = 80 + r() * 90, b = (r() - 0.5) * 40; g.strokeStyle = `hsl(${46 + r() * 22},${40 + r() * 14}%,${32 + r() * 20}%)`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 512); g.quadraticCurveTo(x, 512 - h * 0.7, x + b, 512 - h); g.stroke(); }
+    for (let i = 0; i < 170; i++) { const x = 660 + (i % 5) * 46 + (r() - 0.5) * 34, h = (80 + r() * 100) * (0.45 + 0.55 * Math.sin((i % 5 + 0.5) / 5 * 3.1416)), b = (i % 5 - 2) * 12 + (r() - 0.5) * 30; g.strokeStyle = `hsl(${46 + r() * 22},${40 + r() * 14}%,${32 + r() * 20}%)`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 512); g.quadraticCurveTo(x, 512 - h * 0.7, x + b, 512 - h); g.stroke(); }
   });
   // 透明处补上叶子的颜色，避免缩小后出现白边
   const g = c.getContext('2d'), im = g.getImageData(0, 0, 1024, 512), D = im.data; for (let i = 0; i < D.length; i += 4) if (D[i + 3] < 200) { const y = (i >> 2) >> 10; D[i] = y > 256 ? 120 : 62; D[i + 1] = y > 256 ? 118 : 84; D[i + 2] = y > 256 ? 62 : 38; if (D[i + 3] < 8) D[i + 3] = 1; }
@@ -119,12 +119,12 @@ export function createForest(scene, quality, half, cell = 150) {
 /** 车边的草：固定数量的草丛绕着玩家循环摆放 */
 export function createGrass(scene, quality, kindAt, groundAt) {
   if (quality === 'low') return { update() {} };
-  const n = 5200, R = 52, B = [REG.grass, REG.rice].map((reg) => { const b = builder(); for (let i = 0; i < 3; i++) { const t = i * 1.047; b.card(new THREE.Vector3(0, 0.5, 0), new THREE.Vector3(Math.cos(t), 0, Math.sin(t)), new THREE.Vector3(0, 1, 0), 0.62, 0.5, reg, new THREE.Vector3(0, 1, 0), 0.62, 1.08); } return b.done(); });
+  const n = 8200, R = 54, B = [REG.grass, REG.rice].map((reg) => { const b = builder(); for (let i = 0; i < 3; i++) { const t = i * 1.047; b.card(new THREE.Vector3(0, 0.5, 0), new THREE.Vector3(Math.cos(t), 0, Math.sin(t)), new THREE.Vector3(0, 1, 0), 0.62, 0.5, reg, new THREE.Vector3(0, 1, 0), 0.62, 1.08); } return b.done(); });
   const im = B.map((g) => { const m = new THREE.InstancedMesh(g, foliageMaterial(), n); m.frustumCulled = false; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.array.fill(1); scene.add(m); return m; });
-  const r = rng(99), S = Array.from({ length: n }, () => ({ u: r() * R * 2, v: r() * R * 2, x: 1e9, z: 1e9, s: 0.32 + r() * r() * 0.55, a: r() * 6.28 })), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0); let lx = 1e9, lz = 1e9;
+  const r = rng(99), S = Array.from({ length: n }, () => ({ u: r() * R * 2, v: r() * R * 2, x: 1e9, z: 1e9, s: 0.26 + r() * r() * 0.62, a: r() * 6.28 })), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0); let lx = 1e9, lz = 1e9;
   return { update(px, pz) {
     if (Math.hypot(px - lx, pz - lz) < 2) return; lx = px; lz = pz; const w = R * 2; let dirty = false;
-    S.forEach((s, i) => { const x = px - R + (((s.u - px + R) % w) + w) % w, z = pz - R + (((s.v - pz + R) % w) + w) % w; if (Math.abs(x - s.x) < 0.5 && Math.abs(z - s.z) < 0.5) return; s.x = x; s.z = z; dirty = true; const k = kindAt(x, z), y = k ? groundAt(x, z) : 0; for (let j = 0; j < 2; j++) { if (k === j + 1) { e.set(0, s.a, 0); m4.compose(pv.set(x, y - 0.05, z), q.setFromEuler(e), sv.set(s.s * 1.15, s.s * (j ? 1.15 : 0.85), s.s * 1.15)); im[j].setMatrixAt(i, m4); } else im[j].setMatrixAt(i, zero); } });
+    S.forEach((s, i) => { const x = px - R + (((s.u - px + R) % w) + w) % w, z = pz - R + (((s.v - pz + R) % w) + w) % w; if (Math.abs(x - s.x) < 0.5 && Math.abs(z - s.z) < 0.5) return; s.x = x; s.z = z; dirty = true; const k = kindAt(x, z), y = k ? groundAt(x, z) : 0; for (let j = 0; j < 2; j++) { if (k === j + 1) { e.set(0, s.a, 0); m4.compose(pv.set(x, y - 0.09, z), q.setFromEuler(e), sv.set(s.s * 1.25, s.s * (j ? 1.15 : 0.95), s.s * 1.25)); im[j].setMatrixAt(i, m4); } else im[j].setMatrixAt(i, zero); } });
     if (dirty) im.forEach((m) => (m.instanceMatrix.needsUpdate = true));
   } };
 }

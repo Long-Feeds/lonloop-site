@@ -14,3 +14,10 @@
 - 简模（`.lod.bin`）不带贴花和内饰。
 - 每台新车一个 `car_<key>.py`，`cars.py` 会自动加载；`car_sf90.py`、`car_revuelto.py` 借用了 `car_u9.py` 里的几个工具函数。
 - 远景简模（`.far.bin`，约 3000 面，路上的车和警车离远了用）：建完车再跑 `uv run --with numpy,scipy,scikit-image,meshoptimizer python far.py ../../games/sundown/models <key>`。
+
+## 地图
+
+- `js/world.js` 里的 `MAPS` 有两张：`isle`（鸣沙岛，虚构）和 `taihe`（早住村，见 `js/taihe.js`）。`?map=taihe` 直接进；存档字段是 `map`，成绩分开记在 `maps.taihe`。
+- `js/taihe-data.js` 由 `python3 taihe.py osm.json dem.json ../../games/sundown/js/taihe-data.js` 生成：Overpass 的道路、铁路、高压线（ODbL，页面里要留署名）加 SRTM 高程。
+- 村子、水塘、稻田、红土坡在 `taihe.js` 顶部，坐标是 1300 像素见方的影像像素，`s(px, py)` 换算成米（x 每像素 4.154，z 每像素 4.626）。
+- 树、草、地面在 `js/nature.js`；泛光和调色在 `js/post.js`（低画质不用，`?nopost` 可关）。

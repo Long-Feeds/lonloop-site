@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF, M } from './world.js?v=4e946838';
+import { HALF, M } from './world.js?v=cf9ec028';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -10,7 +10,7 @@ export function createHUD(world) {
   const mini = $('minimap'), mg = mini.getContext('2d');
   const isle = $('isle'), ig = isle.getContext('2d');
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const AREAS = [['港湾镇', 300, 330], ['雪松岭', -60, -640], ['盐滩', -470, 470], ['嘉年华', 330, 600]];
+  const AREAS = M.areas;
   let placeT = 0;
   function fit(c, w, h) { c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; }
   let lastSize = 0;

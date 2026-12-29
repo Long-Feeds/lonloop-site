@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=4e946838';
-import { createPolice } from './police.js?v=4e946838';
-import { clamp } from './noise.js?v=4e946838';
+import { buildFarCar, CARS } from './cars.js?v=cf9ec028';
+import { createPolice } from './police.js?v=cf9ec028';
+import { clamp } from './noise.js?v=cf9ec028';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -123,7 +123,8 @@ export function createTraffic(scene, world, game, quality) {
           roadPoint(c.road, c.u, lane, tmp);
           const fx = tmp.dx * c.dir, fz = tmp.dz * c.dir;
           const lookPlayer = (P.x - tmp.x) * fx + (P.z - tmp.z) * fz, latP = Math.abs((P.x - tmp.x) * -fz + (P.z - tmp.z) * fx);
-          if (lookPlayer > 0 && lookPlayer < 22 && latP < 2.6) target = Math.min(target, (lookPlayer - 7) * 0.8);
+          const vP = P.vx * fx + P.vz * fz; // 玩家在前面：按车速差提前收油，跟着走，不追尾
+          if (lookPlayer > 0 && latP < 2.7 && lookPlayer < 14 + Math.max(0, c.speed - vP) * 1.8) target = Math.min(target, Math.max(0, vP) + (lookPlayer - 9 - c.speed * 0.25) * 0.7);
           for (const o of cars) {
             if (o === c || o.road !== c.road || o.dir !== c.dir || o.state !== 'drive') continue;
             let du = (o.u - c.u) * c.dir; if (c.road.closed) { const n = c.road.n; du = ((du % n) + n) % n; }

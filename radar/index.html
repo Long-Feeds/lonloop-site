@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#0b0d12" />
 <link rel="canonical" href="https://lonloop.com/radar/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title="lonX · RSS" href="/feed.xml" />
+<link rel="alternate" type="application/feed+json" title="lonX · JSON Feed" href="/feed.json" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="lonX" />
 <meta property="og:title" content="雷达 · lonX" />
@@ -44,6 +46,8 @@
   .controls,#count{display:none}
   .count.nojs-note{padding-bottom:18px;border-bottom:1px solid var(--line)}
 </style></noscript>
+<link rel="stylesheet" href="/search/search.css?v=1996b626" />
+<script src="/search/search.js?v=a7897ac5" defer></script>
 </head>
 <body>
   <nav class="topnav">
@@ -55,6 +59,7 @@
       <a href="/travel/" class="tab">旅行</a>
       <a href="/japanese/" class="tab">日语</a>
     </div>
+    <a class="sx-btn" href="/search/" aria-label="搜索" title="搜索 ( / )"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></a>
   </nav>
 
   <main class="radar">
@@ -182,7 +187,7 @@
            = 19 —— 最后这条**正贴着天花板**(「十几」上界 19),上游再加一种这张卡立刻
            变假,以前没有任何本地信号会亮,现在有了。 -->
 
-      <a class="rd-card" data-type="项目" href="https://guanmo-ai.github.io/awesome-ai-motion/" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://guanmo-ai.github.io/awesome-ai-motion/" target="_blank" rel="noopener" id="r-awesome-ai-motion">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">guanmo-ai.github.io</span>
@@ -193,7 +198,7 @@
         <p class="why"><b>怎么用</b> · 做视频找风格参考的第一站：挑一条喜欢的，把链接连同「照这个风格讲某某概念」交给 coding agent，让它拆了再仿。</p>
       </a>
 
-      <a class="rd-card" data-type="项目" href="https://github.com/yihui-dev/awesome-opus5-5-videos" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://github.com/yihui-dev/awesome-opus5-5-videos" target="_blank" rel="noopener" id="r-awesome-opus5-5-videos">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">github.com/yihui-dev</span>
@@ -204,7 +209,7 @@
         <p class="why"><b>怎么用</b> · 抄一段提示词交给自己的 agent 跑，再和原作、Skillry 重做版三方对照——同样的提示词每次出片都不一样，对照着看最能校准预期。</p>
       </a>
 
-      <a class="rd-card" data-type="阅读" href="https://ploto.me/posts/how-i-made-a-long-video-with-ai/" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="阅读" href="https://ploto.me/posts/how-i-made-a-long-video-with-ai/" target="_blank" rel="noopener" id="r-how-i-made-a-long-video-with-ai">
         <div class="rd-meta">
           <span class="badge">阅读</span>
           <span class="src">ploto.me</span>
@@ -215,7 +220,7 @@
         <p class="why"><b>为什么收藏</b> · 「人当导演兼主编、agent 当整个制作组」的完整样本——分段审阅关与跨模型审片，可以直接搬进自建 agent 车队的产出质检。</p>
       </a>
 
-      <a class="rd-card" data-type="工具" href="https://github.com/max-sixty/worktrunk" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://github.com/max-sixty/worktrunk" target="_blank" rel="noopener" id="r-worktrunk">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">github.com/max-sixty</span>
@@ -242,7 +247,7 @@
            有多少 star」事后**无法回算**。所以 verify-hubo-live 与 starfloor 对这个数的口径是:核对
            当天必须等于上游现值,之后只核它没有虚高(≤ 现值 + 2)。数字与日期另登记在 starfloor 的
            EXACT_OK(asOf / observed),只改卡不改登记会红。 -->
-      <a class="rd-card" data-type="项目" href="https://github.com/h0ngcha0/hubo" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://github.com/h0ngcha0/hubo" target="_blank" rel="noopener" id="r-hubo">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">github.com/h0ngcha0</span>
@@ -253,7 +258,7 @@
         <p class="why"><b>为什么收藏</b> · 对抗式 self-play review 的思路，可借鉴进自建 agent 车队的 code-review 环节。</p>
       </a>
 
-      <a class="rd-card" data-type="阅读" href="https://handbook.modular.com/" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="阅读" href="https://handbook.modular.com/" target="_blank" rel="noopener" id="r-handbook">
         <div class="rd-meta">
           <span class="badge">阅读</span>
           <span class="src">handbook.modular.com</span>
@@ -404,7 +409,7 @@
            不再全对。没写「一个原生模块」:cnnum 会把「一个」当中文计数取样。
            判据:rustroute.mjs 每天读最新发布版 tag 的 catalog.py / configuration.py 和 PyPI 的 wheel
            清单,非 Python 的规则多一条、少一条、换了 provider、开关改名或默认值翻转都红;main 先变只提示。 -->
-      <a class="rd-card" data-type="工具" href="https://github.com/BerriAI/litellm" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://github.com/BerriAI/litellm" target="_blank" rel="noopener" id="r-litellm">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">github.com/BerriAI</span>
@@ -453,7 +458,7 @@
            80,448 star ≥ 5 万+,都还对。
            判据侧:upstreamnums 给新句的日期登记 past;verify-radar-live 补 E 层「可见出处 = canonical
            owner」——C 层只比 href,.src 那行字此前没有判据比过。 -->
-      <a class="rd-card" data-type="工具" href="https://github.com/cheaper-inference/OmniRoute" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://github.com/cheaper-inference/OmniRoute" target="_blank" rel="noopener" id="r-omniroute">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">github.com/cheaper-inference</span>
@@ -464,7 +469,7 @@
         <p class="why"><b>为什么收藏</b> · 和 LiteLLM 并存的另一半：LiteLLM 是生产级接入基础设施，它是 coding-agent 优先、自带压缩的日用款。</p>
       </a>
 
-      <a class="rd-card" data-type="工具" href="https://llm-stats.com/llm-updates" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://llm-stats.com/llm-updates" target="_blank" rel="noopener" id="r-llm-updates">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">llm-stats.com</span>
@@ -492,7 +497,7 @@
            判据:upstreamnums 给新句的日期登记 past;verify-upstreamstatus-live 逐张读 GitHub 卡的上游
            README 与仓库状态,找「不再推荐 / 已弃用 / 已归档 / 已搬家」这类声明,卡上没交代就红,
            上游撤了声明也红(那时这句要回头改)。 -->
-      <a class="rd-card" data-type="工具" href="https://github.com/Infisical/agent-vault" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://github.com/Infisical/agent-vault" target="_blank" rel="noopener" id="r-agent-vault">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">github.com/Infisical</span>
@@ -521,7 +526,7 @@
            价格未定);许可证 AGPL-3.0。都不是这张卡要回答的问题。
            判据侧:verify-radar-live A 层补一对(calesthio 不许出现 / OpenMontageInc 必须出现);
            verify-upstreamnums-live 找这张卡的锚点从旧 href 改成卡片标题,上游 README 改走 canonical 路径。 -->
-      <a class="rd-card" data-type="项目" href="https://github.com/OpenMontageInc/OpenMontage" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://github.com/OpenMontageInc/OpenMontage" target="_blank" rel="noopener" id="r-openmontage">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">github.com/OpenMontageInc</span>
@@ -531,7 +536,7 @@
         <p class="excerpt">号称全球首个开源 agentic 视频制作系统：上游自报 10+ 条流水线、100+ 个生产工具、700+ 个 agent 技能与知识文件，把视频生产整条做成多 agent 自动化流程。收藏当天登上 GitHub Trending 日榜前列（当日新增约 1,674 star），此后一路涨到 5 万+。</p>
       </a>
 
-      <a class="rd-card" data-type="项目" href="https://github.com/xbtlin/ai-berkshire" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://github.com/xbtlin/ai-berkshire" target="_blank" rel="noopener" id="r-ai-berkshire">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">github.com/xbtlin</span>
@@ -542,7 +547,7 @@
         <p class="why"><b>为什么收藏</b> · 拆它的 skill 结构，喂给自己的投研管线。</p>
       </a>
 
-      <a class="rd-card" data-type="框架" href="https://github.com/withastro/flue" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="框架" href="https://github.com/withastro/flue" target="_blank" rel="noopener" id="r-flue">
         <div class="rd-meta">
           <span class="badge">框架</span>
           <span class="src">github.com/withastro</span>
@@ -553,7 +558,7 @@
         <p class="why"><b>为什么收藏</b> · 多 agent 编排的 TS 原生底座参考，和 Omnigent 对照着看。</p>
       </a>
 
-      <a class="rd-card" data-type="工具" href="https://github.com/headroomlabs-ai/headroom" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://github.com/headroomlabs-ai/headroom" target="_blank" rel="noopener" id="r-headroom">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">github.com/headroomlabs-ai</span>
@@ -563,7 +568,7 @@
         <p class="excerpt">AI Agent 的「上下文压缩层」：prompt、工具输出、日志、RAG、对话历史送进 LLM 之前先压一道，答案不变。上游自带一份种子固定、可离线复跑的基准，2026-09-06 核时 agent 场景省 21%–57%（代码搜索最低，SRE 事故排查最高）；重复的 JSON 数组与日志行另算，上游自述能到 90%。接入方式——库调用、本地 proxy 零改码、<code>headroom wrap</code> 一键包裹（Claude Code / Codex 等；Cursor 上游标的是「手工配置」，仍要自己填 base URL）、MCP server。实现是 Python 编排 + Rust 引擎：统计分析器判定 JSON 数组可压性后做抽取式 k-split、AST 级代码压缩、可逆压缩（原文落本地、prompt 里只留 hash 标记，模型要时再取回）、以及护住 provider KV-cache 前缀的告警器。Apache-2.0，6 万+ star。</p>
       </a>
 
-      <a class="rd-card" data-type="项目" href="https://github.com/OpenBMB/VoxCPM" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://github.com/OpenBMB/VoxCPM" target="_blank" rel="noopener" id="r-voxcpm">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">github.com/OpenBMB</span>
@@ -596,7 +601,7 @@
            功能（Modal / Daytona / E2B 等十余家沙箱，或由 server 按会话自动拉起）。
            本地跑仍是默认路径，所以不是「原句为假」，而是它只说了一半、还把现在的
            头条功能说成了没有。新句两条路都讲；沙箱名单只挑 README 里排在前面的三家。 -->
-      <a class="rd-card" data-type="框架" href="https://github.com/omnigent-ai/omnigent" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="框架" href="https://github.com/omnigent-ai/omnigent" target="_blank" rel="noopener" id="r-omnigent">
         <div class="rd-meta">
           <span class="badge">框架</span>
           <span class="src">github.com/omnigent-ai</span>
@@ -607,7 +612,7 @@
         <p class="why"><b>为什么收藏</b> · 做「不止 Claude Code」的多 agent 系统时，可复用的编排、管控与跨端协作底座。</p>
       </a>
 
-      <a class="rd-card" data-type="工具" href="https://phistory.cc" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="工具" href="https://phistory.cc" target="_blank" rel="noopener" id="r-phistory">
         <div class="rd-meta">
           <span class="badge">工具</span>
           <span class="src">phistory.cc</span>
@@ -617,7 +622,7 @@
         <p class="excerpt">自动归档各家 agent CLI / coding harness（Claude Code、Codex、OpenClaw、Hermes、Kimi、opencode、Pi 等）每个版本的 system prompt 快照与 diff，可逐版本对比提示词和 tool schema 的演变。右上角的「Trace」视图更易读。研究 coding agent 内部机制、追 Claude Code 提示词变更时很趁手。</p>
       </a>
 
-      <a class="rd-card" data-type="阅读" href="https://www.youtube.com/watch?v=GBd7iuJkW08" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="阅读" href="https://www.youtube.com/watch?v=GBd7iuJkW08" target="_blank" rel="noopener" id="r-yt-gbd7iujkw08">
         <div class="rd-meta">
           <span class="badge">阅读</span>
           <span class="src">youtube.com</span>
@@ -652,7 +657,7 @@
            VoxCPM2 / Omnigent 都标了许可证，这张卡此前没有，而 AGPL 恰恰是读者要不要
            采用时第一个要问的（API license=AGPL-3.0 与 README 页脚两路同标，2026-09-08 核）。
            star 仍是只升不降的下限（今日 14522，1.4 万+ 仍为真，下一次 bump 在 2 万）。 -->
-      <a class="rd-card" data-type="框架" href="https://github.com/mindfold-ai/Trellis" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="框架" href="https://github.com/mindfold-ai/Trellis" target="_blank" rel="noopener" id="r-trellis">
         <div class="rd-meta">
           <span class="badge">框架</span>
           <span class="src">github.com/mindfold-ai</span>
@@ -682,7 +687,7 @@
            也就是说「没在追更」不再只是 09-04 的旧观察，而是今天的现量。
            判据 tools/verify-cadence-live.mjs D/G 两层照此重接（D 层从「量不到」改成真的量，
            G 层守着「卡上点名的那个信号在上游确实还在」）。 -->
-      <a class="rd-card" data-type="阅读" href="https://simonwillison.net/guides/agentic-engineering-patterns/" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="阅读" href="https://simonwillison.net/guides/agentic-engineering-patterns/" target="_blank" rel="noopener" id="r-agentic-engineering-patterns">
         <div class="rd-meta">
           <span class="badge">阅读</span>
           <span class="src">simonwillison.net</span>
@@ -692,7 +697,7 @@
         <p class="excerpt">Simon Willison 的开放在线书：如何用好 Claude Code、Codex 这类 coding agent，拿到可靠、可维护、能上线的结果。核心立场很明确——Agentic Engineering ≠ Vibe Coding。作者开篇帖里说的是「希望每周加 1–2 章」；实际节奏是 2 月底起四周内密集写出 15 章，此后到 2026-09-04 只在 4 月补过 1 章。当已成型的参考书读，别当追更中的连载。上面这个节奏原数自每章页脚的 Created 日期，上游已在 2026-09-17 核时撤掉页脚；改用每章仍带的 og:updated_time 复核——「改过」不会早于「写出来」，据此仍能框住分布：2026-09-24 实测 15 章的最后改动都停在 3 月 21 日及以前、另一章停在 4 月 18 日，与上面两个数相符；且快照之后无一章被动过。</p>
       </a>
 
-      <a class="rd-card" data-type="阅读" href="https://x.com/NoraX2026/status/2064644357374833098" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="阅读" href="https://x.com/NoraX2026/status/2064644357374833098" target="_blank" rel="noopener" id="r-2064644357374833098">
         <div class="rd-meta">
           <span class="badge">阅读</span>
           <span class="src">x.com</span>
@@ -840,7 +845,7 @@
            链接从 10-17 的 17 条涨到 33 条，卡上那句不带数的「不少」照旧只会更真。发版句随之
            换到今天：v1.3.11 于 11-23 发布（其前 v1.3.10 11-07、v1.3.9 10-21），截至今天是
            最新正式版；三平台 Desktop zip 是这一版才第一次出现在附件里。 -->
-      <a class="rd-card" data-type="项目" href="https://github.com/harry0703/MoneyPrinterTurbo" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="项目" href="https://github.com/harry0703/MoneyPrinterTurbo" target="_blank" rel="noopener" id="r-moneyprinterturbo">
         <div class="rd-meta">
           <span class="badge">项目</span>
           <span class="src">github.com/harry0703</span>
@@ -851,7 +856,7 @@
         <p class="why"><b>为什么收藏</b> · 脚本 / 配音 / 素材 / 字幕 / 配乐 / 发布每一段都能单独换件，是这条链上最完整的公开参照物；而「把一份 SKILL.md 丢给 agent、让它自己跑完」正是这页在追的那条线。</p>
       </a>
 
-      <a class="rd-card" data-type="阅读" href="https://x.com/precisox/status/2063286718480949499" target="_blank" rel="noopener">
+      <a class="rd-card" data-type="阅读" href="https://x.com/precisox/status/2063286718480949499" target="_blank" rel="noopener" id="r-2063286718480949499">
         <div class="rd-meta">
           <span class="badge">阅读</span>
           <span class="src">x.com</span>
@@ -868,7 +873,7 @@
 
   <footer class="site-foot">
     <span>© <span id="y"></span> lonX · Built with Claude Code</span>
-    <span><a href="/">主页</a> · <a href="/collection/">收藏夹</a> · <a href="https://github.com/Long-Feeds" target="_blank" rel="noopener">GitHub</a></span>
+    <span><a href="/">主页</a> · <a href="/collection/">收藏夹</a> · <a href="/changelog/">更新日志</a> · <a href="/feed.xml">RSS</a> · <a href="https://github.com/Long-Feeds" target="_blank" rel="noopener">GitHub</a></span>
   </footer>
 
   <script>

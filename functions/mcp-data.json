@@ -1,5 +1,5 @@
 {
- "revision": "95f3f5cc1177",
+ "revision": "b7b168292ca9",
  "profile": {
   "name": "lonX",
   "role": "AI Application & Backend Engineer",
@@ -674,6 +674,13 @@
    "title": "lonX · AI Application & Backend Engineer",
    "url": "https://lonloop.com/",
    "description": "lonX — AI 应用 / 后端研发工程师。专注 LLM Agent 与 Claude Code 生态。",
+   "pages": []
+  },
+  {
+   "id": "changelog",
+   "title": "更新日志",
+   "url": "https://lonloop.com/changelog/",
+   "description": "lonloop.com 最近多了什么：新板块、新文章、新游戏，按时间倒序。",
    "pages": []
   },
   {

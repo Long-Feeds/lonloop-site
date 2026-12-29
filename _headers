@@ -1,0 +1,15 @@
+# lonloop.com — Cloudflare Pages response headers for static files.
+# Pages picks a type from the extension: .xml becomes application/xml and .json becomes
+# application/json, neither of which tells a reader that these two are feeds.
+# Access-Control-Allow-Origin lets browser-based feed readers fetch them.
+# Functions (/api/*) set their own headers; nothing here applies to them.
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/feed.json
+  Content-Type: application/feed+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

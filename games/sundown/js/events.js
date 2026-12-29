@@ -226,7 +226,7 @@ export function createEvents(scene, world, game) {
 
   // ---------- race state ----------
   const ev = {
-    defs, missions: missions.defs, nav: missions, find: (id) => defs.concat(missions.defs).find((d) => d.id === id), markers, traps, signs, zones,
+    defs, missions: missions.defs, nav: missions, makeRoute, roadSlice, find: (id) => defs.concat(missions.defs).find((d) => d.id === id), markers, traps, signs, zones,
     active: null, // {def, route, racers, cps, cpIdx, t, countdown, ...}
     nearMarker: null,
     driftZone: null,

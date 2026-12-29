@@ -112,7 +112,7 @@ export class Vehicle {
       // steering
       const spd = Math.abs(vF);
       const dirSign = vF >= -0.2 ? 1 : -1;
-      const latG = s.grip * 1.45 * surf * this.gripMul;
+      const latG = s.grip * 1.45 * surf * this.gripMul * this.world.grip;
       let target;
       const steer = inp.steer;
       if (this.drifting) target = -steer * (1.25 + 0.25 * s.drift) * clamp(spd / 10, 0, 1) + this.yawRate * 0.02;
@@ -137,7 +137,7 @@ export class Vehicle {
       let grip;
       if (inp.handbrake) grip = 0.9;
       else if (this.drifting) grip = (1.5 / s.drift + Math.max(0, slip - 0.65) * 7) * surf;
-      else grip = s.grip * surf * this.gripMul;
+      else grip = s.grip * surf * this.gripMul * this.world.grip;
       const keep = Math.exp(-grip * h);
       const lost = vR * (1 - keep);
       vR *= keep;
@@ -225,7 +225,7 @@ export class Vehicle {
   simGround(h, inp, vF, vR, gi, surf, nitro) {
     const s = this.spec, q = s.sim, g = 9.81, L = s.wheelX * 2, b = L * q.wf, a = L - b;
     let vL = -vR, r = this.yawRate; const v = Math.abs(vF), dir = vF >= 0 ? 1 : -1;
-    surf = gi.onRoad ? 1 : lerp(0.68, 0.95, s.offroad); const mu = q.mu * surf * this.gripMul, Nt = g + (q.df || 0) * v * v, tr = (q.hcg || 0.52) / L * this.ax;
+    surf = gi.onRoad ? 1 : lerp(0.68, 0.95, s.offroad); const mu = q.mu * surf * this.gripMul * this.world.grip, Nt = g + (q.df || 0) * v * v, tr = (q.hcg || 0.52) / L * this.ax;
     const Nf = Math.max(2, Nt * q.wf - tr), Nr = Math.max(2, Nt * (1 - q.wf) + tr), muX = mu * 1.12;
     // 动力：低速受扭矩 / 附着限制，高速受功率限制；燃油车换挡有一瞬间断油
     let drive = 0, brk = 0;

@@ -91,10 +91,10 @@ export function createTraffic(scene, world, game, quality) {
   }
 
   for (let i = 0; i < N; i++) {
-    const m = CARS[STREET[i % STREET.length]];
-    const mesh = buildFarCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' });
+    const key = STREET[i % STREET.length], m = CARS[key], paint = m.paints[(R() * m.paints.length) | 0][1];
+    const mesh = buildFarCar(m, paint, { lod: 1, quality: 'low' });
     scene.add(mesh);
-    const c = { mesh, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i, W: m.W, L: m.L };
+    const c = { mesh, key, color: paint, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i, W: m.W, L: m.L };
     cars.push(c);
   }
 

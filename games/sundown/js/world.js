@@ -200,7 +200,7 @@ function windowTextures() {
 
 // ===================================================================
 export function buildWorld(scene, quality) {
-  const W = { roads: [], ramps: [], lampMats: [], windowMat: null, map: M, txt: M.txt || ((s) => s), waterAt: M.waterAt || (() => 0) };
+  const W = { roads: [], ramps: [], lampMats: [], roadMats: [], grip: 1, windowMat: null, map: M, txt: M.txt || ((s) => s), waterAt: M.waterAt || (() => 0) };
   const R = rng(4242);
 
   // ---------- roads (2D first) ----------
@@ -401,7 +401,7 @@ export function buildWorld(scene, quality) {
     geo.setIndex(idx);
     // winding check: flip if facing down
     const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: kind === 'village' ? 0.95 : 0.86, metalness: 0, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2 - ri, polygonOffsetUnits: -4 - ri * 2, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
+    W.roadMats.push(mat); const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     scene.add(mesh);

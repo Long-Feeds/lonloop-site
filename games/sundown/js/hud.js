@@ -89,6 +89,7 @@ export function createHUD(world) {
       } else {
         for (const m of state.events.markers) { const mr = m.def.mission ? 6 : 9; g.fillStyle = '#' + m.def.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(m.def.start.x, m.def.start.z, mr / sc * dpr * 0.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2 / sc * dpr * 0.6; g.stroke(); }
       }
+      if (state.play) for (const b of state.play.boards) if (!b.got && Math.abs(b.x - P.x) < 220 && Math.abs(b.z - P.z) < 220) { const q = 5 / sc * dpr * 0.6; g.fillStyle = '#ff5fa8'; g.strokeStyle = '#fff'; g.lineWidth = 1.2 / sc * dpr; g.fillRect(b.x - q, b.z - q, q * 2, q * 2); g.strokeRect(b.x - q, b.z - q, q * 2, q * 2); }
       const pol = state.traffic.police, W = state.traffic.wanted, dot = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r / sc * dpr * 0.6, 0, 7); g.fill(); }, blink = (performance.now() / 200 | 0) % 2;
       if (W.stars > 0 && W.search) { g.fillStyle = 'rgba(255,70,90,.2)'; g.strokeStyle = 'rgba(255,90,110,.9)'; g.lineWidth = 2 / sc * dpr; g.beginPath(); g.arc(W.lastX, W.lastZ, 60 + Math.min(150, W.unseenT * 12), 0, 7); g.fill(); g.stroke(); }
       if (pol.rb.on) { g.save(); g.translate(pol.rb.x, pol.rb.z); g.rotate(-Math.atan2(pol.rb.dx, pol.rb.dz)); g.fillStyle = blink ? '#ff3344' : '#ffd23a'; g.fillRect(-13 / sc * dpr * 0.6, -4 / sc * dpr * 0.6, 26 / sc * dpr * 0.6, 8 / sc * dpr * 0.6); g.restore(); }

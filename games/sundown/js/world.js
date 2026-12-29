@@ -1,8 +1,8 @@
 // 落日狂飙 — 世界：道路、地形、建筑、植被、可破坏物、坡道。地图有两张：鸣沙岛（虚构）和早住村（真实地理，见 taihe.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=cf9ec028';
-import { TAIHE } from './taihe.js?v=cf9ec028';
-import { groundMaterial, createForest, createGrass } from './nature.js?v=cf9ec028';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=6de415b9';
+import { TAIHE } from './taihe.js?v=6de415b9';
+import { groundMaterial, createForest, createGrass } from './nature.js?v=6de415b9';
 
 const ISLE_TOWN = { x: 300, z: 330, hw: 190, hh: 140, y: 12 };
 const ISLE_DESERT = { x: -470, z: 430, r: 250 };

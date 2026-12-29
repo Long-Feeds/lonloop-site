@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF, M } from './world.js?v=cf9ec028';
+import { HALF, M } from './world.js?v=6de415b9';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');

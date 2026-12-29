@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=67397c32" />
+<link rel="stylesheet" href="./style.css?v=16c7325f" />
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -51,7 +51,7 @@
     <div class="pill dim" id="place"></div>
   </div>
   <div class="hud-tr">
-    <button class="icon-btn off" id="btn-rw" type="button" aria-label="按住倒带">◀◀ 倒带</button>
+    <button class="icon-btn off" id="btn-rw" type="button" aria-label="按住倒带">◀◀<span> 倒带</span></button>
     <button class="icon-btn" id="btn-box" type="button" aria-label="切换 D 挡 / S 挡">D 挡</button>
     <button class="icon-btn" id="btn-view" type="button" aria-label="切换视角">视角</button>
     <button class="icon-btn" id="btn-map" type="button" aria-label="地图">地图</button>
@@ -77,7 +77,7 @@
   <canvas id="minimap"></canvas>
   <canvas id="isle"></canvas>
   <canvas id="speedo"></canvas>
-  <button id="duel-tip" type="button">按喇叭约 <b></b> 跑一把 <kbd>H</kbd></button>
+  <button id="duel-tip" type="button"><span>按喇叭</span>约 <b></b> 跑一把 <kbd>H</kbd></button>
   <div id="prompt"><span id="prompt-txt"></span><button id="btn-enter" class="btn primary sm" type="button">开始 <kbd>Enter</kbd></button></div>
   <div id="touch">
     <div class="t-left"><div class="tb" data-t="left">◀</div><div class="tb" data-t="right">▶</div></div>
@@ -145,7 +145,7 @@
     <button class="close" type="button" aria-label="关闭">✕</button>
     <h2><span id="mapm-name">鸣沙岛</span> <small>边开边看，箭头就是你 · 点赛事图标直接前往</small></h2>
     <div class="map-box"><canvas id="bigmap"></canvas><button id="btn-follow" class="btn ghost sm" type="button">看全图</button></div>
-    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span><span><i style="background:#ff3344"></i>警车</span></div><p class="map-src" id="mapm-src"></p>
+    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span><span><i style="background:#ff6fb0"></i>奖励牌</span><span><i style="background:#ff3344"></i>警车</span></div><p class="map-src" id="mapm-src"></p>
   </div>
 </section>
 
@@ -197,6 +197,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=cf9ec028"></script>
+<script type="module" src="./js/main.js?v=6de415b9"></script>
 </body>
 </html>

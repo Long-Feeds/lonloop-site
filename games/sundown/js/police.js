@@ -1,9 +1,9 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=cf9ec028';
-import { Vehicle } from './physics.js?v=cf9ec028';
-import { carContact } from './traffic.js?v=cf9ec028';
-import { clamp, wrapAngle } from './noise.js?v=cf9ec028';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=6de415b9';
+import { Vehicle } from './physics.js?v=6de415b9';
+import { carContact } from './traffic.js?v=6de415b9';
+import { clamp, wrapAngle } from './noise.js?v=6de415b9';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）

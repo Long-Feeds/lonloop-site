@@ -1,8 +1,8 @@
 // 落日狂飙 — 自由玩法：倒带、等级、奖励牌、发现道路、路上随手约车
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS } from './cars.js';
-import { HALF, M } from './world.js';
-import { rng, clamp, wrapAngle } from './noise.js';
+import { CARS } from './cars.js?v=6de415b9';
+import { HALF, M } from './world.js?v=6de415b9';
+import { rng, clamp, wrapAngle } from './noise.js?v=6de415b9';
 
 const TITLES = [[1, '新手上路'], [4, '通勤老手'], [8, '山路常客'], [13, '老司机'], [19, '赛道熟客'], [26, '传奇车手'], [35, '车神']];
 const need = (lv) => Math.round(900 * Math.pow(lv, 1.18) / 50) * 50; // 从 lv 升到下一级要的经验
@@ -111,7 +111,7 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
     crashHint(v) { if (v > 11 && !hinted && canRewind()) { hinted = 1; hud.toast('撞狠了？按住 <b>退格键</b> 或「倒带」按钮，能退回去重来'); } },
     update(dt) {
       record(dt); discover(dt); boardsStep(dt);
-      if ((tipT -= dt) < 0) { tipT = 0.4; tipC = target(); if (tipC) { const q = world.roadQuery(player.x, player.z, 2); if (!q || q.road !== tipC.road || ahead(q.road, q.i, tipC.dir, 460).len < 450) tipC = null; } hint.classList.toggle('show', !!tipC && !events.nearMarker && !G.nohint); if (tipC) hint.firstElementChild.textContent = CARS[tipC.key].name; }
+      if ((tipT -= dt) < 0) { tipT = 0.4; tipC = target(); if (tipC) { const q = world.roadQuery(player.x, player.z, 2); if (!q || q.road !== tipC.road || ahead(q.road, q.i, tipC.dir, 460).len < 450) tipC = null; } hint.classList.toggle('show', !!tipC && !events.nearMarker && !G.nohint); if (tipC) hint.querySelector("b").textContent = CARS[tipC.key].name; }
       $('btn-rw').classList.toggle('off', !canRewind());
     },
   };

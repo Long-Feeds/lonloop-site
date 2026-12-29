@@ -1,6 +1,6 @@
 // 落日狂飙 — 拍照模式：画面定住，自由摆镜头，调焦段、时段、滤镜，存成图片
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp } from './noise.js';
+import { clamp } from './noise.js?v=6de415b9';
 
 const LOOKS = [['原片', ''], ['胶片', 'contrast(1.12) saturate(.82) sepia(.18)'], ['浓郁', 'contrast(1.1) saturate(1.45)'], ['冷调', 'saturate(.9) hue-rotate(-12deg) brightness(1.04)'], ['黑白', 'grayscale(1) contrast(1.22)']];
 export function createPhoto({ G, camera, canvas, world, player, draw, hud, audio }) {

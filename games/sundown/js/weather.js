@@ -12,13 +12,28 @@ export function createWeather({ scene, world, env, quality, audio }) {
     fragmentShader: 'uniform float wet; uniform vec3 col; varying float a; void main(){ gl_FragColor = vec4(col, a * wet * 0.5); }' }));
   rain.frustumCulled = false; rain.visible = false; scene.add(rain);
   // 地面溅起的小水花
-  const NS = quality === 'low' ? 0 : 420, sp = new Float32Array(NS * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const splash = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdde6ee, size: 0.055, transparent: true, opacity: 0.55, depthWrite: false })); splash.frustumCulled = false; splash.visible = false; scene.add(splash); let si = 0;
-  const base = world.roadMats.map((m) => [m, m.roughness, m.envMapIntensity]), pc = new THREE.Vector3(); let has = false, bolt = 0, nextBolt = 14, wasW = -1;
+  const NS = quality === 'low' ? 0 : 420, sp = new Float32Array(NS * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const splash = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, vertexShader: 'varying float a; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); a = smoothstep(2.5, 6.0, -p.z); gl_Position = projectionMatrix * p; gl_PointSize = clamp(60.0 / -p.z, 1.5, 9.0); }', fragmentShader: 'uniform float wet; uniform vec3 col; varying float a; void main(){ vec2 c = gl_PointCoord - vec2(0.5, 0.72); c.y *= 2.1; float r = length(c); gl_FragColor = vec4(col, smoothstep(0.5, 0.36, r) * smoothstep(0.18, 0.34, r) * a * wet * 0.5); }' })); splash.frustumCulled = false; splash.visible = false; scene.add(splash); let si = 0;
+  // 路面：整体变深、变亮滑，低处积成一片片水洼
+  const wetU = { value: 0 };
+  for (const m of world.roadMats) {
+    m.onBeforeCompile = (s) => {
+      s.uniforms.wetU = wetU;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(position, 1.0)).xz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec2 vWP; uniform float wetU; float pudd = 0.0;
+        float wh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wh(i), wh(i + vec2(1, 0)), f.x), mix(wh(i + vec2(0, 1)), wh(i + vec2(1, 1)), f.x), f.y); }`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        if (wetU > 0.0) { pudd = smoothstep(0.56, 0.68, wn(vWP * 0.19) * 0.62 + wn(vWP * 0.71) * 0.38) * smoothstep(0.35, 0.9, wetU); roughnessFactor = mix(roughnessFactor, mix(0.5, 0.07, pudd), wetU); diffuseColor.rgb *= 1.0 - wetU * (0.32 + 0.25 * pudd); }`);
+    };
+    m.needsUpdate = true;
+  }
+  const pc = new THREE.Vector3(); let has = false, bolt = 0, nextBolt = 14;
   const W = {
     target: 0, wet: 0, flash: 0,
     update(dt, cam) {
       W.wet += clamp(W.target - W.wet, -dt * 0.16, dt * 0.3); const w = W.wet; U.wet.value = w; rain.visible = w > 0.02; splash.visible = w > 0.3 && NS > 0; world.grip = 1 - 0.17 * w; env.wet = w;
-      if (Math.abs(w - wasW) > 0.004) { wasW = w; for (const [m, r, e] of base) { m.roughness = r + (0.2 - r) * w; m.envMapIntensity = e + (0.95 - e) * w; m.color.setScalar(1 - 0.42 * w); } }
+      wetU.value = w;
       if (rain.visible) {
         U.t.value = (U.t.value + dt) % 1000; const p = cam.position; if (has && dt > 0) U.vel.value.subVectors(p, pc).divideScalar(dt).clampLength(0, 70); pc.copy(p); has = true; U.cam.value.copy(p); U.col.value.setScalar(0.8 - env.night * 0.45);
         if (splash.visible) { const fx = -cam.matrixWorld.elements[8], fz = -cam.matrixWorld.elements[10]; for (let k = 0; k < 60; k++) { const i = si++ % NS, d = 2 + Math.random() * 20, s = (Math.random() - 0.5) * d * 1.5, x = p.x + fx * d - fz * s, z = p.z + fz * d + fx * s; sp[i * 3] = x; sp[i * 3 + 1] = world.groundY(x, z, p.y) + 0.05; sp[i * 3 + 2] = z; } sg.attributes.position.needsUpdate = true; }

@@ -11,18 +11,20 @@ export function createLife({ G, scene, world, quality }) {
   const low = quality === 'low', NP = low ? 10 : 26, R = Math.random, m4 = new THREE.Matrix4(), b4 = new THREE.Matrix4(), l4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Matrix4().makeScale(0, 0, 0), col = new THREE.Color();
   // ---------- 村民：躯干、头、头发、手脚分开的实例，走路时手脚摆动 ----------
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), W = 0xffffff;
+  // 躯干用旋成体压扁，肩宽腰收；小臂和手单独一件，跟肤色走
+  const torso = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 12).scale(1, 1, 0.62), flip = (g) => { const o = g.clone().scale(-1, 1, 1), i = o.index.array; for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; } return o; };
+  const leg = merge([[stick([0, 0.03, 0], [0, -0.42, 0.015], 0.088, 0.064, 8), W], [stick([0, -0.41, 0.015], [0, -0.82, -0.01], 0.064, 0.052, 8), W], [ball(0, -0.85, 0.05, 0.05, 0.045, 0.125, 7), 0x333333]]);
+  const sleeve = merge([[ball(0, 0, 0, 0.066, 0.062, 0.062, 8), W], [stick([0, 0, 0], [0.035, -0.27, 0], 0.06, 0.05, 8), W]]), fore = merge([[stick([0.032, -0.24, 0], [0.035, -0.52, 0.06], 0.037, 0.028, 7), W], [ball(0.035, -0.57, 0.072, 0.03, 0.05, 0.036, 7), W]]);
   const parts = [
-    ['shirt', merge([[ball(0, 1.17, 0, 0.21, 0.3, 0.135), W], [ball(0, 1.36, 0, 0.225, 0.11, 0.13), W], [ball(0, 0.94, 0, 0.18, 0.14, 0.14), W]]), [0, 0, 0]],
-    ['skin', merge([[ball(0, 1.62, 0.005, 0.1, 0.125, 0.11), W], [stick([0, 1.42, 0], [0, 1.55, 0], 0.055, 0.05), W]]), [0, 0, 0]],
-    ['hair', merge([[ball(0, 1.675, -0.018, 0.112, 0.105, 0.118), W]]), [0, 0, 0]],
-    ['pants', merge([[stick([0, 0, 0], [0, -0.42, 0.015], 0.085, 0.065), W], [stick([0, -0.42, 0.015], [0, -0.82, -0.01], 0.062, 0.05), W], [ball(0, -0.85, 0.05, 0.05, 0.045, 0.125, 7), 0x333333]]), [0.09, 0.9, 0], 1],
-    ['pants', null, [-0.09, 0.9, 0], -1],
-    ['shirt', merge([[stick([0, 0, 0], [0.03, -0.29, 0], 0.052, 0.042), W], [stick([0.03, -0.29, 0], [0.03, -0.52, 0.05], 0.036, 0.03), 0xf0c8a8], [ball(0.03, -0.57, 0.06, 0.035, 0.05, 0.035, 6), 0xf0c8a8]]), [0.235, 1.38, 0], -0.8],
-    ['shirt', null, [-0.235, 1.38, 0], 0.8],
+    ['shirt', merge([[torso([[0.001, 0.8], [0.175, 0.8], [0.18, 0.92], [0.17, 1.06], [0.195, 1.24], [0.215, 1.36], [0.19, 1.43], [0.08, 1.475], [0.001, 1.48]]), W]]), [0, 0, 0]],
+    ['skin', merge([[ball(0, 1.62, 0.005, 0.1, 0.125, 0.11, 12), W], [stick([0, 1.42, 0], [0, 1.55, 0], 0.055, 0.05, 8), W], [ball(0, 1.605, 0.115, 0.014, 0.022, 0.016, 6), W], [ball(0.037, 1.63, 0.101, 0.013, 0.013, 0.008, 6), 0x1a1414], [ball(-0.037, 1.63, 0.101, 0.013, 0.013, 0.008, 6), 0x1a1414], [ball(0.102, 1.61, 0, 0.012, 0.026, 0.018, 6), W], [ball(-0.102, 1.61, 0, 0.012, 0.026, 0.018, 6), W]]), [0, 0, 0]],
+    ['hair', merge([[ball(0, 1.682, -0.02, 0.112, 0.098, 0.115, 12), W]]), [0, 0, 0]],
+    ['pants', leg, [0.09, 0.86, 0], 1], ['pants', leg, [-0.09, 0.86, 0], -1],
+    ['shirt', sleeve, [0.222, 1.37, 0], -0.8], ['shirt', flip(sleeve), [-0.222, 1.37, 0], 0.8],
+    ['skin', fore, [0.222, 1.37, 0], -0.8], ['skin', flip(fore), [-0.222, 1.37, 0], 0.8],
   ];
-  parts[4][1] = parts[3][1]; parts[6][1] = parts[5][1].clone().scale(-1, 1, 1); { const i = parts[6][1].index.array; for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; } }
   const ims = parts.map(([, g]) => { const im = new THREE.InstancedMesh(g, mat, NP); im.frustumCulled = false; im.castShadow = !low; for (let i = 0; i < NP; i++) { im.setMatrixAt(i, zero); im.setColorAt(i, col.setRGB(1, 1, 1)); } scene.add(im); return im; });
-  const SH = [0xc8443a, 0x3e6ea8, 0xe9e6dc, 0x4b7a52, 0xd8a33a, 0x7b5a8c, 0x2f3a4a, 0xd98a9a, 0x8a9aa8], PT = [0x2b3240, 0x4a4a4e, 0x6a5a48, 0x25304a], SK = [0xf0c8a8, 0xe0b08c, 0xcf9a74], HR = [0x15110f, 0x1c1715, 0x8a8580, 0xc8b06a];
+  const SH = [0xc8443a, 0x3e6ea8, 0xe9e6dc, 0x4b7a52, 0xd8a33a, 0x7b5a8c, 0x2f3a4a, 0xd98a9a, 0x8a9aa8], PT = [0x2b3240, 0x4a4a4e, 0x6a5a48, 0x25304a], SK = [0xf0c8a8, 0xe0b08c, 0xcf9a74], HR = [0x15110f, 0x1c1715, 0x8a8580, 0x9a958e];
   const folk = Array.from({ length: NP }, (_, i) => { const c = { shirt: SH[R() * SH.length | 0], pants: PT[R() * PT.length | 0], skin: SK[R() * SK.length | 0], hair: HR[R() * HR.length | 0] }; parts.forEach(([k], j) => ims[j].setColorAt(i, col.setHex(c[k]))); return { x: 1e6, z: 0, y: 0, on: false, s: 0.92 + R() * 0.12, ph: R() * 6, wait: R() * 2 }; });
   const roads = world.roads.filter((r) => r.kind !== 'expwy' && r.kind !== 'coast' && (M.sea ? r.kind === 'town' || r.name === '中央大街' : true)), spots = M.villages || [];
   function place(p, px, pz) {
@@ -51,7 +53,7 @@ export function createLife({ G, scene, world, quality }) {
   // ---------- 水牛：在田里吃草 ----------
   const cows = []; let cowIm = null;
   if (!M.sea) {
-    const D = 0x3a3733, D2 = 0x2c2a28, g = merge([[ball(0, 1.12, 0, 0.46, 0.5, 0.95, 12), D], [ball(0, 1.2, 0.62, 0.38, 0.42, 0.42, 10), D], [ball(0, 1.18, -0.68, 0.4, 0.44, 0.38, 10), D], [stick([0, 1.2, 0.8], [0, 0.95, 1.35], 0.27, 0.19, 9), D], [ball(0, 0.86, 1.52, 0.16, 0.18, 0.32, 9), D], [ball(0, 0.78, 1.78, 0.12, 0.1, 0.1, 7), D2], ...[-1, 1].flatMap((s) => [[stick([s * 0.1, 1.02, 1.36], [s * 0.42, 1.16, 1.2], 0.05, 0.04), 0x6b6459], [stick([s * 0.42, 1.16, 1.2], [s * 0.55, 1.36, 0.98], 0.04, 0.012), 0x6b6459], [ball(s * 0.27, 0.95, 1.3, 0.14, 0.045, 0.07, 6), D]]), ...[[-0.24, 0.6], [0.24, 0.6], [-0.24, -0.66], [0.24, -0.66]].flatMap(([x, z]) => [[stick([x, 0.85, z], [x, 0.4, z + 0.02], 0.14, 0.085), D], [stick([x, 0.42, z + 0.02], [x, 0, z], 0.08, 0.075), D2]]), [stick([0, 1.35, -1], [0, 0.6, -1.12], 0.035, 0.02), D2]]);
+    const D = 0x77706a, D2 = 0x514c48, g = merge([[ball(0, 1.12, 0, 0.46, 0.5, 0.95, 12), D], [ball(0, 1.2, 0.62, 0.38, 0.42, 0.42, 10), D], [ball(0, 1.18, -0.68, 0.4, 0.44, 0.38, 10), D], [stick([0, 1.2, 0.8], [0, 0.95, 1.35], 0.27, 0.19, 9), D], [ball(0, 0.86, 1.52, 0.16, 0.18, 0.32, 9), D], [ball(0, 0.78, 1.78, 0.12, 0.1, 0.1, 7), D2], ...[-1, 1].flatMap((s) => [[stick([s * 0.1, 1.02, 1.36], [s * 0.42, 1.16, 1.2], 0.05, 0.04), 0xa89c88], [stick([s * 0.42, 1.16, 1.2], [s * 0.55, 1.36, 0.98], 0.04, 0.012), 0xa89c88], [ball(s * 0.27, 0.95, 1.3, 0.14, 0.045, 0.07, 6), D]]), ...[[-0.24, 0.6], [0.24, 0.6], [-0.24, -0.66], [0.24, -0.66]].flatMap(([x, z]) => [[stick([x, 0.85, z], [x, 0.4, z + 0.02], 0.14, 0.085), D], [stick([x, 0.42, z + 0.02], [x, 0, z], 0.08, 0.075), D2]]), [stick([0, 1.35, -1], [0, 0.6, -1.12], 0.035, 0.02), D2]]);
     const r = rng(515); for (let t = 0; t < 900 && cows.length < 22; t++) { const x = (r() * 2 - 1) * (HALF - 150), z = (r() * 2 - 1) * (HALF - 150); if (M.grass(x, z) !== 2 && !(M.grass(x, z) === 1 && spots.some((s) => Math.hypot(s.x - x, s.z - z) < 190) && r() < 0.5)) continue; if (world.collide(x, z, 2, []).length) continue; const o = world.roadQuery(x, z, 3); if (o && o.dist < o.road.width / 2 + 4) continue; cows.push([x, world.terrainH(x, z), z, r() * 6.28, 0.9 + r() * 0.2]); world.addCollider({ x, z, r: 0.9, kind: 'cow' }); }
     cowIm = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }), cows.length); cowIm.castShadow = !low; cows.forEach(([x, y, z, a, s], i) => cowIm.setMatrixAt(i, m4.compose(v.set(x, y, z), q.setFromEuler(e.set(0, a, 0)), one.setScalar(s)))); scene.add(cowIm);
   }

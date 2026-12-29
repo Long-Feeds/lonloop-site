@@ -86,9 +86,20 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
     if (events.active || traffic.wanted.stars > 0 || !player.onRoad) return null; let b = null, bd = 17; const sx = Math.sin(player.heading), cz = Math.cos(player.heading);
     for (const c of traffic.cars) if (c.state === 'drive' && Math.sin(c.h) * sx + Math.cos(c.h) * cz > 0.6) { const d = Math.hypot(c.x - player.x, c.z - player.z); if (d < bd) { bd = d; b = c; } } return b;
   }
+  // 从脚下往前铺 m 米，路到头了就拐进最顺的那条接着走
+  function ahead(road, i, dir, m) {
+    const pts = []; let len = 0; const used = new Set();
+    for (let k = 0; k < 5 && len < m; k++) {
+      used.add(road); const s = events.roadSlice(road, i, dir, m - len); if (s.length < 2) break; const from = pts.length ? pts[pts.length - 1] : null; for (const p of s) if (!from || Math.hypot(p.x - from.x, p.z - from.z) > 2.5) { const l = pts[pts.length - 1]; if (l) len += Math.hypot(p.x - l.x, p.z - l.z); pts.push(p); }
+      if (len >= m - 5 || road.closed) break; const n = pts.length, e = pts[n - 1], f = pts[Math.max(0, n - 5)], h = Math.atan2(e.x - f.x, e.z - f.z); let best = null, bs = 1.9;
+      for (const r of world.roads) { if (used.has(r)) continue; let bi = -1, bd = 24; for (let j = 0; j < r.n; j += 2) { const d = Math.hypot(r.x[j] - e.x, r.z[j] - e.z); if (d < bd) { bd = d; bi = j; } } if (bi < 0) continue; for (const g of [1, -1]) { const left = r.closed ? r.n : g > 0 ? r.n - bi : bi; if (left < 25) continue; const c = Math.abs(wrapAngle(Math.atan2(r.dx[bi] * g, r.dz[bi] * g) - h)) + bd * 0.01; if (c < bs) { bs = c; best = [r, bi, g]; } } }
+      if (!best) break; [road, i, dir] = best; i = clamp(i + dir * 3, 0, road.n - 1);
+    }
+    return { pts, len };
+  }
   function challenge() {
     const c = target(); if (!c) return false; const q = world.roadQuery(player.x, player.z, 2), road = c.road, dir = c.dir; if (!q || q.road !== road) return false;
-    const pts = events.roadSlice(road, q.i, dir, 1300), R = events.makeRoute(pts, false, 1, road.kind === 'pass' || road.width < 8 ? 12 : 15); if (R.len < 450) { hud.toast('前面路太短了，换个地方约', 'bad'); return true; }
+    const pts = ahead(road, q.i, dir, 1300).pts, R = events.makeRoute(pts, false, 1, road.kind === 'pass' || road.width < 8 ? 12 : 15); if (R.len < 450) { hud.toast('前面路太短了，换个地方约', 'bad'); return true; }
     const me = player.spec, S = CARS[c.key], name = NAMES[(Math.random() * NAMES.length) | 0]; c.x = 1e6; c.mesh.visible = false;
     G.startEvent({ id: 'street', street: true, name: `街头约战 · ${name}`, type: '一对一', color: 0xff5d8f, reward: 0.35, solo: true, goal: '', start: { x: player.x, z: player.z, h: player.heading }, route: () => R, rivals: () => [{ name, car: c.key, color: c.color, skill: 0.9 + Math.min(0.08, save.lv * 0.004), top: Math.max(S.top, me.top * 0.86), accel: Math.max(S.accel, me.accel * 0.85), sim: S.sim.pw > me.sim.pw * 0.8 ? S.sim : { ...me.sim, pw: me.sim.pw * 0.85, a0: me.sim.a0 * 0.92 }, acc: 0.9 }] });
     G.onRadio(`行啊，就到前面 ${(R.len / 1000).toFixed(1)} 公里，输了可别赖车。`, name); return true;
@@ -100,7 +111,7 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
     crashHint(v) { if (v > 11 && !hinted && canRewind()) { hinted = 1; hud.toast('撞狠了？按住 <b>退格键</b> 或「倒带」按钮，能退回去重来'); } },
     update(dt) {
       record(dt); discover(dt); boardsStep(dt);
-      if ((tipT -= dt) < 0) { tipT = 0.3; tipC = target(); hint.classList.toggle('show', !!tipC && !events.nearMarker && !G.nohint); if (tipC) hint.firstElementChild.textContent = CARS[tipC.key].name; }
+      if ((tipT -= dt) < 0) { tipT = 0.4; tipC = target(); if (tipC) { const q = world.roadQuery(player.x, player.z, 2); if (!q || q.road !== tipC.road || ahead(q.road, q.i, tipC.dir, 460).len < 450) tipC = null; } hint.classList.toggle('show', !!tipC && !events.nearMarker && !G.nohint); if (tipC) hint.firstElementChild.textContent = CARS[tipC.key].name; }
       $('btn-rw').classList.toggle('off', !canRewind());
     },
   };

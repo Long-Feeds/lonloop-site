@@ -56,7 +56,7 @@ export function createEnv(scene, renderer, quality) {
         gl_FragColor = vec4(c, 1.); }`;
   const envSky = new THREE.Mesh(sky.geometry, envMat); envSky.frustumCulled = false; envScene.add(envSky);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  let envRT = null, envTimer = 99;
+  let envRT = null, envTimer = 99, bakeE = 9, bakeW = 0;
   scene.environmentIntensity = 0.85;
 
   // stars
@@ -111,12 +111,12 @@ export function createEnv(scene, renderer, quality) {
       this.night = smoothstep(0.02, -0.16, e); const w = this.wet, dk = 1 - this.night * 0.92; uniforms.wet.value = w;
       if (w > 0) { uniforms.top.value.lerp(tmp.setRGB(0.2 * dk, 0.235 * dk, 0.28 * dk), w * 0.9); uniforms.hor.value.lerp(tmp.setRGB(0.42 * dk, 0.46 * dk, 0.5 * dk), w * 0.88); uniforms.sunCol.value.multiplyScalar(1 - 0.8 * w); }
       uniforms.night.value = this.night;
-      starMat.opacity = this.night * 0.9;
+      starMat.opacity = this.night * 0.9 * (1 - w);
       hemi.color.copy(a.hemiS).lerp(b.hemiS, t);
       hemi.groundColor.copy(a.hemiG).lerp(b.hemiG, t);
       hemi.intensity = a.hemiI + (b.hemiI - a.hemiI) * t;
       // sun or moon as key light
-      const sunI = (a.sunI + (b.sunI - a.sunI) * t) * (1 - 0.35 * w); hemi.intensity = hemi.intensity * (1 - 0.12 * w) + this.flash * 5; scene.fog.near = 300 - 240 * w; scene.fog.far = 2600 - 1500 * w;
+      const sunI = (a.sunI + (b.sunI - a.sunI) * t) * (1 - 0.35 * w); hemi.intensity = hemi.intensity * (1 + w * (0.3 + 0.35 * this.night)) + this.flash * 5; scene.fog.near = 300 - 240 * w; scene.fog.far = 2600 - 1500 * w;
       uniforms.ground.value.copy(hemi.groundColor).multiplyScalar(0.55 + sunI * 0.3).lerp(uniforms.hor.value, 0.18);
       if (e > -0.02) { sun.color.copy(uniforms.sunCol.value); sun.intensity = sunI; sun.position.copy(this.sunDir); }
       else { sun.color.setRGB(0.55, 0.65, 1.0); sun.intensity = 0.2 + 0.5 * this.night; sun.position.copy(this.sunDir).multiplyScalar(-1); }
@@ -128,7 +128,7 @@ export function createEnv(scene, renderer, quality) {
       renderer.setClearColor(tmp);
       sky.position.copy(focus); stars.position.copy(focus);
       envTimer += dt;
-      if (envTimer > 4) { envTimer = 0; const old = envRT; envRT = pmrem.fromScene(envScene, 0, 1, 20000); scene.environment = envRT.texture; if (old) old.dispose(); }
+      if (envTimer > 4 || (envTimer > 0.35 && Math.abs(e - bakeE) + Math.abs(w - bakeW) > 0.07)) { envTimer = 0; bakeE = e; bakeW = w; const old = envRT; envRT = pmrem.fromScene(envScene, 0, 1, 20000); scene.environment = envRT.texture; if (old) old.dispose(); }
       return this.night;
     },
     clock() { const m = Math.floor(this.tod * 24 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; },

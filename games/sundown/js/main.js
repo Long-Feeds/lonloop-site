@@ -154,13 +154,14 @@ async function boot() {
   function nextWeather() { const K = Object.keys(WX); setWeather(K[(K.indexOf(save.weather) + 1) % K.length]); hud.toast(`天气：<b>${WX[save.weather]}</b>${save.weather === 'rain' ? ' · 路滑，刹车要更早' : ''}`); }
   function weatherStep(dt) { if (save.weather === 'auto' && (wxT -= dt) < 0) { weather.target = weather.target ? 0 : Math.random() < 0.6 ? 0.6 + Math.random() * 0.4 : 0; wxT = weather.target ? 100 + Math.random() * 80 : 180 + Math.random() * 160; if (weather.target) hud.toast('下雨了，路面变滑'); } weather.update(dt, camera); }
 
-  // smoke particles
+  // smoke particles（往镜头方向挪一点深度，免得被地面切出一条直边）
+  const softSprite = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'vec4 sfp = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + scale.y * 0.42, -0.3), 1.0); gl_Position.z = sfp.z / sfp.w * gl_Position.w;\n#include <logdepthbuf_vertex>'); };
   const smoke = [];
-  for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; scene.add(s); smoke.push({ s, life: 0, max: 1, vx: 0, vy: 0, vz: 0 }); }
+  for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); s.material.onBeforeCompile = softSprite; s.visible = false; scene.add(s); smoke.push({ s, life: 0, max: 1, vx: 0, vy: 0, vz: 0 }); }
   let smokeI = 0;
-  function puff(x, y, z, color, size, life) {
+  function puff(x, y, z, color, size, life, op = 0.4) {
     const p = smoke[smokeI++ % smoke.length];
-    p.s.position.set(x, y, z); p.s.material.color.setHex(color); p.s.visible = true; p.life = 0; p.max = life; p.size = size;
+    p.s.position.set(x, y, z); p.s.material.color.setHex(color); p.s.visible = true; p.life = 0; p.max = life; p.size = size; p.op = op;
     p.vx = (Math.random() - 0.5) * 1.5; p.vy = 0.8 + Math.random(); p.vz = (Math.random() - 0.5) * 1.5;
   }
 
@@ -554,9 +555,9 @@ async function boot() {
     G.skid = skid ? Math.min(1, player.speed / 25) : 0;
     if ((skid || (!player.onRoad && player.speed > 12 && player.contact)) && Math.random() < 0.7) {
       const col = player.onRoad ? (night > 0.5 ? 0x8890a0 : 0xe8e8e8) : weather.wet > 0.5 ? 0x7a6a54 : 0xc8a878;
-      for (const s of [-1, 1]) puff(player.x - fx * 1.6 + rx * s * 0.8, player.y + 0.4, player.z - fz * 1.6 + rz * s * 0.8, col, player.onRoad ? 2.2 : 3, player.onRoad ? 1.3 : 1.0);
+      for (const s of [-1, 1]) puff(player.x - fx * 1.6 + rx * s * 0.8, player.y + 0.4, player.z - fz * 1.6 + rz * s * 0.8, col, player.onRoad ? 2.2 : 1.9, player.onRoad ? 1.3 : 0.9, player.onRoad ? 0.4 : 0.26);
     }
-    if (weather.wet > 0.35 && player.onRoad && player.contact && player.speed > 14 && Math.random() < 0.8) { const s = Math.random() < 0.5 ? -1 : 1; puff(player.x - fx * 2 + rx * s * 0.75, player.y + 0.35, player.z - fz * 2 + rz * s * 0.75, 0xc9d2da, 1.2 + player.speed * 0.035, 0.55); }
+    if (weather.wet > 0.35 && player.onRoad && player.contact && player.speed > 14 && Math.random() < 0.8) { const s = Math.random() < 0.5 ? -1 : 1; puff(player.x - fx * 2 + rx * s * 0.75, player.y + 0.35, player.z - fz * 2 + rz * s * 0.75, night > 0.5 ? 0x5a626c : 0xb9c2ca, 0.7 + player.speed * 0.022, 0.6, 0.22); }
     void tmpV;
   }
 
@@ -660,7 +661,7 @@ async function boot() {
       if (k >= 1) { p.s.visible = false; continue; }
       p.s.position.x += p.vx * rawDt; p.s.position.y += p.vy * rawDt; p.s.position.z += p.vz * rawDt;
       p.s.scale.setScalar(p.size * (0.6 + k * 2.2));
-      p.s.material.opacity = (1 - k) * 0.42;
+      p.s.material.opacity = (1 - k) * p.op * clamp((p.s.position.distanceTo(camera.position) - 1.5) / 5, 0, 1);
     }
     const W = traffic.wanted, playing = G.state === 'play', chase = playing && W.stars > 0;
     document.body.classList.toggle('cop', chase && !W.search && W.nearest < 70); 

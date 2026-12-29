@@ -1,8 +1,8 @@
 // 落日狂飙 — 早住村地图：江西泰和县澄江镇大塘村（早住）一带 5.4 × 5.4 公里
 // 道路、铁路、高压线来自 OpenStreetMap，地势来自 SRTM 高程；村子、水塘、稻田、红土坡的位置是对照卫星影像手工描的，房子本身是推想的
 import * as THREE from '../vendor/three.module.min.js';
-import { DEM, LINES, RAIL, POWER } from './taihe-data.js?v=cf9ec028';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=cf9ec028';
+import { DEM, LINES, RAIL, POWER } from './taihe-data.js?v=6de415b9';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=6de415b9';
 
 const HALF = 2700, N = makeNoise(20261230), BASE = 50; // 高程减 50 米当作 0
 const s = (px, py) => [(px - 650) * 4.154, (py - 650) * 4.626], S = (a) => a.map(([x, y]) => s(x, y));
@@ -52,6 +52,7 @@ const kindAt = (x, z) => { classMap(); return kinds.d[clamp((z + HALF) / 8 | 0, 
 const L = LINES, road = (name, kind, width, pts, o = {}) => ({ name, kind, width, pts, closed: false, spacing: 3, ...o });
 export const TAIHE = {
   id: 'taihe', name: '泰和 · 早住村', credit: '道路、铁路、高压线 © OpenStreetMap contributors (ODbL)；高程 NASA SRTM；村庄、水塘按卫星影像手工描画，房屋外观为推想。',
+  villages: VILLAGES,
   areas: [['大塘村 · 早住', ...s(590, 575)], ['南江村', ...s(588, 830)], ['黄泥巷', ...s(690, 860)], ['工业园', ...s(800, 1010)], ['红土工地', ...s(1165, 1200)], ['西南水库', ...s(110, 1010)], ['早住山', ...s(430, 250)]], half: HALF, seg: 540, sea: false, minRoad: -40, rawHeight, waterAt, hubIdx: 455, treeStep: 11.5,
   town: { x: 0, z: 1450, hw: 200, hh: 290, y: 0 }, desert: { x: 1240, z: 2160, r: 210 },
   // 顺序对应赛事和任务里的用途：0 高速 1 环线 2、3 村路 4 山路 5 起点路 6 工地路 7 山村路 8…

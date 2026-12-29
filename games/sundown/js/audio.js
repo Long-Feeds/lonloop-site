@@ -1,5 +1,5 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, EngineSim } from './engine.js?v=cf9ec028';
+import { ENGINES, EngineSim } from './engine.js?v=6de415b9';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {
@@ -55,6 +55,8 @@ export function createAudio() {
     const wg = ctx.createGain(); wg.gain.value = 0; wn.connect(wl); wl.connect(wg); wg.connect(master); wn.start();
     // 路噪：轮胎滚动的低频隆隆声，巡航时比发动机还明显
     const rn = noiseSrc(), rl = ctx.createBiquadFilter(), rg = ctx.createGain(); rl.type = 'lowpass'; rl.frequency.value = 180; rl.Q.value = 0.5; rg.gain.value = 0; rn.connect(rl); rl.connect(rg); rg.connect(master); rn.start();
+    // 雨声：一层沙沙的高频加一层闷的低频
+    const wn1 = noiseSrc(), wf1 = ctx.createBiquadFilter(), wf2 = ctx.createBiquadFilter(), wg1 = ctx.createGain(), wg2 = ctx.createGain(), wgo = ctx.createGain(); wf1.type = 'bandpass'; wf1.frequency.value = 5200; wf1.Q.value = 0.4; wf2.type = 'lowpass'; wf2.frequency.value = 420; wg1.gain.value = 0.5; wg2.gain.value = 0.9; wgo.gain.value = 0; wn1.connect(wf1); wn1.connect(wf2); wf1.connect(wg1); wf2.connect(wg2); wg1.connect(wgo); wg2.connect(wgo); wgo.connect(master); wn1.start();
     // 电机原声：压低、压闷的和声加一点气流感，不再有尖锐啸叫
     const eg = ctx.createGain(), el = ctx.createBiquadFilter(); eg.gain.value = 0; el.type = 'lowpass'; el.frequency.value = 500; el.Q.value = 0.4; el.connect(eg); eg.connect(master);
     const em = [[1, 'triangle', 0.5, -5], [1, 'triangle', 0.5, 6], [1.5, 'sine', 0.32, 0], [2.005, 'sine', 0.2, 0], [0.5, 'sine', 0.5, 0]].map(([k, type, v, det]) => { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = type; o.detune.value = det; q.gain.value = v; o.connect(q); q.connect(el); o.start(); return [o, k]; });
@@ -81,6 +83,7 @@ export function createAudio() {
         if (!pv && st.gear < gear && st.gear > 0 && th < 0.2 && open > 0.8) blip = 0.13; gear = pv ? 0 : st.gear; // 降挡补一脚油
         if (blip > 0) { blip -= dt; th = Math.max(th, 0.5); }
         post({ key: ice ? key : undefined, rpm, thr: th, open, on: ice ? on : 0 });
+        wgo.gain.setTargetAtTime(st.paused ? 0 : (st.rain || 0) * (st.inside ? 0.05 : 0.11), t, 0.4);
         cab.frequency.setTargetAtTime(st.inside && !pv ? 1500 : 18000, t, 0.1); rg.gain.setTargetAtTime(st.paused ? 0 : Math.min(0.34, spd * 0.0085) * (st.onRoad === false ? 1.7 : 1), t, 0.12); rl.frequency.setTargetAtTime(130 + spd * 3.2, t, 0.15);
         // 电机
         const w = 62 + spd * 2.7; for (const [o, k] of em) o.frequency.setTargetAtTime(w * k, t, 0.06); ab.frequency.setTargetAtTime(500 + spd * 14, t, 0.1);
@@ -128,6 +131,10 @@ export function createAudio() {
       case 'burst': noiseHit(0.12, 0.6, 1400); noiseHit(0.9, 0.12, 2600, 'highpass'); break;
       case 'radio': noiseHit(0.07, 0.1, 2400, 'bandpass'); tone(1250, 'square', 0.05, 0.025, 0.06); break;
       case 'shutter': noiseHit(0.05, 0.3, 4200, 'highpass'); setTimeout(() => noiseHit(0.06, 0.22, 3000, 'highpass'), 90); break;
+      case 'rewind': tone(300, 'sawtooth', 0.5, 0.05, 0, 1400); noiseHit(0.5, 0.12, 1800, 'bandpass'); break;
+      case 'thunder': noiseHit(2.6, 0.5 * v, 160); noiseHit(1.1, 0.25 * v, 420); setTimeout(() => noiseHit(2.2, 0.3 * v, 110), 350); break;
+      case 'hey': { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime, p = 170 + Math.random() * 130; o.type = 'sawtooth'; o.frequency.setValueAtTime(p, t); o.frequency.linearRampToValueAtTime(p * 1.35, t + 0.09); o.frequency.linearRampToValueAtTime(p * 0.9, t + 0.3); f.type = 'bandpass'; f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1300, t + 0.14); f.Q.value = 3; env(g, t, 0.03, 0.28, 0.22 * v); o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4); break; }
+      case 'flap': for (let i = 0; i < 7; i++) setTimeout(() => noiseHit(0.06, 0.09 * v, 900, 'bandpass'), i * 70 + Math.random() * 40); break;
       case 'tick': noiseHit(0.07, 0.16, 1500, 'bandpass'); break;
       case 'trap': tone(1800, 'sine', 0.08, 0.12); tone(2400, 'sine', 0.1, 0.1, 0.07); break;
     }

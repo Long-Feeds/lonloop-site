@@ -217,6 +217,7 @@ body.cop #copfx i:last-child{animation-delay:.48s}
 #hud:has(#race.show):has(#mirror.show) #arrow{display:none}
 #hud:has(#race.show) #mirror{top:calc(104px + var(--st))}
 #radio{position:absolute;left:50%;bottom:calc(26px + var(--sb));transform:translate(-50%,10px);display:flex;align-items:baseline;gap:10px;max-width:min(620px,48vw);padding:7px 16px;border-radius:8px;background:rgba(6,10,20,.72);font-size:14.5px;line-height:1.5;color:#e4ecff;opacity:0;transition:opacity .2s,transform .2s}
+@media (max-width:1180px){body:not(.touch) #radio{bottom:calc(150px + var(--sb))}}
 #radio.show{opacity:1;transform:translate(-50%,0)}
 #radio b{flex:none;font-size:11.5px;color:#7fb0ff;letter-spacing:.08em}
 #wanted.search #stars{animation:blink .7s infinite alternate}
@@ -280,3 +281,18 @@ body.touch #crime{top:calc(8px + var(--st));right:calc(252px + var(--sr));width:
 
 .panel .map-src{margin:6px 0 0;width:0;min-width:100%;line-height:1.35;font-size:10px;color:#a99bb5}.map-src:empty{display:none}
 @media (max-height:520px){.title-inner{gap:9px;padding-bottom:calc(18px + var(--sb))}.logo .l1{font-size:44px}.logo .l2{margin-top:4px}.maps button{padding:5px 12px 5px 5px}.maps img{width:72px;height:46px}}
+
+/* ---- 等级、倒带、约车、拍照 ---- */
+#lv{position:relative;overflow:hidden;padding-bottom:7px}#lv b{font-weight:800;color:#ffd9a0}#lv i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#ff8a3a,#ffd23a);transform-origin:0 50%}
+#btn-rw{touch-action:none;user-select:none;-webkit-user-select:none}#btn-rw.off{opacity:.45}
+#duel-tip{position:absolute;left:50%;bottom:calc(84px + var(--sb));transform:translateX(-50%);display:none;padding:7px 16px;border-radius:999px;background:rgba(255,63,125,.82);border:1px solid rgba(255,255,255,.35);color:#fff;font:600 14px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+#duel-tip.show{display:block}body.touch #duel-tip span{display:none}@media (max-width:900px){#btn-rw span{display:none}}#duel-tip kbd{margin-left:4px}body.touch #duel-tip kbd{display:none}
+#rw-fx{position:fixed;inset:0;pointer-events:none;display:none;z-index:6;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px),radial-gradient(circle,transparent 45%,rgba(20,60,140,.4))}
+#rw-fx span{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:26px;font-weight:900;letter-spacing:.2em;color:#fff;text-shadow:0 2px 14px #2b6cff}
+body.rewind #rw-fx{display:block}body.rewind #c{filter:saturate(.55) contrast(1.08)}
+#photo-ui{position:fixed;left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%);display:none;flex-flow:row wrap;justify-content:center;gap:8px 18px;align-items:center;width:max-content;padding:9px 16px;border-radius:16px;background:rgba(18,12,30,.74);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);z-index:7;max-width:96vw;color:#fff}
+body.photo #photo-ui{display:flex}body.photo #hud,body.photo #speedfx{display:none!important}
+.ph-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px}.ph-row label{display:flex;align-items:center;gap:7px}.ph-row input{width:118px;accent-color:#ff8a3a}.ph-row small{color:#cdbfd6;font-size:12px}
+#ph-looks button{padding:5px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:#fff;font:inherit;cursor:pointer}#ph-looks button.on{background:#ff8a3a;border-color:#ff8a3a;color:#22102e;font-weight:700}
+@media (max-width:1000px){.ph-row small{display:none}}
+@media (max-height:520px){#photo-ui{gap:5px 12px;padding:8px 12px}.ph-row small{display:none}.ph-row input{width:88px}#clock{display:none}#duel-tip{bottom:calc(20px + var(--sb))}}

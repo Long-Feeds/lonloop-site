@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=cf9ec028';
-import { createPolice } from './police.js?v=cf9ec028';
-import { clamp } from './noise.js?v=cf9ec028';
+import { buildFarCar, CARS } from './cars.js?v=6de415b9';
+import { createPolice } from './police.js?v=6de415b9';
+import { clamp } from './noise.js?v=6de415b9';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -91,10 +91,10 @@ export function createTraffic(scene, world, game, quality) {
   }
 
   for (let i = 0; i < N; i++) {
-    const m = CARS[STREET[i % STREET.length]];
-    const mesh = buildFarCar(m, m.paints[(R() * m.paints.length) | 0][1], { lod: 1, quality: 'low' });
+    const key = STREET[i % STREET.length], m = CARS[key], paint = m.paints[(R() * m.paints.length) | 0][1];
+    const mesh = buildFarCar(m, paint, { lod: 1, quality: 'low' });
     scene.add(mesh);
-    const c = { mesh, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i, W: m.W, L: m.L };
+    const c = { mesh, key, color: paint, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, spin: 0, t: 0, id: i, W: m.W, L: m.L };
     cars.push(c);
   }
 

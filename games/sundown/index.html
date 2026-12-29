@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=67397c32" />
+<link rel="stylesheet" href="./style.css?v=16c7325f" />
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -46,10 +46,12 @@
 <div id="hud">
   <div class="hud-tl">
     <div class="pill"><span class="coin">●</span><span id="credits">0</span></div>
+    <div class="pill dim" id="lv"></div>
     <div class="pill dim" id="clock">17:00</div>
     <div class="pill dim" id="place"></div>
   </div>
   <div class="hud-tr">
+    <button class="icon-btn off" id="btn-rw" type="button" aria-label="按住倒带">◀◀<span> 倒带</span></button>
     <button class="icon-btn" id="btn-box" type="button" aria-label="切换 D 挡 / S 挡">D 挡</button>
     <button class="icon-btn" id="btn-view" type="button" aria-label="切换视角">视角</button>
     <button class="icon-btn" id="btn-map" type="button" aria-label="地图">地图</button>
@@ -75,6 +77,7 @@
   <canvas id="minimap"></canvas>
   <canvas id="isle"></canvas>
   <canvas id="speedo"></canvas>
+  <button id="duel-tip" type="button"><span>按喇叭</span>约 <b></b> 跑一把 <kbd>H</kbd></button>
   <div id="prompt"><span id="prompt-txt"></span><button id="btn-enter" class="btn primary sm" type="button">开始 <kbd>Enter</kbd></button></div>
   <div id="touch">
     <div class="t-left"><div class="tb" data-t="left">◀</div><div class="tb" data-t="right">▶</div></div>
@@ -85,6 +88,13 @@
       <div class="tb gas" data-t="gas">油门</div>
     </div>
   </div>
+</div>
+
+<div id="rw-fx"><span>◀◀ 倒带</span></div>
+<div id="photo-ui">
+  <div class="ph-row" id="ph-looks"></div>
+  <div class="ph-row"><label>焦段<input id="ph-fov" type="range" min="12" max="85" step="1" /></label><label>时段<input id="ph-tod" type="range" min="0.2" max="0.98" step="0.004" /></label><label>倾斜<input id="ph-roll" type="range" min="-0.5" max="0.5" step="0.01" /></label></div>
+  <div class="ph-row"><button class="btn primary sm" id="ph-save" type="button">保存照片</button><button class="btn ghost sm" id="ph-exit" type="button">退出</button><small>拖动转镜头，滚轮或双指拉远近，WASD 平移，Q E 升降</small></div>
 </div>
 
 <!-- ============ modals ============ -->
@@ -101,6 +111,8 @@
       <button class="btn ghost" data-act="help" type="button">玩法说明</button>
       <button class="btn ghost" data-act="feel" type="button" id="btn-feel">手感：真实</button>
       <button class="btn ghost" data-act="time" type="button" id="btn-time">时段：白天</button>
+      <button class="btn ghost" data-act="weather" type="button" id="btn-wx">天气：多变</button>
+      <button class="btn ghost" data-act="photo" type="button">拍照模式</button>
       <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
       <button class="btn ghost" data-act="quit-event" type="button" id="btn-quit-event">退出当前赛事</button>
       <button class="btn ghost" data-act="title" type="button">回到标题</button>
@@ -133,7 +145,7 @@
     <button class="close" type="button" aria-label="关闭">✕</button>
     <h2><span id="mapm-name">鸣沙岛</span> <small>边开边看，箭头就是你 · 点赛事图标直接前往</small></h2>
     <div class="map-box"><canvas id="bigmap"></canvas><button id="btn-follow" class="btn ghost sm" type="button">看全图</button></div>
-    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span><span><i style="background:#ff3344"></i>警车</span></div><p class="map-src" id="mapm-src"></p>
+    <div class="legend"><span><i style="background:#fff"></i>你</span><span><i style="background:#ff8a3a"></i>赛事</span><span><i style="background:#3ad7ff"></i>测速区</span><span><i style="background:#ffc21a"></i>危险标志</span><span><i style="background:#b57bff"></i>漂移区</span><span><i style="background:#ff6fb0"></i>奖励牌</span><span><i style="background:#ff3344"></i>警车</span></div><p class="map-src" id="mapm-src"></p>
   </div>
 </section>
 
@@ -155,6 +167,10 @@
     <p><b>两张地图</b>：<b>鸣沙岛</b>是虚构的海岛；<b>泰和 · 早住村</b>照着江西吉安泰和县澄江镇的真实道路和地势做，105 国道、X800、泉南高速和村里的水泥路都能开。标题页或暂停菜单里换，成绩分开记。</p>
     <p>鸣沙岛上正在办<b>落日嘉年华</b>。你可以在岛上自由开，也可以开进彩色光柱参加比赛：海岸公路赛、港湾镇环道赛、雪松岭山道赛、盐滩越野赛，还有坚持 60 秒的五星追捕「警网突围」。</p>
     <p><b>技巧连击</b>：漂移、和车流擦身而过（险过）、飞坡、高速狂飙、撞飞路边护栏、逆行，都会累积技巧分，连续做技巧倍率会涨。停手 3.5 秒自动入账换成金币；中途撞车，这一串就没了。</p>
+    <p><b>倒带</b>：开坏了就按住<b>退格键</b>或右上角「倒带」，最多退回十来秒，比赛和任务的进度一起退；被通缉时不能用。</p>
+    <p><b>路上约车</b>：和前面的车靠近、同方向时按 <b>H</b>，就能当场约一把，往前跑一公里多。</p>
+    <p><b>等级</b>：技巧、任务、比赛都涨经验。每张地图藏着 25 块粉色<b>奖励牌</b>，开过去撞碎；每条路第一次开上去也算发现。小地图上靠近时会显示粉色方块。</p>
+    <p><b>拍照</b>：按 <b>F</b> 定住画面，自由摆镜头，调焦段、时段和滤镜，存成图片。<b>天气</b>：按 Y 切换晴、雨或自己变，下雨路滑，刹车距离会变长。</p>
     <p><b>街头挑战</b>：穿过蓝色<b>测速区</b>龙门、冲上黄黑条纹的<b>危险标志</b>坡道、在紫色立柱之间的<b>漂移区</b>刷分，都有星级记录。</p>
     <p><b>警察</b>：撞别人的车、把车撞翻、撞倒路灯都会攒<b>罪证</b>，警察看见了翻倍；攒满 100% 警察才出动，屏幕右上会写明为什么抓你，老实开一阵子罪证会慢慢消掉。在巡逻警车旁边开到 160 km/h 以上、直接撞警车，来得最快。二星起警车会从侧后方顶你的车尾；三星起有重型拦截车和路障，缺口处可能铺了阻胎钉；四星起有直升机。跑出他们的视线、躲过搜索圈就算甩掉。<b>停下来被围住就会被捕，这一局结束</b>，要重新开始。</p>
     <p><b>车库</b>：所有车都能直接开，不用买。<b>换颜色</b>：车库左侧或暂停菜单里点色块，也能自己调色；开车时按 V 直接换下一个颜色。</p>
@@ -165,7 +181,7 @@
     <p><b>时段</b>：默认白天，按 T 或在暂停菜单里换成清晨、黄昏、夜晚，也可以让昼夜自己走。<b>树、路灯、护栏</b>够快就能撞飞。</p>
     <p><b>手感</b>：默认是<b>真实</b>，加速、极速、刹车距离和过弯极限按实车水平调，前驱、后驱、四驱各有脾气；想更轻松，在暂停菜单切到<b>爽快</b>。</p>
     <div class="help-cols">
-      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
+      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭 / 约车 · 退格 倒带 · F 拍照 · Y 天气</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
       <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「暂停」</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
     </div>
     <p class="fine">非官方粉丝作品：小米、比亚迪仰望、极氪、领克、蔚来、坦克、五菱、保时捷、兰博基尼、法拉利、迈凯伦、奥迪的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。早住村地图的道路、铁路、高压线数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL），高程来自 NASA SRTM；村庄、水塘位置按卫星影像手工描画，房屋外观是推想的。</p>
@@ -181,6 +197,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=cf9ec028"></script>
+<script type="module" src="./js/main.js?v=6de415b9"></script>
 </body>
 </html>

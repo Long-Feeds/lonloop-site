@@ -21,3 +21,10 @@
 - `js/taihe-data.js` 由 `python3 taihe.py osm.json dem.json ../../games/sundown/js/taihe-data.js` 生成：Overpass 的道路、铁路、高压线（ODbL，页面里要留署名）加 SRTM 高程。
 - 村子、水塘、稻田、红土坡在 `taihe.js` 顶部，坐标是 1300 像素见方的影像像素，`s(px, py)` 换算成米（x 每像素 4.154，z 每像素 4.626）。
 - 树、草、地面在 `js/nature.js`；泛光和调色在 `js/post.js`（低画质不用，`?nopost` 可关）。
+
+## 玩法与天气模块（games/sundown/js）
+
+- `play.js`：等级经验、发现道路、奖励牌（位置由种子随机，改生成条件会让老存档的编号对不上）、倒带、街头约车。
+- `weather.js`：雨丝、水花、湿路面。水洼直接写在路面材质的着色器里，`world.grip` 控制抓地。
+- `life.js`：村民、水牛、白鹭和海鸥，都是实例化绘制。`photo.js`：拍照模式。
+- 测试用网址参数：`?wx=rain|clear|auto`、`?autoplay&speed=4`、`?map=taihe|isle`。

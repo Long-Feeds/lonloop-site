@@ -86,7 +86,7 @@ export const CARS = {
     sim: { pw: 330, a0: 12.6, mu: 1.34, wf: 0.42, drv: 0, br: 14, hcg: 0.41, df: 0.0006, cd: 0.00026, soft: 0.5, gears: [22, 34, 47, 61, 76, 94], shift: 0.05 },
     desc: '碳纤维座舱、双涡轮 V8、只有后轮驱动。车轻，转向最灵。', info: '750 马力 · 0-100 km/h 2.8 秒 · 极速 332 km/h',
     paints: [['木瓜橙', 0xff7a00], ['伏安蓝', 0x1a57d6], ['硅石白', 0xeff1f2], ['玛瑙黑', 0x0b0c0f], ['火山黄', 0xe9c400], ['风暴灰', 0x5d6268]],
-    L: 4.57, W: 2.0, wheelR: 0.35, wheelX: 1.335, track: 0.85, ride: 0,
+    L: 4.57, W: 1.98, wheelR: 0.337, wheelX: 1.335, track: 0.83, ride: 0,
   },
   revuelto: {
     key: 'revuelto', model: 'revuelto', real: true, name: '兰博基尼 Revuelto', en: 'LAMBORGHINI REVUELTO', type: 'V12 旗舰超跑 · 混动四驱', color: 0xe8590c, plate: 'V12',
@@ -94,7 +94,7 @@ export const CARS = {
     sim: { pw: 372, a0: 14.6, mu: 1.33, wf: 0.44, drv: 0.25, br: 13.8, hcg: 0.41, df: 0.0005, cd: 0.00025, soft: 0.5, gears: [22, 35, 49, 64, 81, 100], shift: 0.05 },
     desc: '6.5 升自吸 V12 加三台电机，剪刀门、六边形排气口，声音是全场最炸的。', info: '1015 马力 · 0-100 km/h 2.5 秒 · 极速超过 350 km/h',
     paints: [['日冕橙', 0xe8590c], ['蝰蛇绿', 0x5fb818], ['日光黄', 0xf2c500], ['宇宙黑', 0x0a0b0e], ['极地白', 0xf0f1f1], ['天空蓝', 0x1c9ed8]],
-    L: 4.947, W: 2.033, wheelR: 0.36, wheelX: 1.39, track: 0.86, ride: 0,
+    L: 4.947, W: 2.033, wheelR: 0.36, wheelX: 1.39, track: 0.834, ride: 0,
   },
   sf90: {
     key: 'sf90', model: 'sf90', real: true, name: '法拉利 SF90 Stradale', en: 'FERRARI SF90 STRADALE', type: 'V8 混动超跑 · 四驱', color: 0xc4080f, plate: 'SF90',
@@ -102,15 +102,15 @@ export const CARS = {
     sim: { pw: 375, a0: 14.6, mu: 1.33, wf: 0.45, drv: 0.25, br: 13.9, hcg: 0.41, df: 0.00045, cd: 0.00027, soft: 0.5, gears: [21, 33, 46, 60, 76, 96], shift: 0.05 },
     desc: '双涡轮 V8 加三台电机，出弯就能全油门。', info: '1000 马力 · 0-100 km/h 2.5 秒 · 极速 340 km/h',
     paints: [['赛道红', 0xc4080f], ['摩德纳黄', 0xf5c400], ['赛车银', 0xa7abb0], ['代托纳黑', 0x0b0c0f], ['阿沃斯白', 0xeff1f1], ['法兰西蓝', 0x12397f]],
-    L: 4.71, W: 1.972, wheelR: 0.355, wheelX: 1.325, track: 0.84, ride: 0,
+    L: 4.71, W: 1.972, wheelR: 0.345, wheelX: 1.325, track: 0.82, ride: 0,
   },
   lynk07gt: {
-    key: 'lynk07gt', model: 'lynk07gt', real: true, name: '领克 07 GT', en: 'LYNK & CO 07 GT', type: '旅行车 · 插混四驱', color: 0x4b6f5c, plate: '07 GT',
+    key: 'lynk07gt', model: 'lynk07gt', real: true, name: '领克 07 GT', en: 'LYNK & CO 07 GT', type: '旅行车 · 插混四驱', color: 0xd9b06a, plate: '07 GT',
     top: 62, accel: 13, grip: 10, turn: 1.95, drift: 1.05, offroad: 0.6, mass: 1.3,
     sim: { pw: 168, a0: 8.4, mu: 1.04, wf: 0.52, drv: 0.6, br: 11.2, hcg: 0.5, soft: 1, gears: [13.5, 22.5, 32.5, 44, 57, 66], shift: 0.12 },
     desc: '领克第一台旅行车，插混四驱，装得下全家的行李，也跑得动山路。', info: '四驱版约 530 马力 · 百公里加速 4 秒级 · 轴距 2843 mm',
-    paints: [['山野绿', 0x4b6f5c], ['晨曦白', 0xeff1f2], ['曜黑', 0x0b0c0f], ['水泥灰', 0x8d9296], ['落日橙', 0xd2571f], ['湖水蓝', 0x3a6f94]],
-    L: 4.846, W: 1.9, wheelR: 0.35, wheelX: 1.4215, track: 0.82, ride: 0,
+    paints: [['纳米比亚黄', 0xd9b06a], ['帕米尔蓝', 0x2fa3d6], ['哑光勃朗灰', 0x55575b], ['帕尔马紫', 0x43364f], ['极光银', 0xa9adb3], ['拂晓白', 0xeff1f2], ['维克黑', 0x0b0c0f]],
+    L: 4.846, W: 1.9, wheelR: 0.347, wheelX: 1.4215, track: 0.822, ride: 0,
   },
   et5t: {
     key: 'et5t', model: 'et5t', real: true, ev: true, name: '蔚来 ET5T', en: 'NIO ET5 TOURING', type: '纯电旅行车', color: 0x5f86a6, plate: 'ET5T',
@@ -126,7 +126,7 @@ export const CARS = {
     sim: { pw: 205, a0: 11, mu: 1.14, wf: 0.55, drv: 0.4, br: 12.2, hcg: 0.52, soft: 0.8, gears: [17, 27, 38, 51, 66, 86], shift: 0.09 },
     desc: '宽体旅行车，双涡轮 V8 加四驱，能装一车行李跑赢大多数跑车。', info: '630 马力 · 0-100 km/h 3.4 秒 · 极速最高 305 km/h',
     paints: [['纳多灰', 0x7b8084], ['探戈红', 0x9b0f18], ['神话黑', 0x0a0b0e], ['冰川白', 0xeff1f2], ['阿斯卡里蓝', 0x1f3f8a], ['深林绿', 0x23443a]],
-    L: 4.996, W: 1.951, wheelR: 0.368, wheelX: 1.4655, track: 0.84, ride: 0,
+    L: 4.996, W: 1.951, wheelR: 0.365, wheelX: 1.4655, track: 0.817, ride: 0,
   },
 };
 // 警车：虚构涂装，不对应任何真实机构

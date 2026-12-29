@@ -2,7 +2,7 @@
 import * as THREE from '/games/sundown/vendor/three.module.min.js';
 import {CARS,POLICE,POLICE_SUV,buildCar} from '/games/sundown/js/cars.js';
 const q=new URLSearchParams(location.search),key=q.get('car'),W=+(q.get('w')||800),H=+(q.get('h')||500),cols=+(q.get('cols')||2);
-const VIEWS={fl:[-5.2,1.5,6.2,23],th:[-6.4,1.7,5.2,17.5],fr:[4.6,1.35,6.6,20],side:[-11,1.2,0,18],sider:[11,1.2,0,17],front:[0,1.3,9,15],rear:[0,1.5,-9,15],rl:[-4.4,1.55,-6.6,20],rr:[5.4,1.7,-6,23],top:[0.01,14,0,21],rq:[3.6,1.7,-7.2,20],nose:[-2.2,1.0,4.6,26],tail:[2.4,1.2,-4.6,28],wheel:[-3.2,.6,1.9,22],wheelr:[-3.2,.6,-1.2,22]};
+const VIEWS={fl:[-5.2,1.5,6.2,23],th:[-6.4,1.7,5.2,17.5],fr:[4.6,1.35,6.6,20],side:[-11,1.2,0,18],sider:[11,1.2,0,17],front:[0,1.3,9,15],rear:[0,1.5,-9,15],rl:[-4.4,1.55,-6.6,20],rr:[5.4,1.7,-6,23],top:[0.01,14,0,21],rq:[3.6,1.7,-7.2,20],gt2:[4.4,1.9,-6.2,21],gt1:[3.6,1.5,6.2,21],hood:[.5,2.3,5.2,8],tl:[-.6,1.25,-6,14],cab:[-4.2,1.9,3.2,16],nose:[-2.2,1.0,4.6,26],tail:[2.4,1.2,-4.6,28],wheel:[-3.2,.6,1.9,22],wheelr:[-3.2,.6,-1.2,22]};
 const vs=(q.get('v')||'fl,side,front,rr').split(','),rows=Math.ceil(vs.length/cols);
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(W*cols,H*rows);document.body.append(r.domElement);
 r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -16,7 +16,7 @@ const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMate
 const spec={...CARS,police:POLICE,policesuv:POLICE_SUV}[key];const car=buildCar(spec,q.get('color')?parseInt(q.get('color'),16):undefined,{lod:+(q.get('lod')||0),quality:q.get('q')||'high',blob:false});await car.userData.loading;car.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});s.add(car);
 if(q.get('lights')){car.userData.tailMat.emissiveIntensity=2.5;car.userData.headMat.emissiveIntensity=3}
 if(q.get('steer'))car.userData.wheels.slice(0,2).forEach(w=>w.steer.rotation.y=+q.get('steer'));
-r.setScissorTest(true);vs.forEach((v,i)=>{const [x,y,z,f]=VIEWS[v];const c=new THREE.PerspectiveCamera(f,W/H,.1,100);c.position.set(x,y,z);const t=v=='nose'?[-.45,.5,2.1]:v=='tail'?[.4,.65,-2.2]:v=='wheel'?[-.9,.45,1.5]:v=='wheelr'?[-.9,.45,-1.5]:[0,.62,0];c.lookAt(...t);if(v=='top'){c.up.set(1,0,0);c.lookAt(0,0,0)}
+r.setScissorTest(true);vs.forEach((v,i)=>{const [x,y,z,f]=VIEWS[v];const c=new THREE.PerspectiveCamera(f,W/H,.1,100);c.position.set(x,y,z);const t=v=="hood"?[0,.8,2.1]:v=="tl"?[0,.85,-2.4]:v=="cab"?[0,1.05,.2]:v=="nose"?[-.45,.5,2.1]:v=='tail'?[.4,.65,-2.2]:v=='wheel'?[-.9,.45,1.5]:v=='wheelr'?[-.9,.45,-1.5]:[0,.62,0];c.lookAt(...t);if(v=='top'){c.up.set(1,0,0);c.lookAt(0,0,0)}
 const X=(i%cols)*W,Y=(rows-1-(i/cols|0))*H;r.setViewport(X,Y,W,H);r.setScissor(X,Y,W,H);r.render(s,c)});
 window.DONE=r.info.render;console.log('tris',r.info.render.triangles,'calls',r.info.render.calls);
 </script>

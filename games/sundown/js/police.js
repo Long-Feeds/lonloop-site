@@ -1,9 +1,9 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildCar, POLICE, POLICE_SUV } from './cars.js?v=5a6dbae1';
-import { Vehicle } from './physics.js?v=5a6dbae1';
-import { carContact } from './traffic.js?v=5a6dbae1';
-import { clamp, wrapAngle } from './noise.js?v=5a6dbae1';
+import { buildCar, POLICE, POLICE_SUV } from './cars.js?v=2d587466';
+import { Vehicle } from './physics.js?v=2d587466';
+import { carContact } from './traffic.js?v=2d587466';
+import { clamp, wrapAngle } from './noise.js?v=2d587466';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）
@@ -245,7 +245,7 @@ export function createPolice(scene, world, game, quality, T) {
     if (u.stuckT > 0.9) { u.revT = 1; u.stuckT = 0; }
     if (u.revT > 0) { u.revT -= dt; inp.throttle = 0; inp.brake = 1; inp.handbrake = false; inp.steer = -Math.sign(inp.steer || 1); }
     u.strikeCd -= dt; if (u.byP > 0) u.byP -= dt;
-    v.topMul = (CAP[W.stars] || 60) * 1.06 / v.spec.top; v.accMul = d > 40 ? 1.45 : 1.15;
+    v.topMul = (CAP[W.stars] || 60) * 1.06 / v.spec.top; v.accMul = (d > 40 ? 1.45 : 1.15) * (P.sim ? 0.74 : 1);
     v.update(dt, inp);
     if (v.vy > 5) v.vy = 5; // 陡坡会把车弹上天，压住
   }
@@ -261,7 +261,7 @@ export function createPolice(scene, world, game, quality, T) {
     const fx = Math.sin(P.heading), fz = Math.cos(P.heading), lon = -(ct.nx * fx + ct.nz * fz), lat = -(ct.nx * -fz + ct.nz * fx), rel = u.lon ?? 0;
     if (imp > 1.2 && u.mode === 'chase') {
       // 侧面顶后轮会把车尾推开，车身打转 —— PIT
-      if (Math.abs(lat) > 0.55) { const k = clamp(rel / 2.2, -1, 1) || 0.2, amp = clamp(imp * 0.16 * u.spec.mass, 0.2, u.strikeT > 0 ? 2.3 : 1.2); P.yawRate += Math.sign(lat) * k * amp; if (k < -0.3 && amp > 0.9 && P.speed > 12) { P.drifting = true; if (u.strikeT > 0) { u.strikeT = 0; u.strikeCd = 4; game.onPit(); } } }
+      if (Math.abs(lat) > 0.55) { const k = clamp(rel / 2.2, -1, 1) || 0.2, amp = (P.sim ? 0.62 : 1) * clamp(imp * 0.16 * u.spec.mass, 0.2, u.strikeT > 0 ? 2.3 : 1.2); P.yawRate += Math.sign(lat) * k * amp; if (k < -0.3 && amp > 0.9 && P.speed > 12) { P.drifting = true; if (u.strikeT > 0) { u.strikeT = 0; u.strikeCd = 4; game.onPit(); } } }
       void lon;
     }
     if (imp > 3) game.sparks((P.x + v.x) / 2, P.y + 0.6, (P.z + v.z) / 2, Math.min(26, 6 + imp | 0), P.vx, P.vz);
@@ -453,8 +453,8 @@ export function createPolice(scene, world, game, quality, T) {
         const need = 5 + W.stars * 1.5; W.evadeFrac = clamp(W.evade / need, 0, 1); if (W.noEscape) W.evade = Math.min(W.evade, need * 0.9);
         if (W.evade >= need) { const s = W.stars, sum = { wrecks: W.wrecks, blocks: W.blocks, time: W.time }; api.clearAll(px, pz); game.onEscape(s, sum); }
         if (nearest < 8.5 && P.speed < 3.2) W.bust += dt; else W.bust = Math.max(0, W.bust - dt * 1.2);
-        W.bustFrac = clamp(W.bust / 2.4, 0, 1); if (W.bust > 0.6) say('bust', '熄火！双手放在方向盘上！', 6, true);
-        if (W.bust >= 2.4) { api.clearAll(px, pz); game.onBusted(); }
+        const hold = P.sim ? 4 : 2.4; W.bustFrac = clamp(W.bust / hold, 0, 1); if (W.bust > 0.6) say('bust', '熄火！双手放在方向盘上！', 6, true);
+        if (W.bust >= hold) { api.clearAll(px, pz); game.onBusted(); }
       } else { W.evadeFrac = W.bustFrac = 0; W.search = false; }
       // ---- 无线电出队 ----
       if ((radio.t -= dt) <= 0 && radio.q.length) { radio.t = 3.6; game.onRadio(radio.q.shift()); }

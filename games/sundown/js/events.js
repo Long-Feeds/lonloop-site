@@ -1,9 +1,9 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=5a6dbae1';
-import { carContact } from './traffic.js?v=5a6dbae1';
-import { splinePoints, DESERT, TOWN } from './world.js?v=5a6dbae1';
-import { clamp, wrapAngle } from './noise.js?v=5a6dbae1';
+import { CARS, buildCar } from './cars.js?v=2d587466';
+import { carContact } from './traffic.js?v=2d587466';
+import { splinePoints, DESERT, TOWN } from './world.js?v=2d587466';
+import { clamp, wrapAngle } from './noise.js?v=2d587466';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开皮卡
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
@@ -37,7 +37,7 @@ function makeRoute(pts, closed, laps, latA) {
     const j = (i + 1) % n, ds = 3;
     spd[i] = Math.min(spd[i], Math.sqrt(spd[j] * spd[j] + 2 * 13 * ds));
   }
-  return { pts, cum, dx, dz, len, closed, laps, spd, n };
+  return { pts, cum, dx, dz, len, closed, laps, spd, n, latA };
 }
 function roadSlice(road, start, dir, meters) {
   const pts = [];
@@ -353,14 +353,15 @@ export function createEvents(scene, world, game) {
         if (r.finished != null) { r.v *= Math.exp(-dt * 0.8); r.d += r.v * dt; this.placeRacer(r); continue; }
         const o = routeAt(A.route, r.d, 0, this._o);
         const look = routeAt(A.route, r.d + 25, 0, {});
-        let target = Math.min(A.route.spd[o.i], A.route.spd[look.i] * 1.08) * r.skill;
+        const real = player.sim, S = CARS[r.car].sim;
+        let target = Math.min(A.route.spd[o.i], A.route.spd[look.i] * 1.08) * r.skill * (real && S ? Math.sqrt(S.mu * 7.7 / A.route.latA) : 1); // 真实手感下对手也按实车水平过弯
         const cap = r.top * (A.def.offroad ? 0.62 + 0.38 * CARS[r.car].offroad : 1) * 0.96;
         target = Math.min(target, cap);
         const gap = r.d - A.pd;
         const rubber = gap > 0 ? clamp(1 - (gap - 20) / 300, 0.78, 1) : clamp(1 + (-gap - 60) / 400, 1, 1.15);
         target *= rubber;
         if (r.slow > 0) { r.slow -= dt; target *= 0.7; }
-        r.v += clamp(target - r.v, -15 * dt, (r.accel * 0.75) * dt);
+        r.v += clamp(target - r.v, (real ? -11 : -15) * dt, (real && S ? Math.min(S.a0, S.pw / Math.max(r.v, 1)) * 0.85 : r.accel * 0.75) * dt);
         r.d += r.v * dt;
         // lateral wander toward racing offset
         r.off += clamp(Math.sin(A.t * 0.3 + r.skill * 10) * 2.5 - r.off, -1, 1) * dt * 0.5;

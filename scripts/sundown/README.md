@@ -6,3 +6,9 @@
 - 重建：`uv run --with numpy,scipy,scikit-image,meshoptimizer python cars.py ../../games/sundown/models su7,ultra`
 - 预览：仓库根目录起静态服务（8931 端口）后 `node shot.mjs out.jpg "car=su7&v=fl,side,front,rr"`；车库缩略图用 `v=th&w=480&h=220&cols=1&thumb=1` 导出 png 再转 webp。
 - 改完 js / css / models 后必须跑 `python3 scripts/sundown/stamp.py`，给引用打版本号。
+
+## 车标、内饰与贴花
+
+- `cars.py` 的 `badge()` / `word()` / `quad()` 只切出贴合车身的网格（`decal_<id>`），投影矩形写进 `meta.decals`；图案由网页端 `js/badges.js` 用画布画，改字样不用重建模型。
+- `interior()` 生成座椅、仪表台、方向盘和车手；`L_` 开头的部件不镜像（左舵在 +x 一侧）。
+- 简模（`.lod.bin`）不带贴花和内饰。

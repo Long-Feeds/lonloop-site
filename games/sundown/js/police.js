@@ -354,11 +354,11 @@ export function createPolice(scene, world, game, quality, T) {
       units.forEach((u, i) => { if (i < nPatrol) startPatrol(u, px, pz); else idle(u); });
     },
     addStar(reason) {
-      if (!W.enabled) return;
-      const now = performance.now(); if (now - W.lastHit < 6000 && W.stars > 0) return; W.lastHit = now;
+      if (!W.enabled) return false;
+      const now = performance.now(); if (now - W.lastHit < 6000 && W.stars > 0) return false; W.lastHit = now;
       const before = W.stars; W.stars = Math.min(5, W.stars + 1);
       if (W.stars !== before) { if (!before) { W.wrecks = W.blocks = W.time = 0; W.seen = true; W.lastX = game.player.x; W.lastZ = game.player.z; } game.onWanted(W.stars, reason); api.announce(reason); }
-      W.evade = 0; W.unseenT = 0; W.search = false;
+      W.evade = 0; W.unseenT = 0; W.search = false; return true;
     },
     announce(reason) {
       const P = game.player, car = P.spec.name;
@@ -395,7 +395,7 @@ export function createPolice(scene, world, game, quality, T) {
           roadPoint(c.road, c.u, c.lane, tmp); c.x = tmp.x; c.z = tmp.z; c.y = tmp.y; c.h = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir);
           u.mesh.position.set(c.x, c.y + 0.045, c.z); u.mesh.rotation.set(0, c.h, 0); u.spin = (u.spin || 0) + c.speed * dt / 0.34; for (const w of u.mesh.userData.wheels) w.spin.rotation.x = u.spin;
           const d = Math.hypot(c.x - px, c.z - pz);
-          if (W.enabled && d < 75 && P.speed > 44 && W.stars === 0) api.addStar('speed');
+          if (W.enabled && d < 75 && P.speed > 44 && W.stars === 0) game.crime('speed', 45 * dt);
           if (d < 7 && carContact(P, c.x, c.z, c.h, ct)) { P.x += ct.nx * ct.pen; P.z += ct.nz * ct.pen; const vn = P.vx * ct.nx + P.vz * ct.nz; if (vn < 0) { P.vx -= 1.3 * vn * ct.nx; P.vz -= 1.3 * vn * ct.nz; } if (W.enabled) api.addStar('ram'); game.onCarHit(Math.abs(vn), 'police'); }
           u.lights = false;
         } else if ((u.mode === 'chase' || u.mode === 'wreck') && u.veh) {
@@ -407,7 +407,7 @@ export function createPolice(scene, world, game, quality, T) {
             if (d < nearest) { nearest = d; near = u; }
             if (v.inWater > 1.5 || d > (W.search ? 420 : 300)) { u.farT = (u.farT || 0) + dt; if (u.farT > 1.2 && !inView(v.x, v.z)) { u.farT = 0; if (W.search && d > 420) idle(u); else if (!W.search && W.unseenT < 0.3) { placeUnit(u, P, false); v.place(u.x, u.z, u.h, u.v0); } } } else u.farT = 0;
             // 撞开挡路的民车
-            for (const c of cars) { if (Math.abs(c.x - v.x) > 5 || Math.abs(c.z - v.z) > 5 || !carContact(v, c.x, c.z, c.h, ct)) continue; const vn = (v.vx - c.vx) * ct.nx + (v.vz - c.vz) * ct.nz; v.x += ct.nx * ct.pen * 0.5; v.z += ct.nz * ct.pen * 0.5; c.x -= ct.nx * ct.pen * 0.5; c.z -= ct.nz * ct.pen * 0.5; if (vn < 0) { const j = -1.2 * vn / (1 / u.spec.mass + 1); v.vx += j / u.spec.mass * ct.nx; v.vz += j / u.spec.mass * ct.nz; c.vx -= j * ct.nx; c.vz -= j * ct.nz; if (c.state !== 'knocked') { c.state = 'knocked'; c.t = 0; } c.spin = (R() - 0.5) * 4; if (-vn > 14) damage(u, (-vn - 12) * 2, false); } }
+            for (const c of cars) { if (Math.abs(c.x - v.x) > 5 || Math.abs(c.z - v.z) > 5 || !carContact(v, c.x, c.z, c.h, ct)) continue; const vn = (v.vx - c.vx) * ct.nx + (v.vz - c.vz) * ct.nz; v.x += ct.nx * ct.pen * 0.5; v.z += ct.nz * ct.pen * 0.5; c.x -= ct.nx * ct.pen * 0.5; c.z -= ct.nz * ct.pen * 0.5; if (vn < 0) { const j = -1.2 * vn / (1 / u.spec.mass + 1); v.vx += j / u.spec.mass * ct.nx; v.vz += j / u.spec.mass * ct.nz; c.vx -= j * ct.nx; c.vz -= j * ct.nz; if (c.state === 'drive') { c.state = 'knocked'; c.t = 0; } c.spin = (R() - 0.5) * 4; if (-vn > 14) damage(u, (-vn - 12) * 2, false); } }
             for (const o of units) if (o !== u && o.veh && Math.abs(o.veh.x - v.x) < 5 && Math.abs(o.veh.z - v.z) < 5 && carContact(v, o.veh.x, o.veh.z, o.veh.heading, ct)) { const w = o.veh, vn = (v.vx - w.vx) * ct.nx + (v.vz - w.vz) * ct.nz; v.x += ct.nx * ct.pen * 0.5; v.z += ct.nz * ct.pen * 0.5; w.x -= ct.nx * ct.pen * 0.5; w.z -= ct.nz * ct.pen * 0.5; if (vn < 0) { const j = -0.6 * vn; v.vx += j * ct.nx; v.vz += j * ct.nz; w.vx -= j * ct.nx; w.vz -= j * ct.nz; if (-vn > 16) damage(u, (-vn - 14) * 3, false); } }
             u.lights = u.mode === 'chase';
           } else {

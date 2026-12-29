@@ -12,7 +12,7 @@ import { createSkills } from './skills.js?v=fbac7599';
 import { createHUD, fmtTime } from './hud.js?v=fbac7599';
 import { createCamera, VIEWS } from './camera.js';
 import { MATCH } from './engine.js?v=fbac7599';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo } from './garage.js?v=fbac7599';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=fbac7599';
 import { loadModel } from './carmodel.js?v=fbac7599';
 import { clamp, wrapAngle } from './noise.js?v=fbac7599';
 
@@ -29,7 +29,7 @@ if (params.has('nohud')) document.body.classList.add('nohud');
 
 // ---------- save ----------
 const SAVE_KEY = 'sundown-save-v1';
-const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, mis: {}, view: 'near', time: 'day', music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
+const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, mis: {}, view: 'near', time: 'day', box: 'D', music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) { /* private mode */ } };
 // 所有车都直接能开；第一次进来（或还停在旧的默认车上）先开领克 03+
 if (!save.garageV) { save.garageV = 2; if (save.car === 'lark') save.car = 'lynk03'; }
@@ -75,7 +75,7 @@ async function boot() {
   // ---------- player ----------
   $('ld-txt').textContent = '正在把车开出车库…';
   await Promise.race([first, new Promise((r) => setTimeout(r, 9000))]);
-  const soundOf = (key) => (soundsOf(key).includes(save.snd[key]) ? save.snd[key] : MATCH[key] || 'i4');
+  const soundOf = (key) => (soundsOf(key).includes(save.snd[key]) ? save.snd[key] : stockSound(key));
   const paintOf = (key) => (save.paint[key] ?? CARS[key].color);
   let spec = CARS[save.car];
   let mesh = buildCar(spec, paintOf(spec.key), { quality });
@@ -85,6 +85,10 @@ async function boot() {
   const FEEL = { real: '真实', arcade: '爽快' };
   const setFeel = (f) => { save.feel = f; player.sim = f === 'real'; persist(); };
   setFeel(params.get('feel') || save.feel);
+  // 挡位模式：D 平顺安静，S 高转直给；电车没有挡位，只影响踏板和回收力度
+  function setBox(b, tell = true) { save.box = player.box = b === 'S' ? 'S' : 'D'; persist(); $('btn-box').textContent = player.box + ' 挡'; if (tell) hud.toast(player.box === 'D' ? `<b>D 挡</b> · ${spec.ev ? '线性、安静，松油门有动能回收' : '早升挡、低转速，深踩才降挡'}` : `<b>S 挡</b> · ${spec.ev ? '踏板更直接，选装声浪会模拟换挡' : '拉高转再换挡，排气阀门全开'}`); }
+  setBox(params.get('box') || (AUTOPLAY ? 'S' : save.box), false); $('btn-box').addEventListener('click', () => setBox(player.box === 'D' ? 'S' : 'D'));
+  let cruise = 0; const setCruise = (v) => { cruise = v; $('cruise').textContent = v ? `定速 ${Math.round(v * 3.6)}` : ''; };
   const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   // 氮气尾焰：沿 -z 收尖的锥面，顶点色从亮到黑（叠加混合下黑色等于透明）
   const flameGeo = (() => { const g = new THREE.CylinderGeometry(1, 0.05, 1, 14, 6, true).rotateX(Math.PI / 2).translate(0, 0, -0.5), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const v = Math.pow(1 + p.getZ(i), 1.8); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = v; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; })();
@@ -151,7 +155,17 @@ async function boot() {
   }
 
   // ---------- game callbacks ----------
-  let slowmo = 0; const bump = (v) => { G.cam.shake = Math.max(G.cam.shake, v); }; G.trail = []; G.charges = [];
+  let slowmo = 0; const bump = (v) => { G.cam.shake = Math.max(G.cam.shake, v); }; G.trail = [];
+  // ---------- 罪证：撞车、撞翻、撞灯都会攒，攒满 100 警察才出动；通缉中继续攒就加星；老实开一会儿会慢慢消掉 ----------
+  const CRIMES = { hit: ['撞了别人的车', 14], flip: ['撞翻别人的车', 34], lamp: ['撞倒路灯', 9], tree: ['撞倒树木', 4], speed: ['在警察面前超速', 0], ram: ['撞警车', 100], run: ['拒不停车', 0] };
+  const CR = (G.evidence = { v: 0, clean: 0, log: new Map(), last: '', t: {}, list: () => [...CR.log].map(([k, n]) => CRIMES[k][0] + (n > 1 ? ` ×${n}` : '')), clear() { CR.v = 0; CR.log.clear(); CR.last = ''; } });
+  G.crime = (k, pts = CRIMES[k][1]) => {
+    const W = traffic.wanted; if (!W.enabled) return; const now = performance.now(), again = k === 'speed' && now - (CR.t[k] || -1e9) < 4000; CR.t[k] = now;
+    if (!again) CR.log.set(k, (CR.log.get(k) || 0) + 1);
+    const seen = k !== 'speed' && W.stars === 0 && traffic.units.some((u) => u.mode === 'patrol' && Math.hypot(u.x - player.x, u.z - player.z) < 100);
+    CR.last = CRIMES[k][0] + (seen ? '（警察看到了）' : ''); CR.v = Math.min(100, CR.v + pts * (W.stars ? 0.6 : seen ? 2 : 1)); CR.clean = 0; CR.key = k;
+  };
+  function updateCrime(dt) { const W = traffic.wanted; CR.clean += dt; if (CR.v >= 100) { if (traffic.addStar(CR.key)) CR.v = 0; } else if (CR.clean > 12 && !W.stars) { CR.v = Math.max(0, CR.v - 2.5 * dt); if (!CR.v) CR.log.clear(); } }
   Object.assign(G, {
     toast: hud.toast, puff, sparks,
     onRadio(text, who) { hud.radio(text, who); audio.sfx('radio'); },
@@ -173,29 +187,24 @@ async function boot() {
       hud.toast(`技巧入账 <b>+${fmt(c)}</b> 金币（${fmt(pts)} 分）`, 'good'); audio.sfx('bank');
     },
     onNearMiss() { skills.add('险过', 350); events.near(); },
-    onCarHit(impact, kind) {
+    onCarHit(impact, kind, flip) {
       events.hit(impact, true);
-      if (impact > 6) { skills.crash(); audio.sfx('crash', Math.min(1, impact / 22)); bump(Math.min(1, impact / 25)); }
-      if (kind === 'traffic' && impact > 8 && traffic.wanted.stars === 0) {
-        const near = traffic.units.some((u) => u.mode === 'patrol' && Math.hypot(u.x - player.x, u.z - player.z) < 90);
-        if (near) traffic.addStar('crash');
-      }
+      if (flip) { skills.add('撞翻', 300); slowmo = 0.35; audio.sfx('crash', 1); bump(0.8); } else if (impact > 6) { skills.crash(); audio.sfx('crash', Math.min(1, impact / 22)); bump(Math.min(1, impact / 25)); }
+      if (kind === 'traffic' && impact > 4) G.crime(flip ? 'flip' : 'hit');
     },
     onWanted(stars, reason) {
-      const kmh = Math.round(player.speed * 3.6);
-      const why = { speed: `在巡逻警车旁边开到 ${kmh} km/h（超过 160 就会被抓）`, ram: '撞了警车', crash: '在警察面前撞了别人的车', escalate: '一直没停车，追捕升级' }[reason];
-      const first = !G.charges.length; if (why && G.charges[G.charges.length - 1] !== why) G.charges.push(why);
-      hud.big(stars === 1 || first ? '被警察盯上了！' : `通缉 ${stars} 星`, 'red');
-      hud.toast(`<b>通缉原因</b>：${why || '警方在找你'}<br>现在 ${'★'.repeat(stars)}，被围住停下来就会被捕`, 'bad');
+      if (reason === 'escalate' && !CR.log.has('run')) CR.log.set('run', 1); if (reason === 'ram' && !CR.log.has('ram')) CR.log.set('ram', 1);
+      hud.big(stars === 1 ? '罪证够了，警察来了！' : `通缉 ${stars} 星`, 'red');
+      hud.toast(`<b>通缉原因</b>：${CR.list().join('、') || '警方在找你'}<br>现在 ${'★'.repeat(stars)}，被围住停下来就会被捕`, 'bad');
       audio.sfx('wanted');
     },
     onEscape(stars, sum = {}) {
-      G.charges = [];
+      CR.clear();
       const c = 400 * stars + (sum.blocks || 0) * 300; save.credits += c; persist();
       hud.big('成功甩掉警察', 'blue'); hud.toast(`追捕 ${Math.round(sum.time || 0)} 秒 · 撞毁警车 ${sum.wrecks || 0} · 穿过路障 ${sum.blocks || 0}，奖励 <b>+${fmt(c)}</b>`, 'good'); audio.sfx('bank');
     },
     onBusted(sum = {}) {
-      const charges = G.charges.length ? G.charges : ['拒不停车']; G.charges = []; audio.sfx('lose'); skills.crash();
+      const charges = CR.list().length ? CR.list() : ['拒不停车']; CR.clear(); audio.sfx('lose'); skills.crash();
       const A = events.active;
       if (A?.chase) { events.finishChase(false); return; }
       if (A?.mission) { events.finishMission({ win: false, stars: 0, lines: ['被警察逮捕了，货也没了。'] }); return; }
@@ -237,7 +246,7 @@ async function boot() {
       lastEvent = events.find('chase'); resBtns();
       openModal('result');
     },
-    onEventEnd() {},
+    onEventEnd() { if (G.boxBack) { G.boxBack = false; setBox('D', false); } },
   });
   // 结算面板：标题、正文、两个按钮
   const resAct = [null, null];
@@ -257,7 +266,7 @@ async function boot() {
     if (type === 'crash') { events.hit(d.impact); if (d.impact > 7) { skills.crash(); audio.sfx('crash', Math.min(1, d.impact / 22)); bump(Math.min(1, d.impact / 25)); } }
     else if (type === 'fell') {
       if (d.kind === 'post') { audio.sfx('tick'); return; }
-      const tree = d.kind === 'tree'; events.hit(4); audio.sfx('crash', Math.min(0.8, d.v / 40)); audio.sfx('smash'); bump(Math.min(0.5, d.v / 60)); skills.add(tree ? '撞飞大树' : '撞飞路灯', 160);
+      const tree = d.kind === 'tree'; events.hit(4); G.crime(tree ? 'tree' : 'lamp'); audio.sfx('crash', Math.min(0.8, d.v / 40)); audio.sfx('smash'); bump(Math.min(0.5, d.v / 60)); skills.add(tree ? '撞飞大树' : '撞飞路灯', 160);
       for (let k = 0; k < 6; k++) puff(d.x + (Math.random() - 0.5) * 2, d.y + 0.5 + Math.random() * 2, d.z + (Math.random() - 0.5) * 2, tree ? 0x6f8a4a : 0x9a9a9a, 1.6, 0.9); if (!tree) sparks(d.x, d.y + 1, d.z, 24, player.vx, player.vz);
     }
     else if (type === 'smash') { skills.add('破坏', 80 * d.n); audio.sfx('smash'); }
@@ -320,9 +329,11 @@ async function boot() {
   $('res-again').addEventListener('click', () => resAct[0]());
   $('res-ok').addEventListener('click', () => resAct[1]());
 
+  const CALM = ['tofu', 'wedding', 'photo']; // 这几个任务要开得稳，不自动切 S 挡
   function startEvent(def) {
     closeModals();
     skills.crash();
+    if (!CALM.includes(def.id) && player.box === 'D') { player.box = 'S'; $('btn-box').textContent = 'S 挡'; G.boxBack = true; }
     events.start(def, player);
     cam.snap();
     G.state = 'play';
@@ -436,7 +447,8 @@ async function boot() {
   function autopilot(dt) {
     const P = player, A = events.active;
     let tx, tz, vt;
-    if (A && A.route) {
+    if (A && A.th) { const T = A.th, gap = Math.hypot(T.x - P.x, T.z - P.z); if (gap < 45 || T.d < A.pd) { tx = T.x + Math.sin(T.h) * 2; tz = T.z + Math.cos(T.h) * 2; vt = T.v + (T.d < A.pd ? -8 : gap > 15 ? 12 : 7); } }
+    if (tx !== undefined) { /* 追赃车 */ } else if (A && A.route) {
       const o = routeAt(A.route, A.pd + 7 + P.speed * 0.32, 0, {});
       tx = o.x; tz = o.z; vt = A.route.spd[o.i] * (P.sim ? Math.min(0.92, Math.sqrt(P.spec.sim.mu * 7.4 / A.route.latA)) : 0.92); if (P.sim && !P.onRoad && !A.def.offroad) vt = Math.min(vt, 16);
       if (A.mission && A.list) vt = Math.min(vt, A.cap || 99, (A.slow < 20 ? A.slow * 0.7 : 14) + Math.max(0, A.route.len - A.pd - 4) * 0.32);
@@ -477,14 +489,15 @@ async function boot() {
   }
 
   // ---------- simulation ----------
-  const tmpV = new THREE.Vector3();
+  const tmpV = new THREE.Vector3(), cruiseInp = {};
   function simulate(dt) {
     player.vgear = !!spec.ev && soundOf(spec.key) !== 'ev';
-    const inp = AUTOPLAY ? autopilot(dt) : input.state;
+    let inp = AUTOPLAY ? autopilot(dt) : input.state;
+    if (cruise) { if (inp.brake > 0 || inp.handbrake || player.speed < 5) setCruise(0); else if (inp.throttle <= 0) { inp = Object.assign(cruiseInp, inp, { throttle: clamp(0.22 + (cruise - player.forwardSpeed) * 0.35, 0, 0.8), analog: true }); } }
     G.lastInput = inp;
     player.update(dt, inp);
     const night = env.night;
-    traffic.update(dt, player, camera);
+    traffic.update(dt, player, camera); updateCrime(dt);
     events.update(dt, player, { resetPressed: input.wasPressed('KeyR') && !!events.active });
     const q = player.onRoad ? world.roadQuery(player.x, player.z, 1) : null;
     let wrongWay = false;
@@ -564,6 +577,8 @@ async function boot() {
       if (input.wasPressed('KeyV')) nextPaint();
       if (input.wasPressed('KeyL')) nextSound();
       if (input.wasPressed('KeyT')) nextTime();
+      if (input.wasPressed('KeyG')) setBox(player.box === 'D' ? 'S' : 'D');
+      if (input.wasPressed('KeyX')) { if (cruise) setCruise(0); else if (player.forwardSpeed > 8) { setCruise(player.forwardSpeed); hud.toast(`定速巡航 <b>${Math.round(cruise * 3.6)} km/h</b>，踩刹车退出`); } }
       if (input.wasPressed('KeyH')) audio.sfx('horn');
       if (input.wasPressed('KeyN')) { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); hud.toast(`电台${audio.musicOn ? '开' : '关'}`); }
       if (input.wasPressed('Enter') || input.wasPressed('KeyE')) tryStartMarker();
@@ -598,7 +613,7 @@ async function boot() {
     }
     const W = traffic.wanted, playing = G.state === 'play', chase = playing && W.stars > 0;
     document.body.classList.toggle('cop', chase && !W.search && W.nearest < 70); 
-    audio.update({ sound: soundOf(spec.key), gear: player.gear, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: G.lastInput ? G.lastInput.throttle : 0, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play' });
+    audio.update({ sound: soundOf(spec.key), gear: player.gear, pan: W.pan, closing: W.closing, yelp: W.nearest < 45, search: W.search, heli: playing ? W.heliNear : 0, heat: chase ? W.stars : 0, rpm: player.rpm, throttle: player.ped, open: player.box === 'S' || player.frozen || player.nitroOn ? 1 : Math.min(1, 0.1 + 0.95 * Math.pow(player.ped, 3)), inside: cam.inside, onRoad: player.onRoad, speed: player.speed, skid: G.skid || 0, siren: chase ? clamp(1 - (W.nearest || 999) / 260, W.search ? 0.05 : 0.12, 1) : 0, paused: G.state !== 'play' });
     renderer.render(scene, camera);
     if (chase && !back && cam.mode !== 'top' && cam.mode !== 'cine') mirror.render(rawDt); else mirror.hide();
     input.endFrame();

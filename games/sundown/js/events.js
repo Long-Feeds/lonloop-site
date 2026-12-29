@@ -114,7 +114,7 @@ export function createEvents(scene, world, game) {
   for (const d of defs) {
     const p = markerPos[d.id]; d.start = p;
     const y = world.groundY(p.x, p.z);
-    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
     const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.8, depthWrite: false }));
     beam.position.set(p.x, y, p.z); ring.position.set(p.x, y + 0.3, p.z);
     scene.add(beam, ring);
@@ -218,7 +218,7 @@ export function createEvents(scene, world, game) {
   const missions = createMissions({ scene, world, game, makeRoute, roadSlice, routeAt, bestStraight });
   for (const d of missions.defs) {
     const y = world.groundY(d.start.x, d.start.z);
-    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
     const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.8, depthWrite: false }));
     beam.scale.set(0.45, 0.5, 0.45); beam.position.set(d.start.x, y, d.start.z); ring.position.set(d.start.x, y + 0.3, d.start.z); scene.add(beam, ring); markers.push({ def: d, beam, ring });
   }
@@ -320,7 +320,7 @@ export function createEvents(scene, world, game) {
       const A = this.active;
       // markers animate
       const tt = performance.now() / 1000;
-      for (const m of markers) { m.ring.rotation.y = tt; m.ring.scale.setScalar(1 + Math.sin(tt * 3) * 0.05); m.beam.visible = m.ring.visible = !A; if (m.def.mission) m.beam.position.y = m.ring.position.y - 0.3; }
+      for (const m of markers) { m.ring.rotation.y = tt; m.ring.scale.setScalar(1 + Math.sin(tt * 3) * 0.05); m.ring.visible = !A; const dq = Math.hypot(m.beam.position.x - player.x, m.beam.position.z - player.z); m.beam.visible = !A && game.cam?.mode !== 'top'; m.beam.material.opacity = (m.def.mission ? 0.13 : 0.2) * (0.55 + 0.45 * (game.env?.night || 0)) * clamp((dq - 6) / 60, 0.25, 1); if (m.def.mission) m.beam.position.y = m.ring.position.y - 0.3; }
       this.nearMarker = null;
       if (!A) {
         for (const m of markers) {

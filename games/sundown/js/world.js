@@ -722,7 +722,7 @@ export function buildWorld(scene, quality) {
     const pr = pl.clone(); pr.position.x = 10;
     const beam = new THREE.Mesh(new THREE.BoxGeometry(22, 3.6, 1.4), new THREE.MeshLambertMaterial({ color: 0x241a3a }));
     beam.position.set(0, 14, 0);
-    const signTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 84; const x = c.getContext('2d'); const gr = x.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, '#ff6a3d'); gr.addColorStop(0.5, '#ffc04a'); gr.addColorStop(1, '#ff4f8b'); x.fillStyle = '#1d1430'; x.fillRect(0, 0, 512, 84); x.fillStyle = gr; x.font = '900 36px "PingFang SC","Microsoft YaHei",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('落日嘉年华 · SUNDOWN FEST', 256, 44); const t = new THREE.CanvasTexture(x.canvas); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const signTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 84; const x = c.getContext('2d'); const gr = x.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, '#ff6a3d'); gr.addColorStop(0.5, '#ffc04a'); gr.addColorStop(1, '#ff4f8b'); x.fillStyle = '#1d1430'; x.fillRect(0, 0, 512, 84); x.fillStyle = gr; x.font = '900 36px "PingFang SC","Microsoft YaHei",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('落日嘉年华 · SUNDOWN FEST', 256, 44, 430); const t = new THREE.CanvasTexture(x.canvas); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(21, 3.4), new THREE.MeshBasicMaterial({ map: signTex }));
     sign.position.set(0, 14, 0.75);
     const sign2 = sign.clone(); sign2.position.z = -0.75; sign2.rotation.y = Math.PI;

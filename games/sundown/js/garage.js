@@ -14,10 +14,12 @@ export function paintUI(key, col) {
   return `<div class="g-ph"><b>车身颜色</b><small>${hit ? hit[0] : '自定义 ' + hex(col).toUpperCase()}</small></div><div class="g-paints">${P.map(([n, h]) => `<button type="button" class="${h === col ? 'on' : ''}" data-paint="${h}" title="${n}" aria-label="${n}" style="--c:${hex(h)}"></button>`).join('')}<label class="g-pick ${hit ? '' : 'on'}" title="自己调一个颜色"><input type="color" value="${hex(col)}" aria-label="自定义颜色" /></label></div>`;
 }
 /** 声浪选择条：点一下就换并试听；电车多一个「电机原声」 */
-export const soundsOf = (key) => [...Object.keys(ENGINES), ...(CARS[key].ev ? ['ev'] : [])].sort((a, b) => (b === MATCH[key]) - (a === MATCH[key]));
-export const soundInfo = (id) => ENGINES[id] || { name: '电机原声', note: '低沉安静，没有排气声' };
+// 原装声音：燃油车是自己的发动机，电车就是安静的电机；其余都算选装
+export const stockSound = (key) => (CARS[key].ev ? 'ev' : MATCH[key] || 'i4');
+export const soundsOf = (key) => [...new Set([stockSound(key), MATCH[key], ...Object.keys(ENGINES)])].filter(Boolean);
+export const soundInfo = (id) => ENGINES[id] || { name: '电机原声', note: '电车原装：安静、线性，只有电机和路噪' };
 export function soundUI(key, cur) {
-  return `<div class="g-ph"><b>声浪</b><small>${soundInfo(cur).note}</small></div><div class="g-snds">${soundsOf(key).map((id) => `<button type="button" class="${id === cur ? 'on' : ''}" data-snd="${id}" aria-pressed="${id === cur}">${soundInfo(id).name}</button>`).join('')}</div>`;
+  return `<div class="g-ph"><b>声浪</b><small>${cur === stockSound(key) ? '原装' : '选装'} · ${soundInfo(cur).note}</small></div><div class="g-snds">${soundsOf(key).map((id) => `<button type="button" class="${id === cur ? 'on' : ''}" data-snd="${id}" aria-pressed="${id === cur}">${soundInfo(id).name}</button>`).join('')}</div>`;
 }
 export function createGarage(renderer, quality, api) {
   const hi = quality !== 'low';
@@ -92,7 +94,7 @@ export function createGarage(renderer, quality, api) {
     get open() { return open; }, get sel() { return sel; }, renderUI,
     show(key) { open = true; dist = 1; yaw = -0.98; document.body.classList.add('garage'); show(key); },
     close() { open = false; document.body.classList.remove('garage'); if (car) { table.remove(car); if (refl) table.remove(refl); car = refl = null; } },
-    next(d) { const ks = [...real, ...orig].map((c) => c.key); show(ks[(ks.indexOf(sel) + d + ks.length) % ks.length]); const on = el.querySelector('.g-item.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
+    next(d) { const ks = [...CN, ...intl.map((c) => c.key)]; show(ks[(ks.indexOf(sel) + d + ks.length) % ks.length]); const on = el.querySelector('.g-item.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); },
     render(dt) {
       if (!env) { env = new THREE.PMREMGenerator(renderer).fromScene(e, 0.008, 0.1, 100); scene.environment = env.texture; scene.environmentIntensity = 0.95; }
       if (!drag) { vyaw += (0.15 - vyaw) * Math.min(1, dt * 1.5); yaw += vyaw * dt; }

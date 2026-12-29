@@ -1,5 +1,6 @@
 // 落日狂飙 — 视角：追尾、低机位、车内、车头、侧拍、俯视、电影机位；追尾类可拖动环视、滚轮拉远近
 import * as THREE from '../vendor/three.module.min.js';
+import { cabin } from './carmodel.js';
 import { clamp, wrapAngle } from './noise.js';
 
 export const VIEWS = [['near', '近追尾'], ['far', '远追尾'], ['low', '低机位'], ['cockpit', '车内'], ['hood', '车头'], ['side', '侧面跟拍'], ['top', '俯视'], ['cine', '电影机位']];
@@ -16,6 +17,15 @@ export function createCamera(camera, canvas, world, P, getMesh) {
   function dress(mesh, inside) { // 坐进车里时去掉挡视线的玻璃和头盔
     mesh.userData.body.traverse((o) => { if (o.name === 'glass' || o.name === 'L_helmet' || o.name === 'L_visor') o.visible = !inside; });
     camera.near = inside ? 0.12 : 0.4;
+    if (cabin.inner) { cabin.inner.color.setHex(inside ? 0x14171b : 0x050607); for (const k of ['dash', 'dash2', 'wheel']) cabin[k].emissive.setHex(inside ? 0x15181c : 0); }
+    mesh.userData.body.traverse((o) => { if (o.name === 'i_screen') { if (inside) { o.userData.m0 = o.userData.m0 || o.material; screenUV(o.geometry); o.material = scr; } else if (o.userData.m0) o.material = o.userData.m0; } });
+  }
+  // 中控屏：导航小地图 + 车速 + 挡位
+  const sc = document.createElement('canvas'); sc.width = 384; sc.height = 220; const sg = sc.getContext('2d'), sTex = new THREE.CanvasTexture(sc); sTex.colorSpace = THREE.SRGBColorSpace; const scr = new THREE.MeshBasicMaterial({ map: sTex, toneMapped: false }); let scT = 0;
+  function screenUV(g) { if (g.attributes.uv) return; g.computeBoundingBox(); const b = g.boundingBox, p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = 1 - (p.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y || 1); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+  function drawScreen() {
+    const g = sg, m = document.getElementById('minimap'); g.fillStyle = '#0b1017'; g.fillRect(0, 0, 384, 220); if (m.width) g.drawImage(m, 8, 10, 200, 200);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '800 66px ui-monospace,Menlo,monospace'; g.fillText(String(Math.round(P.speed * 3.6)), 300, 104); g.font = '600 20px system-ui'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('km/h', 300, 132); g.fillStyle = '#ffb347'; g.font = '800 30px ui-monospace,Menlo,monospace'; g.fillText(P.gear === 0 ? 'R' : P.spec.ev ? P.box || 'D' : (P.box || '') + P.gear, 300, 178); sTex.needsUpdate = true;
   }
   let dressed = null;
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
@@ -55,6 +65,7 @@ export function createCamera(camera, canvas, world, P, getMesh) {
         pos.set(P.x - fx * d * c, P.y + K.h + Math.sin(op) * d, P.z - fz * d * c); if (Math.abs(py - pos.y) < 15 && idle > 0.3) pos.y = py + (pos.y - py) * (1 - Math.exp(-dt * 6)); pos.y = Math.max(pos.y, g(pos.x, pos.z, mode === 'low' ? 0.55 : mode === 'side' ? 0.7 : 1.2)); camera.position.copy(pos);
         const ah = K.yaw || Math.abs(oy) > 0.3 ? 0 : 6; look.set(P.x + fx * ah, P.y + K.l, P.z + fz * ah); f = K.f;
       }
+      if (inside && (scT -= dt) < 0) { scT = 0.12; drawScreen(); }
       if (C.shake > 0) { const s = C.shake * (inside ? 0.12 : 0.6); camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; C.shake = Math.max(0, C.shake - dt * 2); }
       if (sp > 50 && !inside && mode !== 'cine' && mode !== 'top') { const s = (sp - 50) * 0.002; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
       camera.lookAt(look); if (mode !== 'cine' || spin > 0) { const ft = f + (mode === 'top' || spin > 0 ? 0 : Math.min(inside ? 8 : 18, sp * 0.25) + (P.nitroOn ? 6 : 0)); fov += (ft - fov) * Math.min(1, dt * 3); }

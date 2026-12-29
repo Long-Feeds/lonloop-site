@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=fbac7599';
 
 const cache = new Map();
+export const cabin = {}; // 坐进车里时要调亮的几种内饰材质
 export const MODEL_V = 'f5d33f55';
 export async function loadModel(key, lod = 0, base = new URL('../models/', import.meta.url).href) {
   const id = key + lod;
@@ -40,9 +41,9 @@ function mats(q) {
   return (shared[q] = {
     glass: hi ? PH({ color: 0x080b0e, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.74, ...cc }) : S({ color: 0x07090c, roughness: 0.04 }),
     // 车身内壁：只画背面的纯黑，透过车窗看进去才是一个封闭的座舱
-    inner: new THREE.MeshBasicMaterial({ color: 0x050607, side: THREE.BackSide }),
-    i_dash: S({ color: 0x1a1c20, roughness: 0.85 }), i_floor: S({ color: 0x0a0b0c, roughness: 1 }), i_screen: S({ color: 0x05070a, roughness: 0.2, emissive: 0x2f6fb0, emissiveIntensity: 0.55 }),
-    L_wheel: S({ color: 0x15171a, roughness: 0.6 }), L_dash: S({ color: 0x17191c, roughness: 0.8 }), L_suit: S({ color: 0x23272e, roughness: 0.9 }), L_glove: S({ color: 0x101113, roughness: 0.8 }), L_helmet: gl({ color: 0xe9ecef, roughness: 0.25, ...cc }), L_visor: gl({ color: 0x0b0e14, roughness: 0.06, metalness: 0.3, ...cc }),
+    inner: (cabin.inner = new THREE.MeshBasicMaterial({ color: 0x050607, side: THREE.BackSide })),
+    i_dash: cabin.dash = S({ color: 0x1a1c20, roughness: 0.85 }), i_floor: S({ color: 0x0a0b0c, roughness: 1 }), i_screen: S({ color: 0x05070a, roughness: 0.2, emissive: 0x2f6fb0, emissiveIntensity: 0.55 }),
+    L_wheel: cabin.wheel = S({ color: 0x15171a, roughness: 0.6 }), L_dash: cabin.dash2 = S({ color: 0x17191c, roughness: 0.8 }), L_suit: S({ color: 0x23272e, roughness: 0.9 }), L_glove: S({ color: 0x101113, roughness: 0.8 }), L_helmet: gl({ color: 0xe9ecef, roughness: 0.25, ...cc }), L_visor: gl({ color: 0x0b0e14, roughness: 0.06, metalness: 0.3, ...cc }),
     black: gl({ color: 0x08090a, roughness: 0.22, metalness: 0.0, ...cc }),
     trim: S({ color: 0x0c0d0e, roughness: 0.78, metalness: 0 }),
     gap: S({ color: 0x050505, roughness: 1, metalness: 0 }),
@@ -130,7 +131,7 @@ function install(root, model, own, { color, quality, blob, plate }) {
   if (marks) { const m = new THREE.Mesh(badgeGeometry(model, marks), marks.mat); m.renderOrder = 1; m.name = 'badges'; body.add(m); }
   for (const [name, g] of Object.entries(geos)) {
     if (name.startsWith('w_') || name.startsWith('decal_')) continue;
-    const cabin = /^[iL]_/.test(name); if (cabin && !hi) continue;
+    if (/^[iL]_/.test(name) && !hi) continue;
     const m = new THREE.Mesh(g, M[name] || M.black); m.name = name;
     if (name === 'paint' || name === 'glass' || name === 'carbon') { m.castShadow = true; m.material.shadowSide = THREE.FrontSide; } // 车底是敞开的，默认只投背面会让影子只剩一圈
     if (name === 'lens') m.renderOrder = 2;

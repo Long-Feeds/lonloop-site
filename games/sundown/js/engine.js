@@ -33,7 +33,7 @@ class Pipe { // 一段开口管：反射回来的波反相、变闷
 
 export class EngineSim {
   constructor(fs, key = 'i4') {
-    this.fs = fs; this.t = { rpm: 0.14, thr: 0, on: 0 }; this.rev = 0; this.thr = 0; this.lvl = 0; this.seed = 1234567; this.cut = 0; this.popT = 0; this.boost = 0; this.bo = 0; this.lift = 0; this.wt = 0; this.wob = 0; this.wobT = 0; this.n1 = 0; this.dcx = [0, 0]; this.dcy = [0, 0]; this.out = [0, 0]; this.bl = this.bb = 0; this.ft = 0;
+    this.fs = fs; this.t = { rpm: 0.14, thr: 0, on: 0, open: 1 }; this.open = 1; this.rev = 0; this.thr = 0; this.lvl = 0; this.seed = 1234567; this.cut = 0; this.popT = 0; this.boost = 0; this.bo = 0; this.lift = 0; this.wt = 0; this.wob = 0; this.wobT = 0; this.n1 = 0; this.dcx = [0, 0]; this.dcy = [0, 0]; this.out = [0, 0]; this.bl = this.bb = 0; this.ft = 0;
     this.set(key);
   }
   set(key) {
@@ -42,7 +42,8 @@ export class EngineSim {
     this.mono = E.bank.every((b) => b === 0);
   }
   rnd() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) | 0; return this.seed / 2147483648; }
-  shift() { this.cut = 0.075 * this.fs; this.cutPop = this.thr > 0.5; }
+  // open：排气阀门开度。D 挡轻踩时阀门关着，声音闷、小，不放炮
+  shift() { const o = this.t.open; this.cut = (0.03 + 0.045 * o) * this.fs; this.cutK = 0.75 - 0.55 * o; this.cutPop = this.thr > 0.5 && o > 0.7; }
   // 渲染 n 个样本到 L / R
   render(L, R, n) {
     const E = this.E, fs = this.fs, N = E.bank.length, T = this.t, e = Math.E;
@@ -50,17 +51,17 @@ export class EngineSim {
     for (let i = 0; i < n; i++) {
       // 控制量平滑 + 怠速轻微抖动
       const tgt = Math.max(E.idle, Math.min(1.02, T.rpm) * E.red); if (!this.rev) this.rev = tgt;
-      this.rev += (tgt - this.rev) * kRev; this.thr += (T.thr - this.thr) * kThr; this.lvl += (T.on - this.lvl) * kLvl;
+      this.rev += (tgt - this.rev) * kRev; this.thr += (T.thr - this.thr) * kThr; this.lvl += (T.on - this.lvl) * kLvl; this.open += ((T.open ?? 1) - this.open) * kLvl; const op = this.open;
       if (this.lvl < 1e-4 && !T.on) { L[i] = R[i] = 0; continue; }
       if (--this.wobT <= 0) { this.wobT = 0.05 * fs; this.wt = this.rnd(); } this.wob += (this.wt - this.wob) * 0.0008;
       const rn = (this.rev - E.idle) / (E.red - E.idle), rev = this.rev * (1 + this.wob * 0.02 * (1 - rn * 0.75)), thr = this.thr;
       // 松油门：高转时进入回火窗口；涡轮泄压
-      if (T.thr > 0.55) this.lift = 1; else if (this.lift && T.thr < 0.2) { this.lift = 0; if (rn > 0.35) this.popT = (0.35 + rn * 0.9) * fs; if (E.turbo && this.boost > 0.5) { this.bo = 1; } }
+      if (T.thr > 0.55) this.lift = 1; else if (this.lift && T.thr < 0.2) { this.lift = 0; if (rn > 0.35 && op > 0.6) this.popT = (0.35 + rn * 0.9) * fs; if (E.turbo && this.boost > 0.5) { this.bo = 1; } }
       if (this.popT > 0) this.popT--;
       this.boost += ((thr * Math.min(1, rn * 2.2)) - this.boost) * (thr > this.boost ? 1.6 : 5) / fs;
       const cutting = this.cut > 0; if (cutting && --this.cut <= 0 && this.cutPop && E.pop) { this.bang(0.9 * E.pop, 0); this.bang(0.6 * E.pop, 1); }
       // 点火
-      const load = cutting ? 0.2 : 0.4 + 0.6 * thr, step = rev / 120 * N / fs; this.phase += step;
+      const load = cutting ? this.cutK : 0.4 + 0.6 * thr, step = rev / 120 * N / fs; this.phase += step;
       if (this.phase >= 1) {
         this.phase -= 1; const c = this.next; this.next = (c + 1) % N; const b = this.B[E.bank[c]], fr = this.phase / step;
         const amp = e * load * E.uneven[c] * (1 + this.rnd() * (0.16 - 0.1 * rn) * (1.2 - thr * 0.6));
@@ -69,7 +70,7 @@ export class EngineSim {
       }
       const tau = E.tau * (1 - 0.42 * rn), ka = Math.exp(-1000 / (tau * fs)), kb = Math.exp(-1000 / (tau * 0.2 * fs));
       const w = this.rnd(); this.n1 += (w - this.n1) * 0.35;
-      const cut = Math.min(0.85, 2 * Math.PI * (E.lp * (0.3 + 0.42 * thr + 0.38 * rn)) / fs);
+      const cut = Math.min(0.85, 2 * Math.PI * (E.lp * (0.3 + 0.42 * thr + 0.38 * rn) * (0.42 + 0.58 * op)) / fs);
       for (let j = 0; j < 2; j++) {
         const b = this.B[j]; if (j && this.mono) { this.out[1] = this.out[0]; break; }
         b.a1 += b.pa || 0; b.b1 += b.pb || 0; b.pa = b.pb = 0;
@@ -89,7 +90,7 @@ export class EngineSim {
         this.wp = ((this.wp || 0) + (2600 + 4600 * this.boost) / fs) % 1; ex += Math.sin(6.2832 * this.wp) * 0.011 * this.boost * this.boost;
         if (this.bo > 0.002) { this.ft += 27 / fs; ex += hb * this.bo * 0.13 * (0.55 + 0.45 * Math.sin(6.2832 * this.ft)); this.bo *= 1 - 5.5 / fs; }
       }
-      const g = this.lvl * E.gain * (0.86 + 0.14 * thr) * (0.92 + 0.3 * rn) * (1 + 1.1 * Math.exp(-rn * 9)), a = this.out[0] * g, c2 = this.out[1] * g;
+      const g = this.lvl * E.gain * (0.4 + 0.6 * op) * (0.86 + 0.14 * thr) * (0.92 + 0.3 * rn) * (1 + 1.1 * Math.exp(-rn * 9)), a = this.out[0] * g, c2 = this.out[1] * g;
       L[i] = Math.tanh(a * 0.72 + c2 * 0.36 + ex); R[i] = Math.tanh(a * 0.36 + c2 * 0.72 + ex);
     }
   }
@@ -100,7 +101,7 @@ if (typeof registerProcessor === 'function') {
   registerProcessor('sundown-engine', class extends AudioWorkletProcessor {
     constructor() {
       super(); this.s = new EngineSim(sampleRate);
-      this.port.onmessage = ({ data: d }) => { if (d.key && d.key !== this.s.key) this.s.set(d.key); if (d.shift) this.s.shift(); if (d.rpm !== undefined) { this.s.t.rpm = d.rpm; this.s.t.thr = d.thr; this.s.t.on = d.on; } };
+      this.port.onmessage = ({ data: d }) => { if (d.key && d.key !== this.s.key) this.s.set(d.key); if (d.shift) this.s.shift(); if (d.rpm !== undefined) { this.s.t.rpm = d.rpm; this.s.t.thr = d.thr; this.s.t.on = d.on; this.s.t.open = d.open ?? 1; } };
     }
     process(_, [o]) { this.s.render(o[0], o[1] || o[0], o[0].length); return true; }
   });

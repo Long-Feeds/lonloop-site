@@ -42,9 +42,9 @@ export function createHUD(world) {
       g.lineCap = 'round';
       g.lineWidth = s * 0.05; g.strokeStyle = 'rgba(255,255,255,.12)';
       g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
-      const rpm = car.rpm;
+      const one = car.spec.ev && !(car.vgear && car.box === 'S'), regen = one && car.ped < 0.02 && car.forwardSpeed > 2, rpm = one ? (regen ? 0.16 : car.ped) : car.rpm; // 电车显示功率，松油门显示回收
       const grad = g.createLinearGradient(0, s, s, 0); grad.addColorStop(0, '#ffb347'); grad.addColorStop(0.7, '#ff6a3d'); grad.addColorStop(1, '#ff2d6f');
-      g.strokeStyle = grad;
+      g.strokeStyle = regen ? '#54e08a' : grad;
       g.beginPath(); g.arc(cx, cy, r, a0, a0 + (a1 - a0) * rpm); g.stroke();
       // redline ticks
       g.lineWidth = 2 * dpr; g.strokeStyle = 'rgba(255,255,255,.5)';
@@ -60,7 +60,7 @@ export function createHUD(world) {
       g.font = `600 ${s * 0.07}px system-ui,sans-serif`; g.fillStyle = 'rgba(255,255,255,.65)';
       g.fillText('km/h', cx + s * 0.03, cy + s * 0.13);
       g.font = `800 ${s * 0.11}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffb347';
-      g.fillText(car.gear === 0 ? 'R' : car.spec.ev && !car.vgear ? 'D' : String(car.gear), cx, cy + s * 0.32);
+      g.fillText(car.gear === 0 ? 'R' : one ? (car.box || 'D') : (car.box || '') + car.gear, cx, cy + s * 0.32);
     },
     drawMinimap(state) {
       const s = mini.width, g = mg, P = state.player;
@@ -143,11 +143,12 @@ export function createHUD(world) {
       if (W.stars > 0) {
         wd.classList.add('show');
         $('stars').textContent = '★'.repeat(W.stars) + '☆'.repeat(5 - W.stars);
-        $('wanted-why').textContent = state.charges?.length ? '原因：' + state.charges[state.charges.length - 1] : '';
+        $('wanted-why').textContent = '原因：' + (state.evidence.list().slice(-3).join('、') || '拒不停车');
         $('evade').style.transform = `scaleX(${W.evadeFrac || 0})`;
         $('wanted-tip').textContent = W.bustFrac > 0.05 ? '快跑！警察正在逮捕你' : W.flat > 0 ? '爆胎了，撑住方向' : W.search ? '他们跟丢了，躲开红圈' : W.heliNear > 0.5 ? '直升机盯着你，找掩护' : '甩开警车，离开他们的视线';
         wd.classList.toggle('search', !!W.search); wd.classList.toggle('bust', W.bustFrac > 0.05);
       } else wd.classList.remove('show');
+      const cr = $('crime'), ev = state.evidence; cr.classList.toggle('show', !W.stars && ev.v > 0.5); if (ev.v > 0.5) { $('crime-n').textContent = Math.round(ev.v) + '%'; $('crime-bar').style.transform = `scaleX(${ev.v / 100})`; $('crime-last').textContent = ev.last; cr.classList.toggle('hot', ev.v > 65); }
       // race panel
       const A = state.events.active, rp = $('race');
       if (A) {

@@ -25,6 +25,7 @@ export class Vehicle {
     this.onEvent = null; // (type, data)
     this.radius = 1.15;
     this.topMul = 1; this.gripMul = 1; this.accMul = 1; this.frozen = false;
+    this.box = null; this.ped = 0; this.hold = 0; this.tap = 9; this.lastHold = 9; this.kick = false; this.shiftCd = 0; this.shiftK = 0.12; // box：玩家的挡位模式 'D' / 'S'；警车和对手没有
     this.sim = false; this.delta = 0; this.ax = 0; this.ay = 0; this.shiftT = 0; this.simGear = 1;
     this.sus = { p: 0, pv: 0, r: 0, rv: 0, y: 0, yv: 0, vy: 0 };
   }
@@ -38,7 +39,33 @@ export class Vehicle {
   get speed() { return Math.hypot(this.vx, this.vz); }
   get forwardSpeed() { return this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading); }
 
+  // 键盘 / 触屏只有「踩」和「不踩」：换算成右脚的踏板行程。D 挡像平时开车：先给半油，按住会再深一点；连点两下按住、S 挡或氮气才是地板油
+  pedal(dt, inp) {
+    const t = inp.throttle;
+    if (t > 0) { if (!this.hold && this.tap < 0.3 && this.lastHold < 0.3) this.kick = true; this.hold += dt; } else { if (this.hold) { this.lastHold = this.hold; this.tap = 0; } this.hold = 0; this.tap += dt; this.kick = false; }
+    let tg = t; if (this.box === 'D' && !inp.analog && !inp.nitro && !this.kick && t > 0) tg = 0.5 + clamp((this.hold - 1.5) * 0.12, 0, 0.24);
+    const up = inp.nitro || this.kick ? 9 : this.box === 'S' ? 6 : this.ped < 0.4 ? 2.8 : 1.1, d = tg - this.ped; this.ped += clamp(d, -(this.box === 'S' ? 7 : 4) * dt, up * dt);
+    const o = this._inp || (this._inp = {}); Object.assign(o, inp); o.throttle = this.ped < 0.02 ? 0 : this.ped; return o;
+  }
+  // 自动变速箱。D：浅油早升挡、巡航只有一两千转，深踩才降挡；S：高转才换。电车只有一个挡，速度多快就多高的音调
+  gearbox(dt, v) {
+    const s = this.spec, S = this.box === 'S', p = this.ped, k = Math.pow(p, 1.8); this.shiftCd -= dt;
+    if (s.ev && !(this.vgear && S)) { this.simGear = 1; return [1, clamp(0.1 + 0.86 * Math.pow(v / s.top, 0.85) + 0.05 * p, 0.1, 1)]; }
+    const base = s.ev ? VGEARS.map((q) => q * s.top) : s.sim?.gears || GEARS.map((q) => q * s.top);
+    const T = S || s.ev ? base : (this._dg && this._dgOf === s ? this._dg : (this._dgOf = s, this._dg = [...base, base[base.length - 1] * 1.27, base[base.length - 1] * 1.6]));
+    let n = Math.min(this.simGear, T.length); const up = S ? lerp(0.62, 0.985, p) : lerp(0.27, 0.92, k), dn = S ? lerp(0.36, 0.56, p) : lerp(0.145, 0.5, k);
+    if (this.shiftCd <= 0) {
+      if (n < T.length && v > T[n - 1] * up && !(this.drifting && p > 0.3)) { n++; this.shiftCd = S ? 0.12 : 0.4; this.shiftT = s.ev ? 0 : S ? s.sim?.shift ?? 0.12 : 0.2; this.shiftK = S ? 0.12 : 0.7; }
+      else if (n > 1 && v < T[n - 1] * dn && v < T[n - 2] * 0.95) { n--; this.shiftCd = 0.13; }
+    }
+    this.simGear = n; let rpm = clamp(v / T[n - 1], 0.1, 1);
+    if (this.frozen) rpm = 0.12 + (S ? 0.62 : 0.24) * p; else if (n === 1) rpm = Math.max(rpm, 0.12 + (S ? 0.42 : 0.24) * p); // 变矩器 / 半联动
+    if (this.airTime > 0.1 || (this.drifting && p > 0.2)) rpm = Math.min(1, rpm + 0.18);
+    return [n, rpm];
+  }
+
   update(dt, inp) {
+    if (this.box) inp = this.pedal(dt, inp);
     let t = dt;
     while (t > 1e-6) { const h = Math.min(H, t); this.step(h, inp); t -= h; }
     this.visual(dt, inp);
@@ -206,7 +233,7 @@ export class Vehicle {
       else {
         const top = s.top * this.topMul * (nitro ? 1.12 : 1);
         drive = Math.min(q.a0 * (nitro ? 1.3 : 1), q.pw * (nitro ? 1.6 : 1) / Math.max(v, 1)) * this.accMul * clamp((top - vF) / 4, -0.5, 1) * inp.throttle;
-        if (this.shiftT > 0) drive *= 0.12;
+        if (this.shiftT > 0) drive *= this.shiftK;
       }
     }
     if (inp.brake > 0) { if (vF > 0.8) brk = inp.brake; else if (vF > -13) drive = -5.5 * inp.brake; }
@@ -229,7 +256,7 @@ export class Vehicle {
     if (inp.handbrake && v > 1) { xR = -dir * mu * Nr * 0.7; capR = 0.42; }
     let yF = -mu * Nf * capF * tyre(af, pkF), yR = -mu * Nr * capR * tyre(ar, pkR);
     // 阻力：风阻、滚阻、动能回收 / 发动机制动、草地沙地、坡度
-    let res = (q.cd || 0.00022) * v * v + 0.14 + (inp.throttle <= 0 && brk <= 0 ? (s.ev ? 1.5 : 0.8) : 0) + (gi.onRoad ? 0 : v * 0.055 * (1.25 - s.offroad));
+    let res = (q.cd || 0.00022) * v * v + 0.14 + (inp.throttle <= 0 && brk <= 0 ? (s.ev ? (this.box === 'D' ? 2.4 : 1.6) : this.box === 'D' ? 0.45 : 1) : 0) + (gi.onRoad ? 0 : v * 0.055 * (1.25 - s.offroad));
     res = Math.min(res, v / h * 0.5);
     const ax = xF * Math.cos(d) + xR - dir * res - yF * Math.sin(d) + g * Math.sin(clamp(this.pitch, -0.35, 0.35));
     const w = vF < 0 ? 0 : clamp((v - 2) / 3, 0, 1);
@@ -283,6 +310,7 @@ export class Vehicle {
 
     // gearbox for HUD / audio
     const v = Math.max(0, this.forwardSpeed), top = s.top * 1.05;
+    if (this.box) { let [g, rpm] = this.gearbox(dt, v); if (this.forwardSpeed < -0.5) { g = 0; rpm = clamp(0.2 - this.forwardSpeed / 22, 0.2, 0.6); } this.gear = g; this.rpm += (rpm - this.rpm) * Math.min(1, dt * (this.box === 'S' ? 12 : 7)); return; }
     const gears = 6, gw = top / gears;
     let g = clamp(Math.floor(v / gw) + 1, 1, gears);
     const lo = (g - 1) * gw;
@@ -294,17 +322,7 @@ export class Vehicle {
       if (n < T.length && v > T[n - 1] * 0.985 && !this.drifting) { n++; this.shiftT = s.sim.shift ?? 0.14; } else if (n > 1 && v < T[n - 2] * (inp.throttle > 0 ? 0.72 : 0.6)) n--;
       this.simGear = g = n; rpm = clamp(v / T[n - 1], 0.14, 1); if (this.shiftT > 0) rpm *= 0.8; if (this.airTime > 0.1) rpm = Math.min(1, rpm + 0.25);
     }
-    if (s.ev && !this.vgear) { g = 1; rpm = clamp(0.12 + 0.88 * v / top, 0.12, 1); }
-    else if (s.ev) {
-      // 电车开了模拟声浪：配一套虚拟挡位，只影响声音和仪表，动力照旧
-      let n = this.simGear; const T = (k) => VGEARS[k - 1] * s.top;
-      if (n < VGEARS.length && v > T(n) * 0.985 && !this.drifting) n++; else if (n > 1 && v < T(n - 1) * (inp.throttle > 0 ? 0.74 : 0.62)) n--;
-      this.simGear = g = n; rpm = clamp(v / T(n), 0.13, 1); if (this.airTime > 0.1 || (this.drifting && inp.throttle > 0)) rpm = Math.min(1, rpm + 0.2);
-    }
-    if (!s.ev || this.vgear) {
-      if (this.frozen) rpm = 0.13 + 0.62 * inp.throttle; // 发车倒数时原地轰油门
-      else if (g === 1) rpm = Math.max(rpm, 0.13 + 0.42 * inp.throttle); // 起步半联动，不会憋着
-    }
+    if (s.ev) { g = 1; rpm = clamp(0.12 + 0.88 * v / top, 0.12, 1); }
     if (inp.throttle <= 0) rpm *= 0.95;
     if (this.forwardSpeed < -0.5) { g = 0; rpm = clamp(0.3 + -this.forwardSpeed / 15, 0.3, 0.8); }
     this.gear = g; this.rpm += (rpm - this.rpm) * Math.min(1, dt * 10);

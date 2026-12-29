@@ -70,7 +70,7 @@ body.nohud #hud{display:none!important}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc04a,#ff4f8b);transform-origin:left;transform:scaleX(0)}
 
 #wanted{position:absolute;right:calc(14px + var(--sr));top:calc(60px + var(--st));display:none;flex-direction:column;align-items:flex-end;gap:5px;padding:8px 12px;border-radius:12px;background:rgba(40,6,18,.55);border:1px solid rgba(255,80,100,.35)}
-body.touch #wanted{top:calc(8px + var(--st));right:calc(128px + var(--sr));padding:4px 10px;gap:3px}
+body.touch #wanted{top:calc(8px + var(--st));right:calc(252px + var(--sr));padding:4px 10px;gap:3px}
 body.touch #stars{font-size:15px}body.touch #wanted .bar{width:92px}body.touch #hud:has(#race.show) #wanted-tip{display:none}
 body.touch #radio{bottom:calc(6px + var(--sb));font-size:12.5px;max-width:42vw;padding:4px 12px}
 body.touch #hud:has(#race.show) #place{display:none}body.touch #race{padding:4px 14px 6px;min-width:170px}body.touch #race-pos b{font-size:22px}
@@ -265,3 +265,10 @@ body.nitro #c{filter:saturate(1.25) contrast(1.05)}
 body.flash::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;z-index:40;animation:flash .5s ease-out forwards}@keyframes flash{from{opacity:.95}to{opacity:0}}
 #btn-view{margin-right:0}
 body.touch #wanted-why{max-width:170px;font-size:11px}
+
+/* 罪证条、定速巡航 */
+#crime{position:absolute;right:calc(14px + var(--sr));top:calc(60px + var(--st));display:none;flex-direction:column;gap:5px;width:168px;padding:8px 12px;border-radius:12px;background:rgba(20,16,34,.62);border:1px solid rgba(255,190,90,.35);font-size:12.5px;color:#fff}
+#crime.show{display:flex}#crime .cr-top{display:flex;justify-content:space-between}#crime .bar i{background:#ffb347}#crime.hot{border-color:rgba(255,80,90,.6)}#crime.hot .bar i{background:#ff4d5e}#crime-last{color:#ffdcae;line-height:1.35}
+#cruise{position:absolute;right:calc(28px + var(--sr));bottom:calc(196px + var(--sb));font:700 13px ui-monospace,Menlo,monospace;color:#7fe6a4}
+body.touch #crime{top:calc(8px + var(--st));right:calc(252px + var(--sr));width:120px;padding:5px 9px;font-size:11px;gap:3px}body.touch #cruise{right:auto;left:calc(24px + var(--sl));bottom:auto;top:calc(196px + var(--st))}
+#btn-box{margin-right:0}

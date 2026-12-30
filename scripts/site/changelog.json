@@ -1,5 +1,8 @@
 [
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：泰和县城地图", "第三张地图是江西泰和县县城，六公里半见方，按真实路网做：滨江大道、澄江大道、白凤大道、祥和大道中间的水渠、跨赣江的泰和大桥、市民公园、县政府、体育中心，一共 119 公里路、一万六千多栋楼。路口有红绿灯和斑马线，车会等灯、会拐弯，晚上窗户和店招会亮。赛事和任务都配了县城的路线。道路来自 OpenStreetMap，楼的位置照卫星影像判读，外观和店名是推想。"],
+   "en": ["Sundown Rush: Taihe county town", "The third map is the county town of Taihe, Jiangxi: 6.5 km on a side, laid out on the real street network, with the riverside avenue, the canal boulevard, the bridge over the Gan River, the civic park and about 16,000 buildings along 119 km of road. Junctions have signals and crossings, traffic waits and turns, and windows and shop signs light up at night. All races and missions have routes here. Streets come from OpenStreetMap; building positions were read from satellite imagery, while facades and shop names are imagined."]},
+  {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：倒带、路上约车、拍照和下雨天", "开坏了按住退格键就能倒回去重来，比赛和任务的进度一起退。跟上前面的车按一下喇叭，当场约一把一公里多的单挑。每张地图藏了 25 块奖励牌，撞碎涨经验升级。新加拍照模式，能调焦段、时段和滤镜。天气会下雨，路面变滑、积水反光，偶尔打雷。路边有了走路的人，车来了会躲；早住村的田里有水牛和白鹭。"],
    "en": ["Sundown Rush: rewind, street duels, photo mode and rain", "Hold Backspace to rewind a mistake; race and mission progress rewinds with you. Pull up behind another car and honk to start a one-on-one sprint. Each map hides 25 bonus boards to smash for experience. Photo mode offers focal length, time of day and filters. Rain makes roads slick, with puddles and the odd thunderclap. People walk the roadsides and jump clear of cars, and the paddies around Zaozhu now have buffalo and egrets."]},
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",

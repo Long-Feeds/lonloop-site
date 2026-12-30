@@ -1,10 +1,10 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=6de415b9';
-import { carContact } from './traffic.js?v=6de415b9';
-import { createMissions } from './missions.js?v=6de415b9';
-import { splinePoints, DESERT, TOWN, M } from './world.js?v=6de415b9';
-import { clamp, wrapAngle } from './noise.js?v=6de415b9';
+import { CARS, buildCar } from './cars.js?v=49590331';
+import { carContact } from './traffic.js?v=49590331';
+import { createMissions } from './missions.js?v=49590331';
+import { splinePoints, DESERT, TOWN, M } from './world.js?v=49590331';
+import { clamp, wrapAngle } from './noise.js?v=49590331';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
@@ -71,7 +71,7 @@ export function routeAt(route, d, off, out) {
 
 export function createEvents(scene, world, game) {
   const roads = world.roads;
-  const coast = roads[0], town = roads[1], pass = roads[4], hubRoad = roads[5], saltRoad = roads[6], north = roads[7];
+  const coast = roads[0], town = world.loop || roads[1], pass = roads[4], hubRoad = roads[5], saltRoad = roads[6], north = roads[7];
   const nearestIdx = (road, x, z) => { let b = 0, bd = 1e18; for (let i = 0; i < road.n; i++) { const d = (road.x[i] - x) ** 2 + (road.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
   const straightness = (road, i, w) => {
     const n = road.n, a = (i - w + n) % n, b = (i + w) % n;
@@ -87,10 +87,10 @@ export function createEvents(scene, world, game) {
   const defs = [
     { id: 'coast', name: '海岸公路赛', type: '公路冲刺', color: 0xff8a3a, reward: 1.2,
       desc: '沿着环岛海岸公路一路向东北，全程约 3.2 公里，有长直道也有临海急弯。',
-      route: () => makeRoute(M.sea ? roadSlice(coast, (coastJ + 12) % coast.n, -1, 3200) : roadSlice(coast, 60, 1, 3200), false, 1, 15) },
+      route: () => makeRoute(M.sea ? roadSlice(coast, (coastJ + 12) % coast.n, -1, 3200) : roadSlice(coast, 60, 1, M.city ? 5000 : 3200), false, 1, 15) },
     { id: 'town', name: '港湾镇环道赛', type: '城市环道 · 3 圈', color: 0x5fc8ff, reward: 1.0,
       desc: '绕港湾镇环路跑 3 圈，四个直角弯，注意路边的锥桶和路灯。',
-      route: () => makeRoute(roadSlice(town, townStart, 1, 99999), true, 3, 13) },
+      route: () => makeRoute(roadSlice(town, townStart, 1, 99999), true, M.city ? 2 : 3, M.city ? 9.5 : 13) },
     { id: 'pass', name: '雪松岭山道赛', type: '山道冲刺', color: 0xffd23a, reward: 1.5,
       desc: '从西北海岸出发翻越雪松岭，连续发夹弯，最高点海拔一百多米。',
       route: () => makeRoute(roadSlice(pass, 0, 1, 99999), false, 1, 12) },
@@ -107,7 +107,7 @@ export function createEvents(scene, world, game) {
     town: { x: town.x[townStart], z: town.z[townStart], h: Math.atan2(town.dx[townStart], town.dz[townStart]) },
     pass: { x: pass.x[2], z: pass.z[2], h: Math.atan2(pass.dx[2], pass.dz[2]) },
     desert: { x: desertPts[0].x, z: desertPts[0].z, h: Math.atan2(desertPts[1].x - desertPts[0].x, desertPts[1].z - desertPts[0].z) },
-    chase: (() => { const i = 60; return { x: north.x[i], z: north.z[i], h: Math.atan2(north.dx[i], north.dz[i]) }; })(),
+    chase: (() => { const i = M.city ? north.n * 0.42 | 0 : 60; return { x: north.x[i], z: north.z[i], h: Math.atan2(north.dx[i], north.dz[i]) }; })(),
   };
   const beamGeo = new THREE.CylinderGeometry(3.2, 3.2, 120, 20, 1, true).translate(0, 60, 0);
   const ringGeo = new THREE.RingGeometry(6.5, 8, 40).rotateX(-Math.PI / 2);
@@ -198,7 +198,7 @@ export function createEvents(scene, world, game) {
     }
   }
   addZone(pass, Math.floor(pass.n * 0.12), Math.floor(pass.n * 0.42), '雪松岭漂移区');
-  addZone(town, nearestIdx(town, TOWN.x + TOWN.hw, TOWN.z + 40), nearestIdx(town, TOWN.x + 40, TOWN.z - TOWN.hh), '港湾转角漂移区');
+  if (M.city) { const b = roads[5], i = nearestIdx(b, 1050, -600); addZone(b, i - 45, i + 45, '港湾转角漂移区'); } else addZone(town, nearestIdx(town, TOWN.x + TOWN.hw, TOWN.z + 40), nearestIdx(town, TOWN.x + 40, TOWN.z - TOWN.hh), '港湾转角漂移区');
 
   // ---------- checkpoint gate ----------
   const gateMat = new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.9 });

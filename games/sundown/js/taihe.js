@@ -1,8 +1,8 @@
 // 落日狂飙 — 早住村地图：江西泰和县澄江镇大塘村（早住）一带 5.4 × 5.4 公里
 // 道路、铁路、高压线来自 OpenStreetMap，地势来自 SRTM 高程；村子、水塘、稻田、红土坡的位置是对照卫星影像手工描的，房子本身是推想的
 import * as THREE from '../vendor/three.module.min.js';
-import { DEM, LINES, RAIL, POWER } from './taihe-data.js?v=6de415b9';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=6de415b9';
+import { DEM, LINES, RAIL, POWER } from './taihe-data.js?v=49590331';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=49590331';
 
 const HALF = 2700, N = makeNoise(20261230), BASE = 50; // 高程减 50 米当作 0
 const s = (px, py) => [(px - 650) * 4.154, (py - 650) * 4.626], S = (a) => a.map(([x, y]) => s(x, y));

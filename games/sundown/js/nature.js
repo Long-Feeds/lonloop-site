@@ -1,6 +1,6 @@
 // 落日狂飙 — 自然景物：地表材质、树（叶片贴图 + 远近两级 + 随风摆）、车边的草
 import * as THREE from '../vendor/three.module.min.js';
-import { rng, clamp } from './noise.js?v=6de415b9';
+import { rng, clamp } from './noise.js?v=49590331';
 
 export const wind = { value: 0 };
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
@@ -64,7 +64,7 @@ function builder() {
   const P = [], N = [], U = [], C = [], I = [], a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3();
   const B = {
     /** 一张叶片：中心、朝向（法线）、尺寸；light 是顶点亮度 */
-    card(c, ax, ay, w, h, reg, nor, l0, l1) { const k = P.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(c.x + ax.x * u * w + ay.x * v * h, c.y + ax.y * u * w + ay.y * v * h, c.z + ax.z * u * w + ay.z * v * h); N.push(nor.x, nor.y, nor.z); U.push(u < 0 ? reg[0] : reg[2], v < 0 ? reg[1] : reg[3]); const l = v < 0 ? l0 : l1; C.push(l, l, l); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); },
+    card(c, ax, ay, w, h, [ra, rb, rc, rd], nor, l0, l1) { const k = P.length / 3, reg = [ra + 0.006, rb + 0.006, rc - 0.006, rd - 0.006]; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(c.x + ax.x * u * w + ay.x * v * h, c.y + ax.y * u * w + ay.y * v * h, c.z + ax.z * u * w + ay.z * v * h); N.push(nor.x, nor.y, nor.z); U.push(u < 0 ? reg[0] : reg[2], v < 0 ? reg[1] : reg[3]); const l = v < 0 ? l0 : l1; C.push(l, l, l); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); },
     tube(r0, r1, y0, y1, seg, reg, lean = 0) { const k = P.length / 3; for (let i = 0; i <= seg; i++) for (const [r, y, v] of [[r0, y0, 0], [r1, y1, 1]]) { const t = i / seg * 6.2832; n.set(Math.cos(t), 0, Math.sin(t)); P.push(n.x * r + lean * v, y, n.z * r); N.push(n.x, 0.2, n.z); U.push(reg[0] + (reg[2] - reg[0]) * i / seg, v ? reg[3] : reg[1]); C.push(0.85, 0.85, 0.85); } for (let i = 0; i < seg; i++) { const q = k + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } },
     crown(r, cnt, cy, rx, ry, size, reg, flat = 0) { for (let i = 0; i < cnt; i++) { const y = 1 - 2 * (i + 0.5) / cnt, t = i * 2.39996 + r() * 0.4, q = Math.sqrt(1 - y * y), k = 0.62 + r() * 0.3; const c = new THREE.Vector3(Math.cos(t) * q * rx * k, cy + y * ry * k, Math.sin(t) * q * rx * k); n.set(Math.cos(t) * q, y * 0.9 + 0.35, Math.sin(t) * q).normalize(); a.set(-Math.sin(t), (r() - 0.5) * 0.5, Math.cos(t)).normalize(); b.crossVectors(a, n).normalize(); if (b.y < 0) b.negate(); if (flat) b.lerp(new THREE.Vector3(Math.cos(t), -0.3, Math.sin(t)), flat).normalize(); const l = 0.58 + (y * 0.5 + 0.5) * 0.52, s = size * (0.85 + r() * 0.35); B.card(c, a, b, s, s, reg, n.clone(), l * 0.82, l * 1.06); } },
     done() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g; },

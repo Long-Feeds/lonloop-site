@@ -1,14 +1,14 @@
 // 落日狂飙 — 路边的人和动物：走路的村民（车来了会躲）、水牛、白鹭 / 海鸥
 import * as THREE from '../vendor/three.module.min.js';
-import { M, HALF } from './world.js?v=6de415b9';
-import { rng, clamp } from './noise.js?v=6de415b9';
+import { M, HALF } from './world.js?v=49590331';
+import { rng, clamp } from './noise.js?v=49590331';
 
 const merge = (list) => { const P = [], Nn = [], C = [], I = []; let k = 0; for (const [g, c] of list) { P.push(...g.attributes.position.array); Nn.push(...g.attributes.normal.array); const q = new THREE.Color(c), n = g.attributes.position.count; for (let i = 0; i < n; i++) C.push(q.r, q.g, q.b); for (const i of g.index.array) I.push(i + k); k += n; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.setIndex(I); return o; };
 const ball = (x, y, z, a, b, c, s = 10) => new THREE.SphereGeometry(1, s, Math.max(5, s * 0.7 | 0)).scale(a, b, c).translate(x, y, z);
 const stick = (p, q, r0, r1, s = 6) => { const d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]), g = new THREE.CylinderGeometry(r1, r0, d.length(), s).translate(0, d.length() / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return g.translate(...p); };
 
 export function createLife({ G, scene, world, quality }) {
-  const low = quality === 'low', NP = low ? 10 : 26, R = Math.random, m4 = new THREE.Matrix4(), b4 = new THREE.Matrix4(), l4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Matrix4().makeScale(0, 0, 0), col = new THREE.Color();
+  const low = quality === 'low', NP = low ? 10 : M.city ? 40 : 26, R = Math.random, m4 = new THREE.Matrix4(), b4 = new THREE.Matrix4(), l4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Matrix4().makeScale(0, 0, 0), col = new THREE.Color();
   // ---------- 村民：躯干、头、头发、手脚分开的实例，走路时手脚摆动 ----------
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), W = 0xffffff;
   // 躯干用旋成体压扁，肩宽腰收；小臂和手单独一件，跟肤色走
@@ -28,7 +28,7 @@ export function createLife({ G, scene, world, quality }) {
   const folk = Array.from({ length: NP }, (_, i) => { const c = { shirt: SH[R() * SH.length | 0], pants: PT[R() * PT.length | 0], skin: SK[R() * SK.length | 0], hair: HR[R() * HR.length | 0] }; parts.forEach(([k], j) => ims[j].setColorAt(i, col.setHex(c[k]))); return { x: 1e6, z: 0, y: 0, on: false, s: 0.92 + R() * 0.12, ph: R() * 6, wait: R() * 2 }; });
   const roads = world.roads.filter((r) => r.kind !== 'expwy' && r.kind !== 'coast' && (M.sea ? r.kind === 'town' || r.name === '中央大街' : true)), spots = M.villages || [];
   function place(p, px, pz) {
-    for (let t = 0; t < 6; t++) { const r = roads[R() * roads.length | 0], i = 3 + (R() * (r.n - 6) | 0), d = Math.hypot(r.x[i] - px, r.z[i] - pz); if (d < 45 || d > 230) continue; if (!M.sea && !spots.some((s) => Math.hypot(s.x - r.x[i], s.z - r.z[i]) < Math.max(s.hw, s.hh) + 70) && R() < 0.85) continue; const sd = R() < 0.5 ? 1 : -1, off = (r.width / 2 + 1.1 + R() * 0.9) * sd, x = r.x[i] - r.dz[i] * off, z = r.z[i] + r.dx[i] * off, o = world.roadQuery(x, z, 2); if (o && o.road !== r && o.dist < o.road.width / 2 + 0.6) continue; if (world.collide(x, z, 0.5, []).length) continue;
+    for (let t = 0; t < 6; t++) { const h = M.city && R() < 0.65 ? world.roadQuery(px, pz, 3) : null, r = h && h.road.n > 12 ? h.road : roads[R() * roads.length | 0], i = h && h.road === r ? clamp(h.i + (R() * 140 - 70 | 0), 3, r.n - 4) : 3 + (R() * (r.n - 6) | 0), d = Math.hypot(r.x[i] - px, r.z[i] - pz); if (d < 45 || d > 230) continue; if (!M.sea && !M.city && !spots.some((s) => Math.hypot(s.x - r.x[i], s.z - r.z[i]) < Math.max(s.hw, s.hh) + 70) && R() < 0.85) continue; const sd = R() < 0.5 ? 1 : -1, off = (r.width / 2 + 1.1 + R() * 0.9) * sd, x = r.x[i] - r.dz[i] * off, z = r.z[i] + r.dx[i] * off, o = world.roadQuery(x, z, 2); if (o && o.road !== r && o.dist < o.road.width / 2 + 0.6) continue; if (world.collide(x, z, 0.5, []).length) continue;
       Object.assign(p, { on: true, r, i, u: i, off, dir: R() < 0.5 ? 1 : -1, x, z, y: world.terrainH(x, z), h: 0, sp: 1 + R() * 0.7, jump: 0, jx: 0, jz: 0, lie: 0, stand: R() < 0.3 }); return; }
   }
   let scareT = 0;

@@ -17,9 +17,12 @@
 
 ## 地图
 
-- `js/world.js` 里的 `MAPS` 有两张：`isle`（鸣沙岛，虚构）和 `taihe`（早住村，见 `js/taihe.js`）。`?map=taihe` 直接进；存档字段是 `map`，成绩分开记在 `maps.taihe`。
+- `js/world.js` 里的 `MAPS` 有三张：`isle`（鸣沙岛，虚构）、`taihe`（早住村，见 `js/taihe.js`）、`county`（泰和县城，见 `js/county.js` 和 `js/city.js`）。`?map=taihe` 直接进；存档字段是 `map`，成绩分开记在 `maps.taihe`。
 - `js/taihe-data.js` 由 `python3 taihe.py osm.json dem.json ../../games/sundown/js/taihe-data.js` 生成：Overpass 的道路、铁路、高压线（ODbL，页面里要留署名）加 SRTM 高程。
 - 村子、水塘、稻田、红土坡在 `taihe.js` 顶部，坐标是 1300 像素见方的影像像素，`s(px, py)` 换算成米（x 每像素 4.154，z 每像素 4.626）。
+- 县城：`county/` 目录是数据管线，在一个工作目录里放好 `osm.json`（Overpass，含道路、水系、学校、住宅区）、`dem.json`（SRTM，`dem.py`）、`sat.jpg`（3330 像素见方、2 米一像素的影像，只用来判读，**不入库**），然后依次跑 `strokes.py`（把 OSM 碎段拼成整条路）→ `gen.py`（路网、路口、江岸、地类；双向分幅合并也在这里）→ `bld.py`（按屋顶亮度和北侧影子找楼，约 1 分钟）→ `pick.py`（去重叠）→ `out.py ../../../games/sundown/js/county-data.js`（临街补楼、层数、朝向、精确避让路面）。用 `uv run --with numpy,scipy,shapely,pillow python X.py`。
+- 县城哪些是真的：主路走向和路名、江岸、桥、水渠、公园布局、操场、学校和小区的名字与位置、楼的位置朝向。哪些是推想：无名路叫“地名 + 街/巷”，楼的外观和店名，层数（按影长估），快阁的准确位置，国道连接线。
+- `js/city.js`：`planJunctions` 算路口外形、退让线和红绿灯相位（26 秒一轮），`road.stops` 给车流停车用，`road.wk` 是人行道掩码。祥和大道是两条单行道（路 6 向东、路 9 向西），间距大于 52 米的西段中间挖水渠，其余是绿化带。路序被任务取点引用（`missions.js` 的 `at(路号, 比例)`），重出数据后路序变了要一起改。
 - 树、草、地面在 `js/nature.js`；泛光和调色在 `js/post.js`（低画质不用，`?nopost` 可关）。
 
 ## 玩法与天气模块（games/sundown/js）
@@ -27,4 +30,4 @@
 - `play.js`：等级经验、发现道路、奖励牌（位置由种子随机，改生成条件会让老存档的编号对不上）、倒带、街头约车。
 - `weather.js`：雨丝、水花、湿路面。水洼直接写在路面材质的着色器里，`world.grip` 控制抓地。
 - `life.js`：村民、水牛、白鹭和海鸥，都是实例化绘制。`photo.js`：拍照模式。
-- 测试用网址参数：`?wx=rain|clear|auto`、`?autoplay&speed=4`、`?map=taihe|isle`。
+- 测试用网址参数：`?wx=rain|clear|auto`、`?autoplay&speed=4`、`?map=taihe|isle|county`。

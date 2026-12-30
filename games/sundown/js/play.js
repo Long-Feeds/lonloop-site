@@ -1,8 +1,8 @@
 // 落日狂飙 — 自由玩法：倒带、等级、奖励牌、发现道路、路上随手约车
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS } from './cars.js?v=6de415b9';
-import { HALF, M } from './world.js?v=6de415b9';
-import { rng, clamp, wrapAngle } from './noise.js?v=6de415b9';
+import { CARS } from './cars.js?v=49590331';
+import { HALF, M } from './world.js?v=49590331';
+import { rng, clamp, wrapAngle } from './noise.js?v=49590331';
 
 const TITLES = [[1, '新手上路'], [4, '通勤老手'], [8, '山路常客'], [13, '老司机'], [19, '赛道熟客'], [26, '传奇车手'], [35, '车神']];
 const need = (lv) => Math.round(900 * Math.pow(lv, 1.18) / 50) * 50; // 从 lv 升到下一级要的经验

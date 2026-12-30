@@ -1,8 +1,10 @@
-// 落日狂飙 — 世界：道路、地形、建筑、植被、可破坏物、坡道。地图有两张：鸣沙岛（虚构）和早住村（真实地理，见 taihe.js）
+// 落日狂飙 — 世界：道路、地形、建筑、植被、可破坏物、坡道。地图有三张：鸣沙岛（虚构）、早住村（taihe.js）、泰和县城（county.js + city.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=6de415b9';
-import { TAIHE } from './taihe.js?v=6de415b9';
-import { groundMaterial, createForest, createGrass } from './nature.js?v=6de415b9';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=49590331';
+import { TAIHE } from './taihe.js?v=49590331';
+import { COUNTY } from './county.js?v=49590331';
+import { planJunctions } from './city.js?v=49590331';
+import { groundMaterial, createForest, createGrass } from './nature.js?v=49590331';
 
 const ISLE_TOWN = { x: 300, z: 330, hw: 190, hh: 140, y: 12 };
 const ISLE_DESERT = { x: -470, z: 430, r: 250 };
@@ -147,7 +149,7 @@ const ISLE = {
 };
 
 /** 当前地图：网址 ?map= 优先，其次是上次的选择 */
-export const MAPS = { isle: ISLE, taihe: TAIHE };
+export const MAPS = { isle: ISLE, taihe: TAIHE, county: COUNTY };
 const pick = (() => { try { return new URLSearchParams(location.search).get('map') || JSON.parse(localStorage.getItem('sundown-save-v1') || '{}').map; } catch (_) { return null; } })();
 export const M = MAPS[pick] || ISLE;
 export const HALF = M.half, TOWN = M.town, DESERT = M.desert;
@@ -166,16 +168,17 @@ function smoothLine(P, closed, step, round) {
 // ---------- textures ----------
 const ROAD_LEN = 28; // 一张路面贴图对应的长度（米）
 function roadTexture(kind) {
-  const W0 = kind === 'expwy' ? 512 : 256, H0 = 512, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'), r = rng(kind.length * 7 + 3), slab = kind === 'village';
-  g.fillStyle = slab ? '#a39f95' : { town: '#4d4a45', pass: '#545049', county: '#5b574e' }[kind] || '#494640'; g.fillRect(0, 0, W0, H0);
+  const W0 = kind === 'expwy' || kind === 'city4' ? 512 : 256, H0 = 512, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d'), r = rng(kind.length * 7 + 3), slab = kind === 'village';
+  g.fillStyle = slab ? '#a39f95' : { town: '#4d4a45', pass: '#545049', county: '#5b574e', city4: '#4b4843', lane2: '#4b4843', lane: '#6b675e' }[kind] || '#494640'; g.fillRect(0, 0, W0, H0);
   for (let i = 0; i < 9000; i++) { const v = (slab ? 120 : 50) + r() * 70 | 0; g.fillStyle = `rgba(${v + 3},${v},${v - 5},.34)`; g.fillRect(r() * W0, r() * H0, 1 + r() * 1.4, 1 + r() * 1.4); }
-  const lanes = kind === 'expwy' ? [0.11, 0.235, 0.36, 0.64, 0.765, 0.89] : slab ? [0.5] : [0.27, 0.73];
+  const lanes = kind === 'city4' ? [0.14, 0.37, 0.63, 0.86] : kind === 'expwy' ? [0.11, 0.235, 0.36, 0.64, 0.765, 0.89] : slab ? [0.5] : [0.27, 0.73];
   if (!slab) for (const l of lanes) for (const o of [-0.045, 0.045]) { const w = W0 * (kind === 'expwy' ? 0.03 : 0.07), x = (l + o * (kind === 'expwy' ? 0.55 : 1.5)) * W0, q = g.createLinearGradient(x - w, 0, x + w, 0); q.addColorStop(0, 'rgba(20,20,24,0)'); q.addColorStop(0.5, 'rgba(20,20,24,.3)'); q.addColorStop(1, 'rgba(20,20,24,0)'); g.fillStyle = q; g.fillRect(x - w, 0, w * 2, H0); }
   if (slab) { g.fillStyle = 'rgba(60,58,52,.55)'; for (let y = 0; y < H0; y += H0 / 7) g.fillRect(0, y, W0, 1.6); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(110,92,66,${0.05 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * W0, r() * H0, 10 + r() * 34, 6 + r() * 22, r() * 3, 0, 7); g.fill(); } }
   g.strokeStyle = 'rgba(30,28,26,.3)'; g.lineWidth = 0.6; for (let i = 0; i < (kind === 'expwy' ? 2 : 5); i++) { let x = r() * W0, y = r() * H0; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (r() - 0.5) * 34; y += r() * 26; g.lineTo(x, y); } g.stroke(); }
   if (!slab && kind !== 'expwy') for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(34,35,40,.42)'; g.fillRect(r() * W0 * 0.8, r() * H0, 20 + r() * 50, 30 + r() * 90); }
   const line = (x, w, col, y0 = 0, y1 = H0) => { g.fillStyle = col; g.globalAlpha = 0.9; g.fillRect(x * W0 - w / 2, y0, w, y1 - y0); g.globalAlpha = 1; }, wh = '#e6e6e0', ye = '#e0ae2c', dash = (x, w, col) => { line(x, w, col, 0, H0 * 0.2); line(x, w, col, H0 * 0.5, H0 * 0.7); };
   if (kind === 'expwy') { for (const x of [0.045, 0.422, 0.578, 0.955]) line(x, 5, wh); for (const x of [0.17, 0.298, 0.702, 0.83]) dash(x, 4, wh); g.fillStyle = '#4d5d33'; g.fillRect(0.45 * W0, 0, 0.1 * W0, H0); for (let i = 0; i < 700; i++) { g.fillStyle = `hsl(${80 + r() * 30},${30 + r() * 20}%,${18 + r() * 22}%)`; g.fillRect((0.452 + r() * 0.094) * W0, r() * H0, 3 + r() * 4, 3 + r() * 4); } line(0.447, 5, '#9a9a94'); line(0.553, 5, '#9a9a94'); }
+  else if (kind === 'city4') { line(0.03, 6, wh); line(0.97, 6, wh); dash(0.255, 6, wh); dash(0.745, 6, wh); line(0.491, 5, ye); line(0.509, 5, ye); } else if (kind === 'lane2') { line(0.04, 6, wh); line(0.96, 6, wh); dash(0.5, 6, wh); } else if (kind === 'lane') { g.fillStyle = 'rgba(60,58,52,.4)'; for (let y = 0; y < H0; y += H0 / 6) g.fillRect(0, y, W0, 1.4); }
   else if (!slab) { line(0.045, 6, wh); line(0.955, 6, wh); if (kind === 'town') dash(0.5, 6, wh); else if (kind === 'county') dash(0.5, 6, ye); else if (kind === 'pass' || kind === 'g105') { line(0.483, 4.5, ye); line(0.517, 4.5, ye); } else dash(0.5, 6, ye); }
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -220,6 +223,7 @@ export function buildWorld(scene, quality) {
     road.len = road.cum[n - 1] + (d.closed ? Math.hypot(road.x[0] - road.x[n - 1], road.z[0] - road.z[n - 1]) : 0);
     W.roads.push(road);
   }
+  if (M.loop) { const L = smoothLine(M.loop, true, 3, 5), n = L.length, o = { id: -1, name: '县城环线', kind: 'city4', closed: true, width: 15, n, x: Float32Array.from(L, (p) => p[0]), z: Float32Array.from(L, (p) => p[1]), y: Float32Array.from(L, (p) => M.roadH(p[0], p[1])), dx: new Float32Array(n), dz: new Float32Array(n), cum: new Float32Array(n), def: {} }; for (let i = 0; i < n; i++) { const a = (i - 1 + n) % n, b = (i + 1) % n, l = Math.hypot(o.x[b] - o.x[a], o.z[b] - o.z[a]) || 1; o.dx[i] = (o.x[b] - o.x[a]) / l; o.dz[i] = (o.z[b] - o.z[a]) / l; if (i) o.cum[i] = o.cum[i - 1] + Math.hypot(o.x[i] - o.x[i - 1], o.z[i] - o.z[i - 1]); } o.len = o.cum[n - 1] + Math.hypot(o.x[0] - o.x[n - 1], o.z[0] - o.z[n - 1]); W.loop = o; }
   // road spatial hash
   const rhash = new Map();
   const hk = (cx, cz) => cx * 100003 + cz;
@@ -236,7 +240,7 @@ export function buildWorld(scene, quality) {
         if (filter >= 0 && a[k] !== filter) continue;
         const road = W.roads[a[k]], s = a[k + 1];
         const ddx = x - road.x[s], ddz = z - road.z[s], d2 = ddx * ddx + ddz * ddz;
-        if (d2 < bd) { bd = d2; best = [road, s]; }
+        const e = M.city ? Math.sqrt(d2) - road.width / 2 : d2; if (e < bd) { bd = e; best = [road, s]; }
       }
     }
     if (!best) return null;
@@ -253,16 +257,22 @@ export function buildWorld(scene, quality) {
     return { road, i: s, along, side, dist: Math.abs(side), y, dx: road.dx[s], dz: road.dz[s], s: road.cum[s] + along };
   }
   W.roadQuery = roadQuery;
+  /** 离别的路（除 own 外）的路沿不到 m 米 */
+  W.nearOther = (x, z, own, m) => { const cx = Math.floor(x / ROAD_CELL), cz = Math.floor(z / ROAD_CELL); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = rhash.get(hk(cx + i, cz + j)); if (!a) continue; for (let k = 0; k < a.length; k += 2) { const road = W.roads[a[k]]; if (road === own || (own?.deck && road.id === 0) || (road.deck && own?.id === 0)) continue; const s = a[k + 1], l = road.width / 2 + m; if ((x - road.x[s]) ** 2 + (z - road.z[s]) ** 2 < l * l) return true; } } return false; };
+  W.nearAny = (x, z, m) => W.nearOther(x, z, null, m);
   /** 立交附近：按车所在高度选上层或下层的路 */
   function layerQuery(x, z, y) {
     let top = null; for (const b of W.bridges) { if (Math.abs(b.x - x) > 60 || Math.abs(b.z - z) > 60) continue; for (const r of [b.up, b.lo]) { const q = roadQuery(x, z, 1, r.id); if (q && q.dist < r.width / 2 + 0.6 && q.y < y + 2.6 && (!top || q.y > top.y)) top = q; } if (top) return top; const q = roadQuery(x, z, 1, b.lo.id); return q && q.y < y + 2.6 ? q : undefined; }
     return undefined;
   }
 
+  /** 过江大桥：两岸之间按直线起拱，这一段不压地形 */
+  function layDeck(road) { let a = -1, b = 0; for (let i = 0; i < road.n; i++) if (M.river(road.x[i], road.z[i]) > -26) { if (a < 0) a = i; b = i; } a -= 14; b += 14; const ya = road.y[a], yb = road.y[b]; for (let i = a; i <= b; i++) { const t = (i - a) / (b - a); road.y[i] = lerp(ya, yb, t) + 6.5 * smoothstep(0, 0.28, t) * smoothstep(1, 0.72, t); } road.deck = [a, b]; }
   // road heights
   for (const road of W.roads) {
     const d = road.def;
     if (d.flat !== undefined) { road.y.fill(d.flat); continue; }
+    if (M.roadH) { for (let i = 0; i < road.n; i++) road.y[i] = Math.max(M.minRoad, M.roadH(road.x[i], road.z[i])); if (d.deck) layDeck(road); continue; }
     const raw = new Float32Array(road.n);
     for (let i = 0; i < road.n; i++) raw[i] = M.rawHeight(road.x[i], road.z[i]);
     let sm = boxBlur(raw, 18, road.closed, 3);
@@ -299,9 +309,10 @@ export function buildWorld(scene, quality) {
   // 路基：每个路点往周围的格点写距离和高度，离路近的地面拉平到路面
   const rd = new Float32Array(NV * NV).fill(1e9), ry = new Float32Array(NV * NV), rw = new Float32Array(NV * NV), OUT = 24;
   const splat = (road, i0, i1, force) => { for (let i = i0; i <= i1; i++) { const R0 = road.width / 2 + CELL * 0.85, r = R0 + OUT, a = Math.max(0, Math.ceil((road.x[i] - r + HALF) / CELL)), b = Math.min(SEG, Math.floor((road.x[i] + r + HALF) / CELL)), c = Math.max(0, Math.ceil((road.z[i] - r + HALF) / CELL)), d = Math.min(SEG, Math.floor((road.z[i] + r + HALF) / CELL)); for (let v = c; v <= d; v++) for (let u = a; u <= b; u++) { const k = v * NV + u, e = Math.hypot(-HALF + u * CELL - road.x[i], -HALF + v * CELL - road.z[i]); if (force ? e < R0 + 5 && (rw[k] >= 0 || e < rd[k]) : e < rd[k]) { rd[k] = e; ry[k] = road.y[i]; rw[k] = force ? -R0 - 5 : R0; } } } };
-  for (const road of W.roads) splat(road, 0, road.n - 1);
+  for (const road of W.roads) { if (road.deck) { let [a, b] = road.deck; const up = (i) => road.y[i] - M.rawHeight(road.x[i], road.z[i]) < 1.4; while (a < b && up(a)) a++; while (b > a && up(b)) b--; splat(road, 0, a); splat(road, b, road.n - 1); } else splat(road, 0, road.n - 1); }
   for (const b of W.bridges) splat(b.lo, Math.max(0, b.j - Math.ceil(b.up.width / 6) - 3), Math.min(b.lo.n - 1, b.j + Math.ceil(b.up.width / 6) + 3), true);
   for (let k = 0; k < hm.length; k++) if (rd[k] < 1e8) { const R0 = Math.abs(rw[k]); hm[k] = lerp(hm[k], ry[k] - 0.3, rw[k] < 0 ? 1 : smoothstep(R0 + OUT, R0, rd[k])); }
+  M.ditch?.(hm, NV, CELL); if (M.junc) planJunctions(W, M);
   function terrainH(x, z) {
     const fx = clamp((x + HALF) / CELL, 0, SEG - 0.001), fz = clamp((z + HALF) / CELL, 0, SEG - 0.001);
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j;
@@ -337,7 +348,9 @@ export function buildWorld(scene, quality) {
   function groundInfo(x, z, y0) {
     let q; if (W.bridges.length && y0 !== undefined) q = layerQuery(x, z, y0); if (q === undefined) q = roadQuery(x, z, 1);
     let y, onRoad = false;
-    if (q && q.dist < q.road.width / 2 + 0.6) { y = q.y; onRoad = true; }
+    if (q && q.dist < q.road.width / 2 + (M.city ? 0.15 : 0.6)) { y = q.y; onRoad = true; }
+    else if (M.city && q && q.dist < q.road.width / 2 + q.road.walk + 0.3 && q.road.wk && q.road.wk[q.i * 2 + (q.side > 0 ? 0 : 1)]) { y = q.y + 0.16; onRoad = true; }
+    else if (M.city && W.junctionAt(x, z)) { y = M.roadH(x, z); onRoad = true; }
     else y = terrainH(x, z);
     const r = W.ramps.length ? rampHeight(x, z) : null;
     if (r && Math.abs(r.ramp.y - y) < 4) y += r.h;
@@ -374,7 +387,7 @@ export function buildWorld(scene, quality) {
   }
 
   // ---------- road meshes ----------
-  const texCache = {};
+  const texCache = {}, matCache = {};
   W.roads.forEach((road, ri) => {
     const kind = road.kind;
     const tex = texCache[kind] || (texCache[kind] = roadTexture(kind));
@@ -400,15 +413,16 @@ export function buildWorld(scene, quality) {
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(idx);
     // winding check: flip if facing down
-    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: kind === 'village' ? 0.95 : 0.86, metalness: 0, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2 - ri, polygonOffsetUnits: -4 - ri * 2, side: THREE.DoubleSide });
-    W.roadMats.push(mat); const mesh = new THREE.Mesh(geo, mat);
+    const lv = M.city ? { lane: 1, county: 2, town: 3, g105: 4, lane2: 5, city4: 6 }[kind] : ri;
+    const mat = (M.city && matCache[kind]) || new THREE.MeshStandardMaterial({ map: tex, roughness: kind === 'village' ? 0.95 : 0.86, metalness: 0, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2 - lv, polygonOffsetUnits: -4 - lv * 2, side: THREE.DoubleSide });
+    if (!M.city || !matCache[kind]) { matCache[kind] = mat; W.roadMats.push(mat); } const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     scene.add(mesh);
   });
 
   // ---------- 立交桥：桥面板、护栏、桥墩、桥头挡墙 ----------
-  if (W.bridges.length) {
+  if (W.bridges.length && !M.city) {
     const con = new THREE.MeshLambertMaterial({ color: 0xa9a79f }), rail = new THREE.MeshLambertMaterial({ color: 0xc9ccce }), list = [];
     const box = (x, y, z, a, sx, sy, sz, m) => { const q = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); q.position.set(x, y, z); q.rotation.y = a; q.castShadow = q.receiveShadow = true; list.push(q); };
     for (const b of W.bridges) {
@@ -447,13 +461,13 @@ export function buildWorld(scene, quality) {
       fM.identity(); fT.makeTranslation(f.p[0], f.p[1], f.p[2]).multiply(fR.makeRotationY(f.yaw)).multiply(fR.makeRotationAxis(fAx.set(f.ax[0], 0, f.ax[1]), f.a)).multiply(fR.makeTranslation(-f.x, -f.y - f.c, -f.z)); place(f, fT);
     }
   };
-  W.collide = function (x, z, rad, out) {
+  W.collide = function (x, z, rad, out, y) {
     out.length = 0;
     const key = hk(Math.floor(x / SC), Math.floor(z / SC)), lz0 = lazy.get(key); if (lz0) { lazy.delete(key); lz0.forEach((f) => f()); }
     const a = shash.get(key);
     if (!a) return out;
     for (const o of a) {
-      if (o.gone) continue;
+      if (o.gone || y < o.y0 || y > o.y1) continue; // 桥上的栏杆和桥下的桥墩分层算
       if (o.r) {
         const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), m = rad + o.r;
         if (d < m && d > 1e-4) out.push({ nx: dx / d, nz: dz / d, pen: m - d, o });
@@ -549,12 +563,13 @@ export function buildWorld(scene, quality) {
       if (Math.hypot(terrainH(x + 4, z) - h, terrainH(x, z + 4) - h) / 4 > 0.95) continue; if (M.sea && (h < 3.5 || h > 165)) continue;
       F.add(t[0], x, h, z, t[1], R() * 6.28, R());
     }
+    M.trees?.(W, F, R, terrainH, low);
     F.build((v, im, i) => {
       const [x, y, z, s] = v, r = 0.55 * s, seen = new Set(), reg = () => { if (v[6]) return; v[6] = 1; part(fellable(x, y, z, 'tree', r, { min: 6, loss: 0.13 * s, c: 2.6 * s, lie: 0.9 * s }), im, i); };
       for (const ax of [-r, r]) for (const az of [-r, r]) { const k = hk(Math.floor((x + ax) / SC), Math.floor((z + az) / SC)); if (seen.has(k)) continue; seen.add(k); const L = lazy.get(k); L ? L.push(reg) : lazy.set(k, [reg]); }
     });
     W.treeCount = F.count;
-    const grass = createGrass(scene, quality, (x, z) => { if (Math.abs(x) > HALF - 30 || Math.abs(z) > HALF - 30) return 0; const q = roadQuery(x, z, 1); if (q && q.dist < q.road.width / 2 + 1.3) return 0; return M.grass(x, z, terrainH(x, z)); }, terrainH);
+    const grass = createGrass(scene, quality, (x, z) => { if (Math.abs(x) > HALF - 30 || Math.abs(z) > HALF - 30) return 0; const q = roadQuery(x, z, 1); if (q && q.dist < q.road.width / 2 + 1.3 + (q.road.walk || 0)) return 0; if (M.city && W.junctionAt(x, z)) return 0; return M.grass(x, z, terrainH(x, z)); }, terrainH);
     W.updateNature = (dt, cx, cz) => { F.update(dt, cx, cz); grass.update(cx, cz); };
   }
   if (M.build) M.build(W, { scene, quality, R, N, terrainH, roadQuery, addCollider, fellable, part, nearRoad, mergeGeos, hk });
@@ -578,7 +593,7 @@ export function buildWorld(scene, quality) {
   // ---------- roadside posts & lamps ----------
   {
     const posts = [], lamps = [], blocked = (x, z, own, m) => W.roads.some((r) => { if (r === own) m = Math.min(m, 0.6); const lim = (r.width / 2 + m) ** 2; for (let i = 0; i < r.n; i++) if ((r.x[i] - x) ** 2 + (r.z[i] - z) ** 2 < lim) return true; return false; });
-    for (const road of W.roads) {
+    if (!M.city) for (const road of W.roads) {
       if (road.kind === 'town') {
         for (let i = 0; i < road.n; i += 14) for (const sd of [1, -1]) {
           const off = road.width / 2 + 2.2;
@@ -612,7 +627,7 @@ export function buildWorld(scene, quality) {
     lamps.forEach((l, i) => { e.set(0, l[3], 0); q4.setFromEuler(e); pv.set(l[0], l[1], l[2]); m4.compose(pv, q4, one); lampIm.setMatrixAt(i, m4); bulbIm.setMatrixAt(i, m4); const f = (l[4] = fellable(l[0], l[1], l[2], 'lamp', 0.35, { min: 6, loss: 0.09, c: 3.6, lie: 0.3 })); part(f, lampIm, i); part(f, bulbIm, i); });
     lampIm.castShadow = quality !== 'low';
     scene.add(lampIm, bulbIm);
-    W.lampMats.push(bulbMat);
+    if (lamps.length) W.lampMats.push(bulbMat);
     // light pools on the ground (cheap fake lighting at night)
     const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,210,140,1)'); gr.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
@@ -620,7 +635,7 @@ export function buildWorld(scene, quality) {
     lamps.forEach((l, i) => { e.set(0, l[3], 0); q4.setFromEuler(e); pv.set(l[0], l[1], l[2]); m4.compose(pv, q4, one); poolIm.setMatrixAt(i, m4); part(l[4], poolIm, i); });
     poolIm.renderOrder = 2;
     scene.add(poolIm);
-    W.poolMat = poolMat;
+    W.poolMat ||= poolMat;
   }
 
   // ---------- breakables (fences & cones) ----------
@@ -636,7 +651,7 @@ export function buildWorld(scene, quality) {
     };
     // place fences on the outside of sharp bends
     for (const road of W.roads) {
-      if (road.kind === 'town') continue;
+      if (road.kind === 'town' || (M.city && road.kind !== 'county' && road.kind !== 'g105')) continue;
       for (let i = 12; i < road.n - 12; i += 6) {
         const a = Math.atan2(road.dz[i - 10], road.dx[i - 10]), b = Math.atan2(road.dz[i + 10], road.dx[i + 10]);
         let da = b - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
@@ -645,7 +660,7 @@ export function buildWorld(scene, quality) {
     }
     // cones around town
     const town = W.roads[1];
-    for (let i = 0; i < town.n; i += 70) addRow(town, i, 5, 1, 'cone');
+    if (!M.city) for (let i = 0; i < town.n; i += 70) addRow(town, i, 5, 1, 'cone');
     for (const [ri, i0] of M.cones || []) addRow(W.roads[ri], i0, 6, 1, 'cone');
     items.forEach((it) => { it.hrot = it.rot; });
     const fenceGeo = mergeGeos([new THREE.BoxGeometry(0.12, 1.0, 0.12).translate(-1.3, 0.5, 0), new THREE.BoxGeometry(0.12, 1.0, 0.12).translate(1.3, 0.5, 0), new THREE.BoxGeometry(2.9, 0.22, 0.06).translate(0, 0.85, 0), new THREE.BoxGeometry(2.9, 0.22, 0.06).translate(0, 0.45, 0)]);
@@ -748,7 +763,7 @@ export function buildWorld(scene, quality) {
 
   // ---------- minimap base ----------
   {
-    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+    const S = M.city ? 2048 : 1024, c = document.createElement('canvas'); c.width = c.height = S;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(W.groundCanvas, 0, 0, S, S);
     if (M.sea) { const s0 = 256, t = document.createElement('canvas'); t.width = t.height = s0; const tg = t.getContext('2d'), im = tg.createImageData(s0, s0); for (let y = 0; y < s0; y++) for (let x = 0; x < s0; x++) { const h = terrainH(-HALF + (x + 0.5) / s0 * HALF * 2, -HALF + (y + 0.5) / s0 * HALF * 2), o = (y * s0 + x) * 4; im.data.set([22, 60, 92, clamp((0.8 - h) * 160, 0, 255)], o); } tg.putImageData(im, 0, 0); g.drawImage(t, 0, 0, S, S); }
     M.mapExtra?.(g, (v) => ((v + HALF) / (HALF * 2)) * S, W);
@@ -756,7 +771,7 @@ export function buildWorld(scene, quality) {
     const toM = (v) => ((v + HALF) / (HALF * 2)) * S;
     for (const pass of [0, 1]) for (const road of W.roads) {
       g.strokeStyle = pass ? (road.kind === 'pass' ? '#ffd27a' : '#f4f1ea') : 'rgba(20,20,30,.7)';
-      g.lineWidth = (pass ? 4.4 : 8.8) * (road.kind === 'village' ? 0.55 : road.kind === 'expwy' ? 1.25 : 1) * (M.sea ? 1 : 0.8);
+      g.lineWidth = (pass ? 4.4 : 8.8) * (road.kind === 'village' ? 0.55 : road.kind === 'expwy' ? 1.25 : 1) * (M.sea ? 1 : 0.8) * (M.city ? { city4: 1.75, lane2: 1.4, g105: 1.5, town: 1.05, county: 1 }[road.kind] || 0.6 : 1);
       g.beginPath();
       for (let i = 0; i < road.n; i += 2) { const X = toM(road.x[i]), Y = toM(road.z[i]); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
       if (road.closed) g.closePath();

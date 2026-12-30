@@ -23,7 +23,7 @@ def clean(text):
 
 
 files = sorted(JS.glob("*.js"))
-models = digest(p.read_bytes() for p in sorted((ROOT / "models").iterdir()))
+models = digest(p.read_bytes() for p in [*sorted((ROOT / "models").iterdir()), *sorted((ROOT / "sounds").glob("*.bin"))])
 texts = {}
 for p in files:
     t = clean(p.read_text())

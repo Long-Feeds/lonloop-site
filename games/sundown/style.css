@@ -296,3 +296,4 @@ body.photo #photo-ui{display:flex}body.photo #hud,body.photo #speedfx{display:no
 #ph-looks button{padding:5px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:none;color:#fff;font:inherit;cursor:pointer}#ph-looks button.on{background:#ff8a3a;border-color:#ff8a3a;color:#22102e;font-weight:700}
 @media (max-width:1000px){.ph-row small{display:none}}
 @media (max-height:520px){#photo-ui{gap:5px 12px;padding:8px 12px}.ph-row small{display:none}.ph-row input{width:88px}#clock{display:none}#duel-tip{bottom:calc(20px + var(--sb))}}
+.fine a{color:#ffb98a}

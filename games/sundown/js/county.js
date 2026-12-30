@@ -1,8 +1,8 @@
 // 落日狂飙 — 泰和县城地图：澄江镇城区 6.5 公里见方。路网、赣江、地形、楼栋位置来自真实数据（见 county-data.js），楼房外观在 city.js 里生成
 import * as THREE from '../vendor/three.module.min.js';
-import { ROADS, JUNC, RIVER, PONDS, TRACK, PLACES, DEM, CLS, BLD } from './county-data.js?v=49590331';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=49590331';
-import { buildCity, cityTrees } from './city.js?v=49590331';
+import { ROADS, JUNC, RIVER, PONDS, TRACK, PLACES, DEM, CLS, BLD } from './county-data.js?v=9dfedc65';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=9dfedc65';
+import { buildCity, cityTrees } from './city.js?v=9dfedc65';
 
 const HALF = 3250, N = makeNoise(20261231), bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const pairs = (a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
@@ -51,6 +51,7 @@ function waterAt(x, z) {
 // ---------- 楼栋 ----------
 const bd = bytes(BLD), bv = new DataView(bd.buffer);
 export const buildings = Array.from({ length: bd.length / 10 }, (_, i) => { const o = i * 10, b = bd[o + 8]; return { x: bv.getInt16(o, true) / 8, z: bv.getInt16(o + 2, true) / 8, a: bd[o + 4] * 2 * Math.PI / 180, w: bd[o + 5] / 2, d: bd[o + 6] / 2, fl: bd[o + 7], style: b & 7, roof: b >> 3 & 3, side: b >> 5 & 3, shop: b >> 7, tint: bd[o + 9] }; });
+for (const b of buildings) if (b.w === 60 && Math.hypot(b.x - 212.9, b.z - 803.2) < 1) { b.w = 44; b.x -= 7.9; b.z -= 1.4; } // 这栋的东头伸进了西昌巷二，截短
 const occ = new Uint8Array(1300 * 1300); for (const b of buildings) { const c = Math.cos(b.a), s = Math.sin(b.a), R = Math.hypot(b.w, b.d) / 2 + 3; for (let z = b.z - R; z <= b.z + R; z += 5) for (let x = b.x - R; x <= b.x + R; x += 5) { const u = (x - b.x) * c + (z - b.z) * s, v = -(x - b.x) * s + (z - b.z) * c; if (Math.abs(u) < b.w / 2 + 3.5 && Math.abs(v) < b.d / 2 + 3.5) occ[clamp((z + HALF) / 5 | 0, 0, 1299) * 1300 + clamp((x + HALF) / 5 | 0, 0, 1299)] = 1; } }
 export const occupied = (x, z) => occ[clamp((z + HALF) / 5 | 0, 0, 1299) * 1300 + clamp((x + HALF) / 5 | 0, 0, 1299)];
 // 市民公园：中轴广场、圆形喷泉、弧形步道，照影像描的（影像局部坐标 → 米）

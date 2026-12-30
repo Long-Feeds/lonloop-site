@@ -1,10 +1,10 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, EngineSim } from './engine.js?v=49590331';
+import { ENGINES, REAL, EngineSim } from './engine.js?v=9dfedc65';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {
   let ctx = null, master, eng = null, music = null;
-  const A = {
+  const A = { banks: {},
     enabled: true, musicOn: true,
     get ready() { return !!ctx; },
     unlock() {
@@ -35,17 +35,23 @@ export function createAudio() {
   function buildEngine() {
     // 声浪：在音频线程里逐样本合成；不支持 AudioWorklet 的浏览器退回主线程
     const eOut = ctx.createGain(); eOut.gain.value = ENGINE_VOL; const cab = ctx.createBiquadFilter(); cab.type = 'lowpass'; cab.frequency.value = 18000; cab.Q.value = 0.3; eOut.connect(cab); cab.connect(master); // cab：坐在车里时隔着车厢听
-    let send = () => {}, last = null; const post = (m) => { last = { ...last, ...m, shift: 0 }; send(m); };
+    let send = () => {}, last = null, give = null; const got = {}, wait = {}; const post = (m) => { last = { ...last, ...m, shift: 0 }; send(m); };
+    // 真车录音按需下载：只取当前车用的那一份，失败就继续用合成声
+    const need = (key) => {
+      if (!REAL.includes(key) || wait[key]) return; wait[key] = 1;
+      fetch(new URL('../sounds/' + key + '.bin' + new URL(import.meta.url).search, import.meta.url)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { got[key] = b; if (give) give(key, b); }).catch(() => { setTimeout(() => { wait[key] = 0; }, 20000); });
+    };
+    const flush = () => { for (const k in got) give(k, got[k]); };
     const fallback = () => {
       const sim = new EngineSim(ctx.sampleRate), sp = ctx.createScriptProcessor(1024, 1, 2);
       sp.onaudioprocess = (e) => sim.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), 1024);
       send = (m) => { if (m.key && m.key !== sim.key) sim.set(m.key); if (m.shift) sim.shift(); if (m.rpm !== undefined) Object.assign(sim.t, m); };
-      sp.connect(eOut); A._sp = sp; A.engineMode = 'script'; if (last) send(last);
+      give = (k, b) => sim.addBank(k, b); flush(); sp.connect(eOut); A._sp = sp; A.engineMode = 'script'; if (last) send(last);
     };
     // 版本号跟着本模块走，和其他脚本一起换新
     if (ctx.audioWorklet) ctx.audioWorklet.addModule(new URL('./engine.js' + new URL(import.meta.url).search, import.meta.url)).then(() => {
       const n = new AudioWorkletNode(ctx, 'sundown-engine', { numberOfInputs: 0, outputChannelCount: [2] });
-      n.connect(eOut); send = (m) => n.port.postMessage(m); A.engineMode = 'worklet'; if (last) send(last);
+      n.connect(eOut); n.port.onmessage = ({ data: d }) => { if (d.ready) A.banks[d.ready] = d.lv; }; send = (m) => n.port.postMessage(m); give = (k, b) => { n.port.postMessage({ bank: k, buf: b }); }; flush(); A.engineMode = 'worklet'; if (last) send(last);
     }).catch(fallback); else fallback();
     // tyres
     const tn = noiseSrc(); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 4;
@@ -78,7 +84,7 @@ export function createAudio() {
         // 声浪：车库 / 暂停菜单里可以单独试听（轰两脚油门）
         let key = st.sound, on = st.paused ? 0 : 1, rpm = st.rpm, th = st.throttle, spd = st.speed, open = st.open ?? 1; const pv = A._pv;
         if (pv) { const p = t - pv.t; if (p > 3.4 || !st.paused) A._pv = null; else { key = pv.key; on = p < 3 ? 1 : 0; th = (p > 0.35 && p < 0.75) || (p > 1.25 && p < 2) ? 1 : 0; pv.r += ((th ? 1 : 0.13) - pv.r) * (1 - Math.exp(-dt * (th ? 4.2 : 2.6))); rpm = pv.r; spd = pv.r * 60; gear = 0; open = 1; } }
-        const ice = !!ENGINES[key];
+        const ice = !!ENGINES[key]; if (ice) need(key);
         if (!pv && ice && st.gear > gear && gear > 0 && th > 0.3) post({ shift: 1 });
         if (!pv && st.gear < gear && st.gear > 0 && th < 0.2 && open > 0.8) blip = 0.13; gear = pv ? 0 : st.gear; // 降挡补一脚油
         if (blip > 0) { blip -= dt; th = Math.max(th, 0.5); }

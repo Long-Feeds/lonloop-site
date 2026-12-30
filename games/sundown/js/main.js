@@ -1,25 +1,25 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=49590331';
-import { createPost } from './post.js?v=49590331';
-import { createEnv } from './env.js?v=49590331';
-import { CARS, buildCar, paintsOf } from './cars.js?v=49590331';
-import { Vehicle } from './physics.js?v=49590331';
-import { createInput } from './input.js?v=49590331';
-import { createAudio } from './audio.js?v=49590331';
-import { createTraffic } from './traffic.js?v=49590331';
-import { createEvents, routeAt } from './events.js?v=49590331';
-import { createSkills } from './skills.js?v=49590331';
-import { createHUD, fmtTime } from './hud.js?v=49590331';
-import { createCamera, VIEWS } from './camera.js?v=49590331';
-import { MATCH } from './engine.js?v=49590331';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=49590331';
-import { createPlay } from './play.js?v=49590331';
-import { createPhoto } from './photo.js?v=49590331';
-import { createWeather } from './weather.js?v=49590331';
-import { createLife } from './life.js?v=49590331';
-import { loadModel } from './carmodel.js?v=49590331';
-import { clamp, wrapAngle } from './noise.js?v=49590331';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=9dfedc65';
+import { createPost } from './post.js?v=9dfedc65';
+import { createEnv } from './env.js?v=9dfedc65';
+import { CARS, buildCar, paintsOf } from './cars.js?v=9dfedc65';
+import { Vehicle } from './physics.js?v=9dfedc65';
+import { createInput } from './input.js?v=9dfedc65';
+import { createAudio } from './audio.js?v=9dfedc65';
+import { createTraffic } from './traffic.js?v=9dfedc65';
+import { createEvents, routeAt } from './events.js?v=9dfedc65';
+import { createSkills } from './skills.js?v=9dfedc65';
+import { createHUD, fmtTime } from './hud.js?v=9dfedc65';
+import { createCamera, VIEWS } from './camera.js?v=9dfedc65';
+import { MATCH } from './engine.js?v=9dfedc65';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=9dfedc65';
+import { createPlay } from './play.js?v=9dfedc65';
+import { createPhoto } from './photo.js?v=9dfedc65';
+import { createWeather } from './weather.js?v=9dfedc65';
+import { createLife } from './life.js?v=9dfedc65';
+import { loadModel } from './carmodel.js?v=9dfedc65';
+import { clamp, wrapAngle } from './noise.js?v=9dfedc65';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -135,6 +135,7 @@ async function boot() {
     $('t-car').textContent = spec.name;
   }
   function spawnAtHub() {
+    const sp = world.map.spawn; if (sp) { const r = world.roads[sp[0]], i = (sp[1] + r.n) % r.n, d = sp[2]; player.place(r.x[i] - r.dz[i] * 1.4 * d, r.z[i] + r.dx[i] * 1.4 * d, Math.atan2(r.dx[i] * d, r.dz[i] * d), 0); return; }
     const r = world.roads[5];
     const i = world.hubIdx + 18;
     player.place(r.x[i] + r.dz[i] * 3.5, r.z[i] - r.dx[i] * 3.5, Math.atan2(-r.dx[i], -r.dz[i]), 0);

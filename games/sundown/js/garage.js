@@ -1,9 +1,9 @@
 // 落日狂飙 — 3D 展厅车库：转台、影棚灯光、地面倒影、拖动旋转，右侧选车、左侧参数与换色
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar, paintsOf } from './cars.js?v=49590331';
-import { modelReady } from './carmodel.js?v=49590331';
-import { ENGINES, MATCH } from './engine.js?v=49590331';
-import { clamp } from './noise.js?v=49590331';
+import { CARS, buildCar, paintsOf } from './cars.js?v=9dfedc65';
+import { modelReady } from './carmodel.js?v=9dfedc65';
+import { ENGINES, MATCH, REAL } from './engine.js?v=9dfedc65';
+import { clamp } from './noise.js?v=9dfedc65';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
@@ -17,7 +17,7 @@ export function paintUI(key, col) {
 // 原装声音：燃油车是自己的发动机，电车就是安静的电机；其余都算选装
 export const stockSound = (key) => (CARS[key].ev ? 'ev' : MATCH[key] || 'i4');
 export const soundsOf = (key) => [...new Set([stockSound(key), MATCH[key], ...Object.keys(ENGINES)])].filter(Boolean);
-export const soundInfo = (id) => ENGINES[id] || { name: '电机原声', note: '电车原装：安静、线性，只有电机和路噪' };
+export const soundInfo = (id) => (ENGINES[id] ? { name: ENGINES[id].name, note: ENGINES[id].note + (REAL.includes(id) ? ' · 真车录音' : ' · 合成声') } : null) || { name: '电机原声', note: '电车原装：安静、线性，只有电机和路噪' };
 export function soundUI(key, cur) {
   return `<div class="g-ph"><b>声浪</b><small>${cur === stockSound(key) ? '原装' : '选装'} · ${soundInfo(cur).note}</small></div><div class="g-snds">${soundsOf(key).map((id) => `<button type="button" class="${id === cur ? 'on' : ''}" data-snd="${id}" aria-pressed="${id === cur}">${soundInfo(id).name}</button>`).join('')}</div>`;
 }

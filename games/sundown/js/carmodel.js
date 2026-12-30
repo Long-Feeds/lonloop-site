@@ -1,10 +1,10 @@
 // 落日狂飙 — 真实造型车模：加载 scripts/sundown 生成的二进制网格并组装（半车网格镜像成整车）
 import * as THREE from '../vendor/three.module.min.js';
-import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=49590331';
+import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=9dfedc65';
 
 const cache = new Map();
 export const cabin = {}; // 坐进车里时要调亮的几种内饰材质
-export const MODEL_V = '9c25b7e7';
+export const MODEL_V = '44b4ed94';
 export async function loadModel(key, lod = 0, base = new URL('../models/', import.meta.url).href) {
   const id = key + lod;
   if (!cache.has(id)) cache.set(id, fetch(`${base}${key}${['', '.lod', '.far'][lod]}.bin?v=${MODEL_V}`).then((r) => { if (!r.ok) throw new Error('model ' + r.status); return r.arrayBuffer(); }).then((b) => parse(b, lod)).catch((e) => { cache.delete(id); throw e; }));

@@ -12,7 +12,7 @@
   "/games/": {"en": "Games", "en_desc": "Original games that run in the browser, with nothing to install."},
   "/games/rustfire/": {"title": "锈火突击 RUSTFIRE", "en": "RUSTFIRE", "en_desc": "Pixel-art run-and-gun: grenades, rescues and a giant drill-jawed boss."},
   "/games/starfall/": {"title": "星陨峡谷 STARFALL RIFT", "en": "STARFALL RIFT", "en_desc": "A 5v5 MOBA against bots: three lanes, towers, jungle camps and six original heroes."},
-  "/games/sundown/": {"title": "落日狂飙 SUNDOWN RUSH", "en": "SUNDOWN RUSH", "en_desc": "Open-world 3D racing on an island with a Xiaomi SU7 Ultra, YU7 GT, Porsche 911 GT3 RS and Lynk & Co 03+: drifts, jumps, off-road, and police chases."},
+  "/games/sundown/": {"title": "落日狂飙 SUNDOWN RUSH", "en": "SUNDOWN RUSH", "en_desc": "Open-world 3D racing with 15 cars modelled on real ones, from the Wuling Hongguang S to the Lamborghini Revuelto. Three maps: a fictional island, plus a village and a county town in Taihe, Jiangxi, laid out from real geography. Races, street missions, drifts, jumps and police chases."},
   "/games/dewguard/": {"title": "露珠庭院 DEWGUARD", "en": "DEWGUARD", "en_desc": "Lawn tower defense: plant eight guardians against waves of wind-up bugs. Ten levels plus endless mode."},
   "/games/bigwave/": {"title": "管浪 BIG WAVE", "en": "BIG WAVE", "en_desc": "3D surfing: stall for the barrel, stay in it, then launch off the lip."},
   "/japanese/": {"en": "Japanese", "en_desc": "A Japanese course for Chinese speakers, from kana to about JLPT N5, with verified audio."},

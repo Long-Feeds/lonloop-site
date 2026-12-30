@@ -65,7 +65,7 @@ Most pages are written in Chinese; the home page, changelog and search page also
 - [Games](https://lonloop.com/games/): Original games that run in the browser, with nothing to install.
 - [RUSTFIRE](https://lonloop.com/games/rustfire/): Pixel-art run-and-gun: grenades, rescues and a giant drill-jawed boss.
 - [STARFALL RIFT](https://lonloop.com/games/starfall/): A 5v5 MOBA against bots: three lanes, towers, jungle camps and six original heroes.
-- [SUNDOWN RUSH](https://lonloop.com/games/sundown/): Open-world 3D racing on an island with a Xiaomi SU7 Ultra, YU7 GT, Porsche 911 GT3 RS and Lynk & Co 03+: drifts, jumps, off-road, and police chases.
+- [SUNDOWN RUSH](https://lonloop.com/games/sundown/): Open-world 3D racing with 15 cars modelled on real ones, from the Wuling Hongguang S to the Lamborghini Revuelto. Three maps: a fictional island, plus a village and a county town in Taihe, Jiangxi, laid out from real geography. Races, street missions, drifts, jumps and police chases.
 - [DEWGUARD](https://lonloop.com/games/dewguard/): Lawn tower defense: plant eight guardians against waves of wind-up bugs. Ten levels plus endless mode.
 - [BIG WAVE](https://lonloop.com/games/bigwave/): 3D surfing: stall for the barrel, stay in it, then launch off the lip.
 

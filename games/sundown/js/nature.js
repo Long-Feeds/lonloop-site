@@ -1,6 +1,6 @@
 // 落日狂飙 — 自然景物：地表材质、树（叶片贴图 + 远近两级 + 随风摆）、车边的草
 import * as THREE from '../vendor/three.module.min.js';
-import { rng, clamp } from './noise.js?v=6f712351';
+import { rng, clamp } from './noise.js?v=154f9ccd';
 
 export const wind = { value: 0 };
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };

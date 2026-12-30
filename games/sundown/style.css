@@ -297,3 +297,19 @@ body.photo #photo-ui{display:flex}body.photo #hud,body.photo #speedfx{display:no
 @media (max-width:1000px){.ph-row small{display:none}}
 @media (max-height:520px){#photo-ui{gap:5px 12px;padding:8px 12px}.ph-row small{display:none}.ph-row input{width:88px}#clock{display:none}#duel-tip{bottom:calc(20px + var(--sb))}}
 .fine a{color:#ffb98a}
+/* 全屏 */
+.fs-btn[hidden]{display:none}.fs-i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}.fs-i .x{display:none}body.isfs .fs-i .x{display:inline}body.isfs .fs-i .o{display:none}
+#btn-fs{display:none}body.touch #btn-fs:not([hidden]){display:inline-block}
+#fshelp .panel{max-width:min(460px,92vw)}#fs-steps{margin:10px 0 0;padding-left:22px;display:grid;gap:8px;line-height:1.6}#fs-note:empty{display:none}
+body.installed .back-link{display:none}
+body.touch .hud-tr{gap:5px;right:calc(10px + var(--sr))}body.touch .hud-tr .icon-btn{min-width:38px;padding:0 8px;font-size:13px}body.touch #btn-rw span{display:none}
+@media (max-width:620px){body.touch #place{display:none}}
+@media (orientation:portrait){body.touch .hud-tl{top:calc(56px + var(--st))}body.touch #speedo{top:calc(96px + var(--st))}body.touch #clock{display:none}}
+/* 手机：通缉和罪证放到按钮下面、岛图左边；比赛面板往左让 */
+body.touch #wanted,body.touch #crime{top:calc(54px + var(--st))}
+@media (orientation:landscape){body.touch #race{left:min(50%,calc(100% - 460px - var(--sr)))}}
+@media (max-width:700px){body.touch #hud:has(#race.show) #lv{display:none}}
+@media (max-width:620px) and (orientation:landscape){body.touch #race{left:182px}body.touch #wanted,body.touch #crime{top:calc(74px + var(--st))}}
+@media (orientation:portrait){body.touch #race{top:calc(248px + var(--st))}body.touch #wanted,body.touch #crime{top:calc(248px + var(--st));right:calc(14px + var(--sr))}body.touch #hud:has(#race.show) :is(#wanted,#crime){top:calc(330px + var(--st))}}
+@media (orientation:landscape){body.touch #hud:has(#race.show) :is(#wanted,#crime){top:calc(80px + var(--st))}}
+@media (max-width:700px) and (orientation:landscape){body.touch #race-name{display:none}body.touch #race{padding:3px 12px 5px}}

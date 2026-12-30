@@ -1,10 +1,10 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, REAL, EngineSim } from './engine.js?v=eeb8e362';
+import { ENGINES, REAL, EngineSim } from './engine.js?v=9dfedc65';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {
   let ctx = null, master, eng = null, music = null;
-  const A = {
+  const A = { banks: {},
     enabled: true, musicOn: true,
     get ready() { return !!ctx; },
     unlock() {
@@ -51,7 +51,7 @@ export function createAudio() {
     // 版本号跟着本模块走，和其他脚本一起换新
     if (ctx.audioWorklet) ctx.audioWorklet.addModule(new URL('./engine.js' + new URL(import.meta.url).search, import.meta.url)).then(() => {
       const n = new AudioWorkletNode(ctx, 'sundown-engine', { numberOfInputs: 0, outputChannelCount: [2] });
-      n.connect(eOut); send = (m) => n.port.postMessage(m); give = (k, b) => { n.port.postMessage({ bank: k, buf: b }); }; flush(); A.engineMode = 'worklet'; if (last) send(last);
+      n.connect(eOut); n.port.onmessage = ({ data: d }) => { if (d.ready) A.banks[d.ready] = d.lv; }; send = (m) => n.port.postMessage(m); give = (k, b) => { n.port.postMessage({ bank: k, buf: b }); }; flush(); A.engineMode = 'worklet'; if (last) send(last);
     }).catch(fallback); else fallback();
     // tyres
     const tn = noiseSrc(); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 4;

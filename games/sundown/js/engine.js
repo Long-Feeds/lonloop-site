@@ -19,7 +19,7 @@ export const MATCH = { mc750s: 'fp8', revuelto: 'v12', sf90: 'fp8', lynk07gt: 'i
 export const VGEARS = [0.17, 0.29, 0.43, 0.59, 0.78, 1.04];
 
 // 真车录音音库：文件头 4 字节长度 + JSON（每档 [转速, 每循环样本数, 循环数]）+ 16 位 PCM。每个循环已对齐到同一个点火相位
-export const REAL = ['i4', 'f6'];
+export const REAL = ['i4', 'f6', 'v8', 'fp8', 'v10', 'v12'];
 export function parseBank(buf) {
   const n = new DataView(buf).getUint32(0, true), h = JSON.parse(String.fromCharCode(...new Uint8Array(buf, 4, n))); let at = 0;
   return { lv: h.lv.map(([rpm, P, nc]) => { const o = { lr: Math.log(rpm), P, nc, at }; at += P * nc; return o; }), d: new Int16Array(buf, 4 + n) };
@@ -141,7 +141,7 @@ if (typeof registerProcessor === 'function') {
   registerProcessor('sundown-engine', class extends AudioWorkletProcessor {
     constructor() {
       super(); this.s = new EngineSim(sampleRate);
-      this.port.onmessage = ({ data: d }) => { if (d.bank) { this.s.addBank(d.bank, d.buf); return; } if (d.key && d.key !== this.s.key) this.s.set(d.key); if (d.shift) this.s.shift(); if (d.rpm !== undefined) { this.s.t.rpm = d.rpm; this.s.t.thr = d.thr; this.s.t.on = d.on; this.s.t.open = d.open ?? 1; } };
+      this.port.onmessage = ({ data: d }) => { if (d.bank) { this.s.addBank(d.bank, d.buf); this.port.postMessage({ ready: d.bank, lv: this.s.banks[d.bank].lv.length }); return; } if (d.key && d.key !== this.s.key) this.s.set(d.key); if (d.shift) this.s.shift(); if (d.rpm !== undefined) { this.s.t.rpm = d.rpm; this.s.t.thr = d.thr; this.s.t.on = d.on; this.s.t.open = d.open ?? 1; } };
     }
     process(_, [o]) { this.s.render(o[0], o[1] || o[0], o[0].length); return true; }
   });

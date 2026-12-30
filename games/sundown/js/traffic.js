@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=eeb8e362';
-import { createPolice } from './police.js?v=eeb8e362';
-import { clamp } from './noise.js?v=eeb8e362';
+import { buildFarCar, CARS } from './cars.js?v=9dfedc65';
+import { createPolice } from './police.js?v=9dfedc65';
+import { clamp } from './noise.js?v=9dfedc65';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;

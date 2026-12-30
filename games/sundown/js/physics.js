@@ -1,6 +1,6 @@
 // 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
-import { VGEARS } from './engine.js?v=eeb8e362';
-import { clamp, lerp } from './noise.js?v=eeb8e362';
+import { VGEARS } from './engine.js?v=9dfedc65';
+import { clamp, lerp } from './noise.js?v=9dfedc65';
 
 export const G = 24;
 const H = 1 / 120;

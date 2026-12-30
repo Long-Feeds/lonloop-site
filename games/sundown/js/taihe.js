@@ -1,8 +1,8 @@
 // 落日狂飙 — 早住村地图：江西泰和县澄江镇早住村、大塘村一带 5.4 × 5.4 公里
 // 道路、铁路、高压线来自 OpenStreetMap，地势来自 SRTM 高程；村子、水塘、稻田、红土坡的位置是对照卫星影像手工描的，房子本身是推想的
 import * as THREE from '../vendor/three.module.min.js';
-import { DEM, LINES, RAIL, POWER } from './taihe-data.js?v=eeb8e362';
-import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=eeb8e362';
+import { DEM, LINES, RAIL, POWER } from './taihe-data.js?v=9dfedc65';
+import { makeNoise, rng, clamp, lerp, smoothstep } from './noise.js?v=9dfedc65';
 
 const HALF = 2700, N = makeNoise(20261230), BASE = 50; // 高程减 50 米当作 0
 const s = (px, py) => [(px - 650) * 4.154, (py - 650) * 4.626], S = (a) => a.map(([x, y]) => s(x, y));
@@ -36,18 +36,19 @@ function rawHeight(x, z) {
   if (x > 140 && x < 290 && z > -2300 && z < -2120) for (const q of PADS) { const d = Math.max(Math.abs(x - q.x) - q.hx, Math.abs(z - q.z) - q.hz); if (d < 12) { q.y ??= (dem(q.x, q.z)); h = lerp(h, q.y, smoothstep(12, 5, d)); } }
   return h;
 }
-// 早住村里整平的几块地：祠堂、球场、晒谷坪、议事园
-const PADS = [{ x: 171, z: -2268, hx: 13, hz: 13, y: 71.9 }, { x: 258, z: -2148, hx: 10.5, hz: 10.5 }];
+// 早住村里整平的两块地：祠堂和门前空坪、议事园
+const PADS = [{ x: 247, z: -2250, hx: 19, hz: 10 }, { x: 258, z: -2148, hx: 10.5, hz: 10.5 }];
 const waterAt = (x, z) => { for (const w of PONDS) if (x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && inside(w.p, x, z)) return w.level; return -1e9; };
 
 // ---------- 村子：中心、半宽、朝向、户数；名字只写地图上查得到的 ----------
 const V = (px, py, hw, hh, a, n, name, old = 0.3) => { const [x, z] = s(px, py); return { x, z, hw: hw * 4.15, hh: hh * 4.6, a, n, name, old }; };
 /** 早住村：房屋位置、村路、水塘、公交站都对照百度地图和卫星图量的（中心 x, z, 东西宽, 南北深），朝南；楼层和外观是推想的 */
 const ZZ = [[51,-2379,20,18],[67,-2329,20,17],[76,-2306,15,11],[77,-2279,16,17],[109,-2295,14,12],[112,-2326,11,9],[118,-2264,12,13],[102,-2240,9,10],[135,-2232,12,13],[143,-2326,10,24],[164,-2331,14,11],[182,-2325,12,12],[197,-2326,9,20],[221,-2319,14,23],[259,-2317,9,14],[242,-2341,9,9],[256,-2341,8,9],[164,-2302,11,12],[187,-2299,9,8],[226,-2296,12,12],[239,-2295,7,8],[197,-2265,19,10],[238,-2273,10,15],[194,-2247,19,9],[175,-2216,9,11],[189,-2228,9,9],[201,-2210,14,9],[219,-2214,10,12],[195,-2195,10,11],[183,-2178,8,9],[195,-2174,10,11],[232,-2174,10,11],[197,-2139,10,10],[234,-2133,12,10],[185,-2128,6,11],[232,-2116,8,14],[151,-2031,13,16],[102,-2400,20,10],[142,-2370,12,11],[170,-2360,12,9],[218,-2387,16,9],[194,-2381,13,9],[239,-2371,12,7],[251,-2357,10,6],[72,-2350,13,12],[42,-2355,9,15],[129,-2347,12,10],[342,-2115,38,8],[327,-2100,9,18],[361,-2098,9,20],[353,-2026,30,25],[322,-1961,9,16],[343,-1956,18,16]];
-// 祠堂放在村中间那片斜着的灰瓦老房子上，门前是空坪；香樟议事园有文字记载但没查到位置，放在村东的绿地。都等知道的人指认
-const HALL = { x: 165, z: -2262, a: 2.24 }, YARD = { x: 176.5, z: -2272, a: 0.67 }, PARK = { x: 258, z: -2148, r: 17 };
+// 祠堂：用户说离国道不远，先放在 105 国道路口进来的那块空坪边上（卫星图能看到空坪和小路，哪栋是祠堂没确认）；香樟议事园有文字记载但没查到位置，放在村东的绿地。都等知道的人指认
+const HALL = { x: 237, z: -2250, a: Math.PI / 2 }, YARD = { x: 255.5, z: -2250, a: 0 }, PARK = { x: 258, z: -2148, r: 17 };
 const inBox = (x, z, cx, cz, hx, hz) => Math.abs(x - cx) < hx && Math.abs(z - cz) < hz;
-const onGreen = (x, z) => x > 30 && x < 390 && z > -2430 && z < -1940 && (Math.hypot(x - 170, z + 2266) < 16 || Math.hypot(x - PARK.x, z - PARK.z) < PARK.r || ZZ.some((h) => inBox(x, z, h[0], h[1], h[2] / 2 + 4, h[3] / 2 + 4)));
+const atHall = (x, z, w, d) => Math.abs(x - 246) < 17 + w / 2 && Math.abs(z + 2250) < 9 + d / 2; // 祠堂和门前空坪
+const onGreen = (x, z) => x > 30 && x < 390 && z > -2430 && z < -1940 && (atHall(x, z, 0, 0) || Math.hypot(x - PARK.x, z - PARK.z) < PARK.r || ZZ.some((h) => inBox(x, z, h[0], h[1], h[2] / 2 + 4, h[3] / 2 + 4)));
 export const VILLAGES = [V(572, 546, 18, 26, 0.72, 46, '大塘村', 0.12), V(612, 606, 24, 20, 0.3, 38, '', 0.3), V(726, 484, 20, 32, 0.45, 52, '塘里'), V(722, 412, 22, 16, 0.2, 26, ''), V(450, 486, 30, 24, -0.25, 58, '陶家村', 0.4), V(395, 328, 20, 16, 0.4, 24, '山前', 0.5), V(693.3, 172.5, 28, 44, 0, 0, '早住村'), V(630, 290, 28, 22, 0.6, 46, '阙家'), V(386, 622, 22, 24, 0.5, 34, ''), V(650, 716, 34, 24, 0.35, 48, ''), V(818, 604, 26, 24, 0.3, 40, ''), V(808, 676, 38, 34, 0.4, 72, ''), V(940, 604, 34, 24, -0.5, 44, ''), V(588, 830, 30, 28, 0.2, 50, '南江村', 0.35), V(668, 855, 26, 18, 0.3, 32, '黄泥巷', 0.3), V(480, 888, 60, 15, 0.12, 62, ''), V(385, 845, 28, 22, 0.5, 36, ''), V(430, 1140, 26, 22, 0.3, 34, ''), V(332, 1076, 34, 14, 0.1, 30, ''), V(366, 1232, 34, 22, 0.2, 42, ''), V(655, 1234, 30, 16, 0.2, 28, ''), V(840, 1240, 26, 18, 0.2, 26, ''), V(930, 45, 24, 16, 0.4, 24, ''), V(1210, 345, 22, 18, 0.6, 20, ''), V(62, 408, 26, 10, 0.1, 18, '', 0.5), V(1150, 652, 30, 8, -0.4, 20, '')];
 VILLAGES[6].dirt = 160;
 // 大厂房 / 市场：中心、长宽、朝向
@@ -65,7 +66,7 @@ const kindAt = (x, z) => { classMap(); return kinds.d[clamp((z + HALF) / 8 | 0, 
 
 const L = LINES, road = (name, kind, width, pts, o = {}) => ({ name, kind, width, pts, closed: false, spacing: 3, ...o });
 export const TAIHE = {
-  id: 'taihe', name: '泰和 · 早住村', credit: '道路、铁路、高压线 © OpenStreetMap contributors (ODbL)；高程 NASA SRTM；村庄、水塘按卫星影像手工描画，房屋外观为推想。',
+  id: 'taihe', name: '泰和 · 早住村', credit: '道路、铁路、高压线 © OpenStreetMap contributors (ODbL)；高程 NASA SRTM；村庄、水塘和早住村房子的位置对照公开地图与卫星影像手工描画，房屋外观、祠堂为推想。',
   villages: VILLAGES,
   areas: [['早住村', 190, -2245], ['大塘村', ...s(572, 546)], ['阙家', ...s(630, 290)], ['塘里', ...s(726, 484)], ['陶家村', ...s(450, 486)], ['山前', ...s(395, 328)], ['南江村', ...s(588, 830)], ['黄泥巷', ...s(690, 860)], ['工业园', ...s(800, 1010)], ['红土工地', ...s(1165, 1200)], ['西南水库', ...s(110, 1010)]], half: HALF, seg: 540, sea: false, minRoad: -40, rawHeight, waterAt, hubIdx: 455, spawn: [15, -34, 1],
   /** 香樟议事园和村口的老樟树 */
@@ -76,7 +77,7 @@ export const TAIHE = {
   get defs() {
     return [road('泉南高速 G72', 'expwy', 26, L.g72, { over: [5, 7], round: 12, base: 25 }), road('澄江三角环线', 'town', 13, L.tri, { closed: true, base: 13 }), road('大塘村路', 'village', 6.5, L.datang, { hostStart: 5, hostEnd: 5, base: 8 }), road('东头村路', 'village', 6.5, L.east, { hostStart: 5, hostEnd: 5, base: 8 }), road('县道 X800', 'county', 9, L.x800, { hostStart: 5, base: 14, round: 4 }), road('105 国道', 'g105', 14, L.g105n, { hostStart: 1, base: 19, round: 8 }),
       road('工业园大道', 'g105', 14, L.park, { hostStart: 10, base: 15, round: 8 }), road('山前路', 'village', 7, L.hill, { hostStart: 5, hostEnd: 4, base: 10 }), road('莆炎高速 G1517', 'expwy', 26, L.g1517, { hostStart: 1, over: [0], round: 12, base: 24 }), road('东塘路', 'village', 7, L.dongtang, { hostStart: 5, base: 9 }), road('泰和大道', 'g105', 15, L.avenue, { hostStart: 1, base: 16 }), road('105 国道南段', 'g105', 14, L.g105sw, { hostStart: 1, base: 18 }), road('互通匝道', 'county', 9, L.ramp, { hostStart: 8, hostEnd: 0, base: 12, round: 6 }), road('南江路', 'village', 6.5, L.nanjiang, { hostStart: 5, hostEnd: 4, base: 8 }), road('西门路', 'village', 6.5, L.ximen, { hostStart: 5, base: 8 }),
-      road('早住村路', 'village', 6, [[302,-2398],[234,-2401],[190,-2402],[157,-2392],[129,-2380],[123,-2365],[106,-2346],[97,-2321],[97,-2290],[83,-2271],[72,-2251],[83,-2237],[113,-2225],[141,-2205],[158,-2180],[165,-2146],[167,-2114],[185,-2102],[215,-2102],[251,-2096],[316,-2083]], { hostStart: 5, hostEnd: 5, base: 8 }), road('早住南路', 'village', 5.5, [[172,-2117],[169,-2078],[172,-2047],[194,-2035],[210,-2014],[246,-1996],[304,-1978]], { hostStart: 15, hostEnd: 5, base: 6 }), road('早住巷', 'village', 4, [[92,-2288],[112,-2281],[134,-2276],[148,-2277],[160,-2286],[172,-2297],[175,-2320],[176,-2350],[177,-2391]], { hostStart: 15, hostEnd: 15, base: 5, quiet: true })];
+      road('早住村路', 'village', 6, [[302,-2398],[234,-2401],[190,-2402],[157,-2392],[129,-2380],[123,-2365],[106,-2346],[97,-2321],[97,-2290],[83,-2271],[72,-2251],[83,-2237],[113,-2225],[141,-2205],[158,-2180],[165,-2146],[167,-2114],[185,-2102],[215,-2102],[251,-2096],[316,-2083]], { hostStart: 5, hostEnd: 5, base: 8 }), road('早住南路', 'village', 5.5, [[172,-2117],[169,-2078],[172,-2047],[194,-2035],[210,-2014],[246,-1996],[304,-1978]], { hostStart: 15, hostEnd: 5, base: 6 }), road('早住巷', 'village', 4, [[92,-2288],[112,-2281],[134,-2276],[148,-2277],[160,-2286],[172,-2297],[175,-2320],[176,-2350],[177,-2391]], { hostStart: 15, hostEnd: 15, base: 5, quiet: true }), road('祠堂路', 'village', 4.5, [[313,-2204],[298,-2209],[285,-2220],[277,-2234],[270,-2245],[262,-2250]], { hostStart: 5, base: 6, quiet: true })];
   },
   color(x, z, h, slope, nz, c) {
     const f = N.fbm(x * 0.004 + 9, z * 0.004, 3); c.setRGB(0.165 + nz * 0.05, 0.255 + nz * 0.06, 0.1); if (f > 0) c.lerp(T.setRGB(0.36, 0.36, 0.18), Math.min(0.75, f * 1.5) * smoothstep(80, 40, h)); if (slope > 0.55) c.lerp(T.setRGB(0.45, 0.3, 0.19), smoothstep(0.55, 0.9, slope) * 0.7); return c;
@@ -159,9 +160,9 @@ function build(W, { scene, quality, R, terrainH, roadQuery, addCollider, fellabl
       const g = 0.9 + R() * 0.14; house(x, z, a, W0, D0, old ? 1 : 2 + (R() * 2.2 | 0), old ? 5 + (R() * 3 | 0) : (R() * 5 | 0), old ? 1 : R() < 0.45 ? 0 : R() < 0.8 ? 3 : 1, [g, g, g]); W.houses.push([x, z]); n++;
     }
   }
-  for (const [x, z, w, d] of ZZ) { const rq = roadQuery(x, z, 2); if ((rq && rq.dist < rq.road.width / 2 + Math.hypot(w, d) / 2 * 0.93 + 0.3) || Math.hypot(x - 170, z + 2266) < 17) continue; const big = w > 28, sm = Math.max(w, d) < 10.5, t = d > w * 1.3, g = 0.9 + R() * 0.14; house(x, z, (t ? Math.PI / 2 : 0) + (R() - 0.5) * 0.1, t ? d : w, t ? w : d, big ? 2 : sm ? 1 : 2 + (R() * 2.1 | 0), big ? 7 : sm ? 5 + (R() * 3 | 0) : R() * 5 | 0, big ? 2 : sm ? 1 : R() < 0.86 ? 0 : 3, [g, g, g]); W.houses.push([x, z]); }
+  for (const [x, z, w, d] of ZZ) { const rq = roadQuery(x, z, 2); if ((rq && rq.dist < rq.road.width / 2 + Math.hypot(w, d) / 2 * 0.93 + 0.3) || atHall(x, z, w, d)) continue; const big = w > 28, sm = Math.max(w, d) < 10.5, t = d > w * 1.3, g = 0.9 + R() * 0.14; house(x, z, (t ? Math.PI / 2 : 0) + (R() - 0.5) * 0.1, t ? d : w, t ? w : d, big ? 2 : sm ? 1 : 2 + (R() * 2.1 | 0), big ? 7 : sm ? 5 + (R() * 3 | 0) : R() * 5 | 0, big ? 2 : sm ? 1 : R() < 0.86 ? 0 : 3, [g, g, g]); W.houses.push([x, z]); }
   { // 其余的房子按卫星图的密度补满：大多是红瓦三层楼，夹着灰瓦老平房和几栋橙瓦新楼
-    const P = [[66, -2402], [150, -2418], [286, -2412], [284, -2230], [282, -1984], [205, -1972], [160, -2040], [158, -2150], [84, -2226], [58, -2262], [70, -2330]], put = ZZ.map((h) => [h[0], h[1], Math.max(h[2], h[3]) / 2]), clear = (x, z, w, d) => { if (!inside(P, x, z) || Math.hypot(x - 170, z + 2266) < 15 + w / 2 || Math.hypot(x - PARK.x, z - PARK.z) < PARK.r + w / 2 || waterAt(x, z) > -1e8 || waterAt(x - 8, z) > -1e8) return false; const q = roadQuery(x, z, 2); if (q && q.dist < q.road.width / 2 + Math.hypot(w, d) / 2 + 0.4) return false; return put.every((o) => Math.abs(o[0] - x) > o[2] + w / 2 + 1 || Math.abs(o[1] - z) > o[2] + d / 2 + 1); };
+    const P = [[66, -2402], [150, -2418], [286, -2412], [284, -2230], [282, -1984], [205, -1972], [160, -2040], [158, -2150], [84, -2226], [58, -2262], [70, -2330]], put = ZZ.map((h) => [h[0], h[1], Math.max(h[2], h[3]) / 2]), clear = (x, z, w, d) => { if (!inside(P, x, z) || atHall(x, z, w, d) || Math.hypot(x - PARK.x, z - PARK.z) < PARK.r + w / 2 || waterAt(x, z) > -1e8 || waterAt(x - 8, z) > -1e8) return false; const q = roadQuery(x, z, 2); if (q && q.dist < q.road.width / 2 + Math.hypot(w, d) / 2 + 0.4) return false; return put.every((o) => Math.abs(o[0] - x) > o[2] + w / 2 + 1 || Math.abs(o[1] - z) > o[2] + d / 2 + 1); };
     for (let t = 0, n = 0; t < 2600 && n < 130; t++) { const old = R() < 0.34, w = old ? 7 + R() * 3 : 8.5 + R() * 4, d = old ? 6 + R() * 2.5 : 8 + R() * 3, x = 56 + R() * 236, z = -2420 + R() * 450; if (!clear(x, z, w, d)) continue; n++; put.push([x, z, Math.max(w, d) / 2]); const near = Math.hypot(x - 165, z + 2262) < 34, g = 0.88 + R() * 0.14; house(x, z, near ? 0.67 + (R() < 0.4 ? Math.PI / 2 : 0) : (R() < 0.3 ? Math.PI / 2 : 0) + (R() - 0.5) * 0.12, w, d, old ? 1 : 2 + (R() * 1.7 | 0), old ? 5 + (R() * 3 | 0) : R() * 5 | 0, old ? 1 : 0, !old && R() < 0.16 ? [1.35, 1.12, 0.92] : [g, g, g]); W.houses.push([x, z]); }
   }
   for (const b of SHEDS) { const H = b.w > 50 ? 3 : 2, y = terrainH(b.x, b.z) - 0.6, rq = roadQuery(b.x, b.z, 3); if (rq && rq.dist < rq.road.width / 2 + b.d / 2 + 2) continue; const c = at(b.x, b.z), k0 = c.P.length; house(b.x, b.z, b.a, b.w, b.d, H, 7, 2, [1, 1, 1], y); void k0; }
@@ -210,7 +211,7 @@ function build(W, { scene, quality, R, terrainH, roadQuery, addCollider, fellabl
     const conc = (g, W0, H0, c) => { g.fillStyle = c; g.fillRect(0, 0, W0, H0); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(70,64,52,${R() * 0.07})`; g.fillRect(R() * W0, R() * H0, 6 + R() * 40, 4 + R() * 20); } g.strokeStyle = 'rgba(60,56,48,.28)'; g.lineWidth = 2; for (let i = 0; i <= W0; i += W0 / 6) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H0); g.stroke(); } for (let i = 0; i <= H0; i += H0 / 4) { g.beginPath(); g.moveTo(0, i); g.lineTo(W0, i); g.stroke(); } };
     
     patch(PARK.x, PARK.z, 20, 20, 0.1, canvasTex(512, 512, (g) => { conc(g, 512, 512, '#a9a595'); g.strokeStyle = 'rgba(120,70,50,.55)'; g.lineWidth = 14; g.beginPath(); g.arc(256, 256, 120, 0, 7); g.stroke(); g.beginPath(); g.arc(256, 256, 210, 0, 7); g.stroke(); }));
-    patch(YARD.x, YARD.z, 10, 10, YARD.a, canvasTex(256, 256, (g) => conc(g, 256, 256, '#c9c2ae')));
+    patch(YARD.x, YARD.z, 23, 15, YARD.a, canvasTex(256, 256, (g) => conc(g, 256, 256, '#c9c2ae')));
   }
   // 祠堂：吉安一带常见的青砖灰瓦、马头墙、前后两进带天井
   function hall() {

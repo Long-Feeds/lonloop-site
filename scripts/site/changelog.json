@@ -1,5 +1,8 @@
 [
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：手机全屏", "标题页、行驶中右上角和暂停菜单都有了全屏按钮，安卓点「开始驾驶」会直接进全屏并转横屏。苹果手机不让网页全屏，可以用 Safari 添加到主屏幕，从图标打开没有地址栏。手机上的比赛、通缉面板也重新排了位置，不再挡住按钮。"],
+   "en": ["Sundown Rush: full screen on phones", "There is now a full-screen button on the title page, in the top-right while driving and in the pause menu; on Android, starting a drive goes full screen in landscape. iPhones don't let web pages do this, so add the game to your home screen from Safari and open it from the icon. Race and wanted panels no longer cover the buttons on phones."]},
+  {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：早住萧氏宗祠", "早住村的祠堂有了名字和准确位置：从 105 国道的路口拐进来，空坪边上就是早住萧氏宗祠。匾额、路口指路牌和放大后的地图都标了名字。建筑样子仍是推想，等有照片再改。"],
    "en": ["Sundown Rush: the Xiao ancestral hall", "The ancestral hall in Zaozhu village now carries its real name and stands in its confirmed spot, just off the G105 beside an open yard. The plaque, a sign at the turn-off and the zoomed-in map all show it. Its architecture is still imagined until a photo turns up."]},
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",

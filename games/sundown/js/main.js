@@ -1,25 +1,26 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=6f712351';
-import { createPost } from './post.js?v=6f712351';
-import { createEnv } from './env.js?v=6f712351';
-import { CARS, buildCar, paintsOf } from './cars.js?v=6f712351';
-import { Vehicle } from './physics.js?v=6f712351';
-import { createInput } from './input.js?v=6f712351';
-import { createAudio } from './audio.js?v=6f712351';
-import { createTraffic } from './traffic.js?v=6f712351';
-import { createEvents, routeAt } from './events.js?v=6f712351';
-import { createSkills } from './skills.js?v=6f712351';
-import { createHUD, fmtTime } from './hud.js?v=6f712351';
-import { createCamera, VIEWS } from './camera.js?v=6f712351';
-import { MATCH } from './engine.js?v=6f712351';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=6f712351';
-import { createPlay } from './play.js?v=6f712351';
-import { createPhoto } from './photo.js?v=6f712351';
-import { createWeather } from './weather.js?v=6f712351';
-import { createLife } from './life.js?v=6f712351';
-import { loadModel } from './carmodel.js?v=6f712351';
-import { clamp, wrapAngle } from './noise.js?v=6f712351';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=154f9ccd';
+import { createPost } from './post.js?v=154f9ccd';
+import { createEnv } from './env.js?v=154f9ccd';
+import { CARS, buildCar, paintsOf } from './cars.js?v=154f9ccd';
+import { Vehicle } from './physics.js?v=154f9ccd';
+import { createInput } from './input.js?v=154f9ccd';
+import { createAudio } from './audio.js?v=154f9ccd';
+import { createTraffic } from './traffic.js?v=154f9ccd';
+import { createEvents, routeAt } from './events.js?v=154f9ccd';
+import { createSkills } from './skills.js?v=154f9ccd';
+import { createHUD, fmtTime } from './hud.js?v=154f9ccd';
+import { createCamera, VIEWS } from './camera.js?v=154f9ccd';
+import { MATCH } from './engine.js?v=154f9ccd';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=154f9ccd';
+import { createPlay } from './play.js?v=154f9ccd';
+import { createPhoto } from './photo.js?v=154f9ccd';
+import { createWeather } from './weather.js?v=154f9ccd';
+import { createLife } from './life.js?v=154f9ccd';
+import { loadModel } from './carmodel.js?v=154f9ccd';
+import { clamp, wrapAngle } from './noise.js?v=154f9ccd';
+import { createFullscreen } from './fullscreen.js?v=154f9ccd';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -55,7 +56,9 @@ renderer.toneMappingExposure = 1.0;
 if (quality !== 'low') { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.4, 12000);
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+const fit = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 350));
 
 const post = quality !== 'low' && !params.has('nopost') ? createPost(renderer) : null;
 const draw = () => { const e = G.env; if (post) post.render(scene, camera, e ? e.night : 0, e ? Math.max(0, 1 - Math.abs(e.sunDir.y - 0.12) / 0.22) : 0); else renderer.render(scene, camera); };
@@ -308,7 +311,7 @@ async function boot() {
 
   // ---------- UI wiring ----------
   let lastEvent = null;
-  const modals = ['pause', 'events', 'garage', 'mapm', 'result', 'help'];
+  const modals = ['pause', 'events', 'garage', 'mapm', 'result', 'help', 'fshelp'];
   function openModal(id) {
     modals.forEach((m) => $(m).classList.toggle('show', m === id));
     if (id === 'garage') garage.show(spec.key); else garage.close();
@@ -467,7 +470,22 @@ async function boot() {
     G.state = 'play';
     cam.snap();
   }
-  $('btn-start').addEventListener('click', enterPlay);
+  // 全屏：不给网页全屏的浏览器就告诉玩家怎么办
+  const FS = {
+    ios: ['苹果手机的浏览器不让网页自己全屏，把游戏放到主屏幕就行，从图标打开没有地址栏：', ['用 Safari 打开 lonloop.com/games/sundown', '点底部或右上角的<b>分享</b>按钮', '选<b>添加到主屏幕</b>，再从桌面图标打开'], '主屏幕版的存档可能和浏览器里的分开算。'],
+    app: ['现在是在聊天软件自带的浏览器里，它不让网页全屏：', ['点右上角的菜单，选<b>在浏览器打开</b>', '安卓：在浏览器里再点一次全屏', '苹果手机：用 Safari 打开后点<b>分享 → 添加到主屏幕</b>，从图标打开'], ''],
+    other: ['这个浏览器不让网页全屏，可以这样：', ['换 Chrome、Edge 或手机自带的浏览器打开，再点全屏', '或者在浏览器菜单里选<b>添加到主屏幕</b>，从图标打开'], ''],
+  };
+  const fs = G.fs = createFullscreen({
+    touch: isMobile,
+    onChange: () => { fit(); setTimeout(fit, 350); },
+    onHelp(k) {
+      const [why, steps, note] = FS[k];
+      $('fs-why').textContent = why; $('fs-steps').innerHTML = steps.map((s) => `<li>${s}</li>`).join(''); $('fs-note').textContent = note;
+      if (G.state === 'title') modals.forEach((m) => $(m).classList.toggle('show', m === 'fshelp')); else openModal('fshelp');
+    },
+  });
+  $('btn-start').addEventListener('click', () => { fs.auto(); enterPlay(); });
   $('btn-garage-t').addEventListener('click', () => { audio.unlock(); openModal('garage'); });
   $('btn-help-t').addEventListener('click', () => { modals.forEach((m) => $(m).classList.toggle('show', m === 'help')); });
   addEventListener('pointerdown', () => audio.unlock(), { once: false });

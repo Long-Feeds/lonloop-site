@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#1a1030" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="落日狂飙" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
 <link rel="canonical" href="https://lonloop.com/games/sundown/" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta property="og:type" content="website" />
@@ -18,7 +22,7 @@
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=f363268c" />
+<link rel="stylesheet" href="./style.css?v=411ec533" />
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -35,6 +39,7 @@
       <button id="btn-start" class="btn primary" type="button">开始驾驶</button>
       <button id="btn-garage-t" class="btn ghost" type="button">车库</button>
       <button id="btn-help-t" class="btn ghost" type="button">玩法说明</button>
+      <button id="btn-fs-t" class="btn ghost fs-btn" type="button"><svg class="fs-i" viewBox="0 0 20 20" aria-hidden="true"><path class="o" d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/><path class="x" d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/></svg><span class="fs-t">全屏</span></button>
     </div>
     <div class="maps" id="maps"></div>
     <div class="title-credits"><span id="t-car"></span> · <span id="t-credits"></span> 金币</div>
@@ -55,6 +60,7 @@
     <button class="icon-btn" id="btn-box" type="button" aria-label="切换 D 挡 / S 挡">D 挡</button>
     <button class="icon-btn" id="btn-view" type="button" aria-label="切换视角">视角</button>
     <button class="icon-btn" id="btn-map" type="button" aria-label="地图">地图</button>
+    <button class="icon-btn fs-btn" id="btn-fs" type="button" aria-label="全屏"><svg class="fs-i" viewBox="0 0 20 20" aria-hidden="true"><path class="o" d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/><path class="x" d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/></svg></button>
     <button class="icon-btn" id="btn-pause" type="button" aria-label="暂停">❚❚</button>
   </div>
   <div id="wanted"><div id="stars"></div><div class="bar"><i id="evade"></i></div><div id="wanted-why"></div><div id="wanted-tip"></div></div>
@@ -98,6 +104,16 @@
 </div>
 
 <!-- ============ modals ============ -->
+<section id="fshelp" class="modal">
+  <div class="panel">
+    <button class="close" type="button" aria-label="关闭">×</button>
+    <h2>全屏玩</h2>
+    <p id="fs-why"></p>
+    <ol id="fs-steps"></ol>
+    <p class="fine" id="fs-note"></p>
+  </div>
+</section>
+
 <section id="pause" class="modal">
   <div class="panel">
     <h2>暂停</h2>
@@ -113,6 +129,7 @@
       <button class="btn ghost" data-act="time" type="button" id="btn-time">时段：白天</button>
       <button class="btn ghost" data-act="weather" type="button" id="btn-wx">天气：多变</button>
       <button class="btn ghost" data-act="photo" type="button">拍照模式</button>
+      <button class="btn ghost fs-btn" type="button"><span class="fs-t">全屏</span></button>
       <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
       <button class="btn ghost" data-act="quit-event" type="button" id="btn-quit-event">退出当前赛事</button>
       <button class="btn ghost" data-act="title" type="button">回到标题</button>
@@ -183,7 +200,7 @@
     <p><b>手感</b>：默认是<b>真实</b>，加速、极速、刹车距离和过弯极限按实车水平调，前驱、后驱、四驱各有脾气；想更轻松，在暂停菜单切到<b>爽快</b>。</p>
     <div class="help-cols">
       <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭 / 约车 · 退格 倒带 · F 拍照 · Y 天气</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
-      <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「暂停」</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
+      <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「全屏」「暂停」</li><li>苹果手机想全屏：用 Safari 把游戏添加到主屏幕，从图标打开</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
     </div>
     <p class="fine">非官方粉丝作品：小米、比亚迪仰望、极氪、领克、蔚来、坦克、五菱、保时捷、兰博基尼、法拉利、迈凯伦、奥迪的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。早住村地图的道路、铁路、高压线数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL），高程来自 NASA SRTM；村庄、水塘和早住村的房子位置对照公开地图与卫星影像手工描画，房屋外观和早住萧氏宗祠的样子是推想的。</p>
     <p class="fine" id="snd-credit">声浪用真车录音加工，按发动机类型配给各车，不一定是同一款车。录音来自 Wikimedia Commons：<a href="https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_FL5_with_Tomei_exhaust_-_engine_and_exhaust_sound_(YouTube_c_Hkf8Z6LYM).opus" target="_blank" rel="noopener">本田思域 Type R FL5</a>（Wishlist Project）、<a href="https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_Mk7_with_Armytrix_exhaust_-_engine_and_exhaust_sound_(YouTube_bmz77UUEUqc).opus" target="_blank" rel="noopener">大众高尔夫 Mk7</a>（ARMYTRIX OFFICIAL SECOND CHANNEL）、<a href="https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_Mk8_with_Armytrix_exhaust_-_engine_and_exhaust_sound_(YouTube_RX2MS23ui1A).opus" target="_blank" rel="noopener">大众高尔夫 Mk8</a>（ARMYTRIX OFFICIAL SECOND CHANNEL）、<a href="https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_(991)_with_Armytrix_exhaust_-_engine_and_exhaust_sound_(YouTube_aDPmym_3HB0).opus" target="_blank" rel="noopener">保时捷 911 GT3（991）</a>（CARSMANIA）、<a href="https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_C6_Z06_-_engine_and_exhaust_sound_(YouTube_N3I-54kjT7I).opus" target="_blank" rel="noopener">雪佛兰科尔维特 C6 Z06</a>（Neighborhood Car Reviews）、<a href="https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus" target="_blank" rel="noopener">福特野马 GT（S550）</a>（Cestni dirkač）、<a href="https://commons.wikimedia.org/wiki/File:Ferrari_F8_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_zxmRaTKcJek).opus" target="_blank" rel="noopener">法拉利 F8</a>（NOVITEC）、<a href="https://commons.wikimedia.org/wiki/File:BMW_M5_(E60)_with_Eisenmann_exhaust_-_engine_and_exhaust_sound_(YouTube_gSjaHDpMrBA).opus" target="_blank" rel="noopener">宝马 M5（E60）</a>（Спорткары и суперкары мира.）、<a href="https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_0YAR7J8_mnQ).opus" target="_blank" rel="noopener">兰博基尼 Aventador SVJ</a>（Bola Bala）；许可 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>，已剪辑和按转速重排。</p>
@@ -199,6 +216,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=6f712351"></script>
+<script type="module" src="./js/main.js?v=154f9ccd"></script>
 </body>
 </html>

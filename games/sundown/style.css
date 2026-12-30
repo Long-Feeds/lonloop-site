@@ -313,3 +313,7 @@ body.touch #wanted,body.touch #crime{top:calc(54px + var(--st))}
 @media (orientation:portrait){body.touch #race{top:calc(248px + var(--st))}body.touch #wanted,body.touch #crime{top:calc(248px + var(--st));right:calc(14px + var(--sr))}body.touch #hud:has(#race.show) :is(#wanted,#crime){top:calc(330px + var(--st))}}
 @media (orientation:landscape){body.touch #hud:has(#race.show) :is(#wanted,#crime){top:calc(80px + var(--st))}}
 @media (max-width:700px) and (orientation:landscape){body.touch #race-name{display:none}body.touch #race{padding:3px 12px 5px}}
+/* 警用频道双语字幕 */
+#radio p{margin:0;min-width:0}#radio-en,#radio-txt{display:block}#radio-en:empty{display:none}#radio-en:not(:empty)+#radio-txt{font-size:.82em;color:#aebbd6;line-height:1.4}
+body.touch #radio:has(#radio-en:not(:empty)) b{display:none}body.touch #radio p{text-align:center}
+@media (orientation:portrait){body.touch #radio{max-width:92vw;width:max-content;bottom:calc(214px + var(--sb))}}

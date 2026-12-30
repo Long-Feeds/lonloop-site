@@ -1,27 +1,32 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, REAL, EngineSim } from './engine.js?v=154f9ccd';
+import { ENGINES, REAL, EngineSim } from './engine.js?v=a8cd0715';
+import { createVoice } from './radio.js?v=a8cd0715';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {
-  let ctx = null, master, eng = null, music = null;
+  let ctx = null, master, eng = null, music = null, voice = null;
   const A = { banks: {},
-    enabled: true, musicOn: true,
-    get ready() { return !!ctx; },
+    enabled: true, musicOn: true, copOn: true, radioMap: '',
+    get ready() { return !!ctx; }, get voice() { return voice; },
     unlock() {
       if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0.7; master.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = 0.7; { const duck = ctx.createGain(); master.connect(duck); duck.connect(ctx.destination); voice = createVoice(ctx, duck, noiseSrc, () => A.radioMap); }
       buildEngine();
       music = buildMusic();
       music.setOn(A.musicOn);
     },
     setMusic(on) { A.musicOn = on; if (music) music.setOn(on); },
-    update(st) { if (eng) eng.update(st); if (music) music.tick(); },
+    update(st) { if (voice) voice.tick(!!st.paused); if (eng) eng.update(st); if (music) music.tick(); },
+    // 念一条警用频道；返回大约几秒，0 = 没念（没开声音、关了播报或语音还没下好）
+    speak(seq, end, cue) { return ctx && A.copOn ? voice.speak(seq, end, cue) : 0; },
     sfx(name, v = 1) { if (ctx) playSfx(name, v); },
     // 试听一种声浪（只在暂停 / 车库里有效）
     preview(key) { if (ctx) A._pv = { key, t: ctx.currentTime, r: 0.13 }; },
+    // 切到后台就整个停下，回来再接着响
+    sleep(h) { if (ctx) (h ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     mute(m) { if (master) master.gain.value = m ? 0 : 0.7; },
   };
 

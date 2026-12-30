@@ -1,4 +1,7 @@
 [
+  {"date": "2026-12-31", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：警用频道开口说英语", "被追捕时能听到警察用英语通话：调度员报你的车型、路名、方向和车速，后面的警员喊增援、逼停、设卡，直升机也会插话，全是对讲机的声音，配中英文字幕。暂停菜单里可以关掉播报。"],
+   "en": ["Sundown Rush: police radio speaks up", "During a chase you now hear the police radio in English: dispatch calls out your car, street, heading and speed, officers shout for backup, PIT maneuvers and roadblocks, and the helicopter chimes in. Captions come in English and Chinese, and the voice can be turned off in the pause menu."]},
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：手机全屏", "标题页、行驶中右上角和暂停菜单都有了全屏按钮，安卓点「开始驾驶」会直接进全屏并转横屏。苹果手机不让网页全屏，可以用 Safari 添加到主屏幕，从图标打开没有地址栏。手机上的比赛、通缉面板也重新排了位置，不再挡住按钮。"],
    "en": ["Sundown Rush: full screen on phones", "There is now a full-screen button on the title page, in the top-right while driving and in the pause menu; on Android, starting a drive goes full screen in landscape. iPhones don't let web pages do this, so add the game to your home screen from Safari and open it from the icon. Race and wanted panels no longer cover the buttons on phones."]},

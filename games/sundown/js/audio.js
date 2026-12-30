@@ -1,5 +1,5 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, REAL, EngineSim } from './engine.js?v=65e0782f';
+import { ENGINES, REAL, EngineSim } from './engine.js?v=6f712351';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {

@@ -1,25 +1,25 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=65e0782f';
-import { createPost } from './post.js?v=65e0782f';
-import { createEnv } from './env.js?v=65e0782f';
-import { CARS, buildCar, paintsOf } from './cars.js?v=65e0782f';
-import { Vehicle } from './physics.js?v=65e0782f';
-import { createInput } from './input.js?v=65e0782f';
-import { createAudio } from './audio.js?v=65e0782f';
-import { createTraffic } from './traffic.js?v=65e0782f';
-import { createEvents, routeAt } from './events.js?v=65e0782f';
-import { createSkills } from './skills.js?v=65e0782f';
-import { createHUD, fmtTime } from './hud.js?v=65e0782f';
-import { createCamera, VIEWS } from './camera.js?v=65e0782f';
-import { MATCH } from './engine.js?v=65e0782f';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=65e0782f';
-import { createPlay } from './play.js?v=65e0782f';
-import { createPhoto } from './photo.js?v=65e0782f';
-import { createWeather } from './weather.js?v=65e0782f';
-import { createLife } from './life.js?v=65e0782f';
-import { loadModel } from './carmodel.js?v=65e0782f';
-import { clamp, wrapAngle } from './noise.js?v=65e0782f';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=6f712351';
+import { createPost } from './post.js?v=6f712351';
+import { createEnv } from './env.js?v=6f712351';
+import { CARS, buildCar, paintsOf } from './cars.js?v=6f712351';
+import { Vehicle } from './physics.js?v=6f712351';
+import { createInput } from './input.js?v=6f712351';
+import { createAudio } from './audio.js?v=6f712351';
+import { createTraffic } from './traffic.js?v=6f712351';
+import { createEvents, routeAt } from './events.js?v=6f712351';
+import { createSkills } from './skills.js?v=6f712351';
+import { createHUD, fmtTime } from './hud.js?v=6f712351';
+import { createCamera, VIEWS } from './camera.js?v=6f712351';
+import { MATCH } from './engine.js?v=6f712351';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=6f712351';
+import { createPlay } from './play.js?v=6f712351';
+import { createPhoto } from './photo.js?v=6f712351';
+import { createWeather } from './weather.js?v=6f712351';
+import { createLife } from './life.js?v=6f712351';
+import { loadModel } from './carmodel.js?v=6f712351';
+import { clamp, wrapAngle } from './noise.js?v=6f712351';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -445,7 +445,7 @@ async function boot() {
     g.beginPath(); g.moveTo(0, -11 * dpr); g.lineTo(7 * dpr, 8 * dpr); g.lineTo(0, 4 * dpr); g.lineTo(-7 * dpr, 8 * dpr); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `600 ${13 * dpr}px system-ui`;
     const label = (t, x, z) => { g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3 * dpr; g.strokeText(t, X(x), Z(z)); g.fillText(t, X(x), Z(z)); };
-    for (const [t, x, z] of M.areas) label(t, x, z);
+    for (const [t, x, z, near] of M.areas) if (!near) label(t, x, z); else if (mapView.E < 800) { dot(x, z, '#c8452e', 3.5); g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'left'; label(t, x + 100, z + 12); g.textAlign = 'center'; } // 小地点只在放大时标，免得压住村名
   }
   bigmap.addEventListener('click', (e) => {
     const r = bigmap.getBoundingClientRect();

@@ -1,6 +1,6 @@
 // 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
-import { VGEARS } from './engine.js?v=6de415b9';
-import { clamp, lerp } from './noise.js?v=6de415b9';
+import { VGEARS } from './engine.js?v=49590331';
+import { clamp, lerp } from './noise.js?v=49590331';
 
 export const G = 24;
 const H = 1 / 120;
@@ -162,7 +162,7 @@ export class Vehicle {
     fx = Math.sin(this.heading); fz = Math.cos(this.heading);
     for (const off of [L, -L]) {
       const cx = this.x + fx * off, cz = this.z + fz * off;
-      W.collide(cx, cz, this.radius, contacts);
+      W.collide(cx, cz, this.radius, contacts, this.y);
       for (const c of contacts) {
         if (c.o.kind === 'rock' && this.y > W.terrainH(c.o.x, c.o.z) + c.o.r * 0.6) continue;
         // 树、路灯、路边桩：够快就撞飞，车只是掉点速度

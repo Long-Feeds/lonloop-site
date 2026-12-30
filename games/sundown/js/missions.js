@@ -1,9 +1,9 @@
 // 落日狂飙 — 任务：送豆花、外卖、限速炸弹、追赃车、寻宝、夜路快递、婚车、漂移课、险过、打卡、单挑
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=6de415b9';
-import { carContact } from './traffic.js?v=6de415b9';
-import { DESERT, M } from './world.js?v=6de415b9';
-import { clamp } from './noise.js?v=6de415b9';
+import { CARS, buildCar } from './cars.js?v=49590331';
+import { carContact } from './traffic.js?v=49590331';
+import { DESERT, M } from './world.js?v=49590331';
+import { clamp } from './noise.js?v=49590331';
 
 export function createMissions({ scene, world, game, makeRoute, roadSlice, routeAt, bestStraight }) {
   const roads = world.roads, coast = roads[0], pass = roads[4];
@@ -12,9 +12,9 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
   // ---------- 沿路网导航 ----------
   let graph = null;
   function build() {
-    const N = [], grid = new Map(), key = (x, z) => ((x / 12) | 0) * 4096 + ((z / 12) | 0);
-    roads.forEach((r, ri) => { const base = N.length, m = Math.ceil(r.n / 2); for (let k = 0; k < m; k++) { const i = Math.min(r.n - 1, k * 2), id = N.length; N.push({ x: r.x[i], z: r.z[i], y: r.y[i], r: ri, e: [] }); if (k) link(N, id - 1, id); const g = key(r.x[i] + 3000, r.z[i] + 3000); grid.has(g) ? grid.get(g).push(id) : grid.set(g, [id]); } if (r.closed) link(N, base, N.length - 1); });
-    N.forEach((a, id) => { const gx = ((a.x + 3000) / 12) | 0, gz = ((a.z + 3000) / 12) | 0; for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const j of grid.get((gx + u) * 4096 + gz + v) || []) if (j > id && N[j].r !== a.r && Math.abs(N[j].y - a.y) < 3.5 && Math.hypot(N[j].x - a.x, N[j].z - a.z) < 10) link(N, id, j); });
+    const N = [], grid = new Map(), key = (x, z) => ((x / 12) | 0) * 4096 + ((z / 12) | 0), OF = M.half + 60;
+    roads.forEach((r, ri) => { const base = N.length, m = Math.ceil(r.n / 2); for (let k = 0; k < m; k++) { const i = Math.min(r.n - 1, k * 2), id = N.length; N.push({ x: r.x[i], z: r.z[i], y: r.y[i], r: ri, e: [] }); if (k) link(N, id - 1, id); const g = key(r.x[i] + OF, r.z[i] + OF); grid.has(g) ? grid.get(g).push(id) : grid.set(g, [id]); } if (r.closed) link(N, base, N.length - 1); });
+    N.forEach((a, id) => { const gx = ((a.x + OF) / 12) | 0, gz = ((a.z + OF) / 12) | 0; for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const j of grid.get((gx + u) * 4096 + gz + v) || []) if (j > id && N[j].r !== a.r && Math.abs(N[j].y - a.y) < 3.5 && Math.hypot(N[j].x - a.x, N[j].z - a.z) < 10) link(N, id, j); });
     // 路的两头离别的路还差一截的（匝道、岔口），接到最近的那条
     let base = 0; roads.forEach((r) => { const m = Math.ceil(r.n / 2); if (!r.closed) for (const id of [base, base + m - 1]) { if (N[id].e.length > 2) continue; let b = -1, bd = 45; N.forEach((q, j) => { if (q.r === N[id].r || Math.abs(q.y - N[id].y) > 3.5) return; const d = Math.hypot(q.x - N[id].x, q.z - N[id].z); if (d < bd) { bd = d; b = j; } }); if (b >= 0) link(N, id, b); } base += m; });
     return N;
@@ -64,13 +64,13 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
   const clockHud = (A, limit, sub, prog) => { A.big = Math.max(0, limit - A.t).toFixed(1); A.unit = '秒'; A.sub = sub; A.prog = prog; };
 
   // 各地图的取点：岛上海岸是环路，早住村的高速是单程
-  const F = M.sea ? { near: 0.82, k: 1 } : { near: 0.06, k: 1.35 };
+  const F = M.city ? { near: 0.1, k: 1.7 } : M.sea ? { near: 0.82, k: 1 } : { near: 0.06, k: 1.35 };
   const straight = !M.sea ? 90 : bestStraight(coast, Math.floor(coast.n * 0.45), Math.floor(coast.n * 0.6), 30) - 40;
   const crates = Array.from({ length: 10 }, (_, k) => { const a = k * 2.4, r = 50 + (k * 61) % 170; return { x: DESERT.x + Math.cos(a) * r, z: DESERT.z + Math.sin(a) * r }; });
   const crateG = new THREE.BoxGeometry(1.5, 1.5, 1.5), crateM = new THREE.MeshStandardMaterial({ color: 0xffc34a, emissive: 0xff8a1f, emissiveIntensity: 0.55, roughness: 0.4, metalness: 0.4 });
 
   const defs = [
-    { id: 'tofu', name: '山道送豆花', type: '护送 · 稳', color: 0xfff0c8, who: '豆花店老板', car: 'hongguang', start: at(4, M.sea ? 0.965 : 0.52, 3.2, true),
+    { id: 'tofu', name: '山道送豆花', type: '护送 · 稳', color: 0xfff0c8, who: '豆花店老板', car: 'hongguang', start: at(4, M.sea || M.city ? 0.965 : 0.52, 3.2, true),
       desc: '翻过雪松岭把一车豆花送到。过弯太猛、撞到东西，豆花就会洒。', goal: '剩 45% 两星，剩 75% 三星',
       begin(A, P) { A.v = 100; A.rad = 13; A.slow = 99; A.k = 0; A.list = [at(4, 0.03, 3.2, true)]; aim(A, P, A.list[0]); say(A, '一车豆花，下山送到海边。开稳点，洒了我可不收。'); },
       hit(A, v) { A.v -= Math.min(18, v * 1.1); }, tick(A, dt, P) {
@@ -79,7 +79,7 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
         if (stops(A, dt, P) === 0) return win(by(A.v, 45, 75), `豆花还剩 ${pct(A.v)}`, `用时 ${A.t.toFixed(1)} 秒`); } },
     { id: 'rush', name: '外卖高峰', type: '配送 · 6 单', color: 0x5fe08a, who: '外卖站长', car: 'lynk03', start: at(2, 0.5),
       desc: '饭点到了，六单一起送。开进光圈并降到 40 km/h 以下就算送到。', goal: '剩 12 秒两星，剩 30 秒三星',
-      begin(A, P) { A.rad = 12; A.slow = 11.2; A.k = 0; A.list = M.sea ? [at(1, 0.06), at(3, 0.92), at(8, 0.85), at(1, 0.45), at(2, 0.12), at(6, 0.12)] : [at(2, 0.95), at(5, 0.56), at(3, 0.5), at(3, 0.85), at(9, 0.1), at(14, 0.25)]; aim(A, P, A.list[0]); say(A, '六单，客人都饿着呢。跟着橙线走，别超时！'); },
+      begin(A, P) { A.rad = 12; A.slow = 11.2; A.k = 0; A.list = M.city ? [at(18, 0.5), at(29, 0.75), at(17, 0.3), at(8, 0.6), at(27, 0.5), at(14, 0.5)] : M.sea ? [at(1, 0.06), at(3, 0.92), at(8, 0.85), at(1, 0.45), at(2, 0.12), at(6, 0.12)] : [at(2, 0.95), at(5, 0.56), at(3, 0.5), at(3, 0.85), at(9, 0.1), at(14, 0.25)]; aim(A, P, A.list[0]); say(A, '六单，客人都饿着呢。跟着橙线走，别超时！'); },
       tick(A, dt, P) { const L = 165 * F.k; clockHud(A, L, `第 ${Math.min(6, A.k + 1)}/6 单${A.inside && P.speed > A.slow ? ' · 减速！' : ''}`, A.k / 6); if (A.t > L) return fail(`超时了，送到 ${A.k} 单。`);
         const k = stops(A, dt, P); if (k >= 0 && k < 5) game.toast(['送到，五星好评', '下一单在灯塔那边', '客人说汤还是热的', '还剩两单', '最后一单，冲！'][k], 'good'); if (k === 5) return win(by(L - A.t, 12, 30), `六单全部送到，用时 ${A.t.toFixed(1)} 秒`); } },
     { id: 'bomb', name: '不能低于 90', type: '限速炸弹 · 70 秒', color: 0xff5a4a, who: '未知来电', car: 'gt3rs', start: at(0, straight / coast.n),
@@ -99,7 +99,7 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
         if (Math.hypot(P.x - T.x, P.z - T.z) < 6 && carContact(P, T.x, T.z, T.h, ct)) { P.x += ct.nx * ct.pen; P.z += ct.nz * ct.pen; const vn = (P.vx - Math.sin(T.h) * T.v) * ct.nx + (P.vz - Math.cos(T.h) * T.v) * ct.nz;
           if (vn < 0) { P.vx -= 0.75 * vn * ct.nx; P.vz -= 0.75 * vn * ct.nz; if (A.cd < 0 && vn < -1.2) { A.cd = 0.7; A.hp -= clamp(-vn * 4, 12, 40); T.slow = 1.1; T.v *= 0.9; game.onRam(-vn, ct, T); if (A.hp < 50 && !A.w1) { A.w1 = 1; say(A, '他快不行了，再来几下！'); } } } }
         clockHud(A, 90, `赃车 ${pct(A.hp)} · 距离 ${Math.max(0, Math.round(gap))} 米`, A.hp / 100); if (A.hp <= 0) return win(by(90 - A.t, 20, 45), `用时 ${A.t.toFixed(1)} 秒，车追回来了`); if (A.t > 90 || T.d > A.route.len - 30) return fail('让他跑了。'); if (gap > 420) return fail('跟丢了。'); } },
-    { id: 'salt', name: '盐滩寻宝', type: '越野 · 10 箱', color: 0xffc34a, who: '寻宝队长', car: 'tank300', start: at(6, 0.6),
+    { id: 'salt', name: '盐滩寻宝', type: '越野 · 10 箱', color: 0xffc34a, who: '寻宝队长', car: 'tank300', start: M.city ? at(31, 0.69) : at(6, 0.6),
       desc: '盐滩上散着十个补给箱，箭头指向最近的一个，撞上去就收。', goal: '收齐两星，剩 20 秒三星；收 7 箱一星',
       begin(A) { A.box = crates.map((p) => { const m = new THREE.Mesh(crateG, crateM); m.position.set(p.x, world.groundY(p.x, p.z) + 1.3, p.z); m.castShadow = true; scene.add(m); return { ...p, m }; }); A.got = 0; say(A, '箱子就在盐滩上，风一大就埋了，动作快！'); },
       tick(A, dt, P) { const L = 100; let b = null, bd = 1e9; for (const c of A.box) if (c.m.visible) { c.m.rotation.y += dt * 1.6; const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < 5) { c.m.visible = false; A.got++; game.audio.sfx('bank'); game.sparks(c.x, c.m.position.y, c.z, 14, P.vx * 0.3, P.vz * 0.3); } else if (d < bd) { bd = d; b = c; } }
@@ -107,12 +107,12 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
       end(A) { A.box?.forEach((c) => scene.remove(c.m)); } },
     { id: 'night', name: '午夜快递', type: '躲警察 · 3 站', color: 0x8f7bff, who: '老板', car: 'su7', cops: 2, start: at(3, 0.06, 3.2, true),
       desc: '后备箱里是一架古董钢琴，手续没办齐，警察正在找。甩开他们送三站，别把琴撞坏。', goal: '琴剩 40% 两星，剩 70% 三星',
-      begin(A, P) { A.tod0 = game.env.tod; game.env.tod = 0.93; A.v = 100; A.rad = 14; A.slow = 14; A.k = 0; A.list = M.sea ? [at(6, 0.5), at(0, 0.62), at(7, 0.45, 3.2, true)] : [at(7, 0.2), at(9, 0.3), at(14, 0.5)]; aim(A, P, A.list[0]); say(A, '三个地方，天亮前送到。看见警灯别慌，也别停。'); },
+      begin(A, P) { A.tod0 = game.env.tod; game.env.tod = 0.93; A.v = 100; A.rad = 14; A.slow = 14; A.k = 0; A.list = M.city ? [at(8, 0.4), at(15, 0.5), at(22, 0.3)] : M.sea ? [at(6, 0.5), at(0, 0.62), at(7, 0.45, 3.2, true)] : [at(7, 0.2), at(9, 0.3), at(14, 0.5)]; aim(A, P, A.list[0]); say(A, '三个地方，天亮前送到。看见警灯别慌，也别停。'); },
       hit(A, v) { A.v -= v * 0.5; }, tick(A, dt, P) { const L = 260; game.traffic.keepStars(2); clockHud(A, L, `第 ${Math.min(3, A.k + 1)}/3 站 · 钢琴 ${pct(A.v)}`, A.v / 100); if (A.v <= 0) return fail('钢琴散架了。'); if (A.t > L) return fail('天亮了，没送完。'); const k = stops(A, dt, P); if (k === 0) say(A, '第一站收到了，继续。'); if (k === 1) say(A, '还有最后一站，松林那边。'); if (k === 2) return win(by(A.v, 40, 70), `钢琴完好 ${pct(A.v)}`, `用时 ${A.t.toFixed(1)} 秒`); },
       end(A) { if (A.tod0 != null) game.env.tod = A.tod0; } },
     { id: 'wedding', name: '婚车头车', type: '护送 · 匀速', color: 0xff9fc6, who: '新娘', car: 'yu7gt', start: at(5, 0.12),
       desc: '你是头车，后面跟着三台婚车。车速保持 45–80 km/h，别急刹，别蹭车。', goal: '体面剩 55% 两星，剩 80% 三星',
-      begin(A, P) { A.v = 100; A.rad = 13; A.slow = 23; A.k = 0; A.cap = 18.5; A.list = [M.sea ? at(0, 0.29) : at(9, 0.15)]; A.path = [[P.x, P.z]]; aim(A, P, A.list[0]);
+      begin(A, P) { A.v = 100; A.rad = 13; A.slow = 23; A.k = 0; A.cap = 18.5; A.list = [M.city ? at(3, 0.45) : M.sea ? at(0, 0.29) : at(9, 0.15)]; A.path = [[P.x, P.z]]; aim(A, P, A.list[0]);
         A.racers = ['su7', 'zeekr001', 'yu7gt'].map((k, i) => { const mesh = buildCar(CARS[k], [0xf0f1f1, 0xeff1f2, 0x7d0614][i], { lod: 1, quality: game.quality }); scene.add(mesh); return { mesh, color: 0xff9fc6, x: P.x, z: P.z, back: 11 * (i + 1), spin: 0 }; }); A.h0 = P.heading; this.tail(A, P); say(A, '慢慢开，匀速，今天可不能出岔子。'); },
       tail(A, P) { const L = A.path; if (Math.hypot(P.x - L[0][0], P.z - L[0][1]) > 0.8) { L.unshift([P.x, P.z]); if (L.length > 90) L.pop(); }
         for (const r of A.racers) { let d = r.back, x = P.x, z = P.z, h = A.h0, ok = false; for (const p of L) { const q = Math.hypot(x - p[0], z - p[1]); if (q > 0.01) h = Math.atan2(x - p[0], z - p[1]); if (q >= d) { x += (p[0] - x) * d / q; z += (p[1] - z) * d / q; ok = true; break; } d -= q; x = p[0]; z = p[1]; } if (!ok) { x -= Math.sin(h) * d; z -= Math.cos(h) * d; }
@@ -129,7 +129,7 @@ export function createMissions({ scene, world, game, makeRoute, roadSlice, route
       near(A) { A.v++; game.toast(`贴身超车 ×${A.v}`, 'good'); }, carHit(A) { A.v = Math.max(0, A.v - 1); }, tick(A, dt, P) { follow(A, dt, P); A.nextCp = A.guide; clockHud(A, 75, `贴身超车 ${A.v} 次`, A.v / 7); if (A.t >= 75) return A.v >= 2 ? win(by(A.v, 4, 7), `贴身超车 ${A.v} 次`) : fail(`只有 ${A.v} 次，至少要 2 次。`); } },
     { id: 'photo', name: '环岛打卡', type: '观光 · 4 个机位', color: 0xffb0e0, who: '摄影师', car: 'zeekr001', start: at(5, 0.3),
       desc: '带摄影师跑四个机位。开进光圈停稳，镜头会绕着车拍一张。', goal: '剩 35 秒两星，剩 80 秒三星',
-      begin(A, P) { A.tod0 = game.env.tod; game.env.tod = 0.725; A.rad = 12; A.slow = 1.2; A.k = 0; A.list = M.sea ? [at(8, 0.96), at(0, 0.93), at(7, 0.85), at(4, 0.62)] : [at(9, 0.6), at(14, 0.7), at(13, 0.4), at(4, 0.35)]; aim(A, P, A.list[0]); say(A, '光线正好！先去东岬，车停稳了我再拍。'); },
+      begin(A, P) { A.tod0 = game.env.tod; game.env.tod = 0.725; A.rad = 12; A.slow = 1.2; A.k = 0; A.list = M.city ? [at(14, 0.45), at(17, 0.94), at(10, 0.45), at(7, 0.7)] : M.sea ? [at(8, 0.96), at(0, 0.93), at(7, 0.85), at(4, 0.62)] : [at(9, 0.6), at(14, 0.7), at(13, 0.4), at(4, 0.35)]; aim(A, P, A.list[0]); say(A, '光线正好！先去东岬，车停稳了我再拍。'); },
       tick(A, dt, P) { const L = 290 * F.k; clockHud(A, L, `第 ${Math.min(4, A.k + 1)}/4 个机位${A.inside && P.speed > A.slow ? ' · 停车' : ''}`, A.k / 4); if (A.t > L) return fail(`太阳落山了，只拍到 ${A.k} 张。`); const k = stops(A, dt, P, 0.35); if (k >= 0) { game.photo(); if (k < 3) say(A, ['好看！下一个，海崖。', '这张能当封面。去松林。', '最后一个，山顶。'][k]); else return win(by(L - A.t, 35, 80), `四张都拍到了，用时 ${A.t.toFixed(1)} 秒`); } },
       end(A) { game.env.tod = A.tod0; } },
     { id: 'duel', name: '神车约架', type: '单挑 · 1.2 公里', color: 0xd8dde2, start: at(0, (straight + 4) / coast.n), who: '豆花店老板',

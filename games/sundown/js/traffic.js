@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=6de415b9';
-import { createPolice } from './police.js?v=6de415b9';
-import { clamp } from './noise.js?v=6de415b9';
+import { buildFarCar, CARS } from './cars.js?v=49590331';
+import { createPolice } from './police.js?v=49590331';
+import { clamp } from './noise.js?v=49590331';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -61,17 +61,24 @@ function flipStep(c, dt, world) {
 // 路上的社会车辆：全部用真实车型的简模，家用车多、超跑少
 const STREET = ['hongguang', 'su7', 'lynk03', 'yu7gt', 'hongguang', 'zeekr001', 'tank300', 'et5t', 'lynk07gt', 'rs6'];
 export function createTraffic(scene, world, game, quality) {
-  const N = quality === 'low' ? 16 : 26, FAR = quality === 'low' ? 26 : 48;
+  const city = world.map.city, N = quality === 'low' ? (city ? 20 : 16) : city ? 38 : 26, FAR = quality === 'low' ? 26 : 48;
   const roads = world.roads;
   const tmp = {}, ct = {};
   const cars = [];
   const R = Math.random;
 
+  /** 城里按车道走：四车道靠内或靠外，单行道两条都朝前 */
+  const laneOf = (r) => (r.kind === 'city4' ? r.width * (R() < 0.5 ? 0.13 : 0.365) : r.kind === 'lane2' ? (R() < 0.5 ? -2.6 : 2.6) : r.width * 0.26);
+  /** 到路口时有一部分车转弯：换到另一条路，差的那段位移慢慢收掉，看起来就是拐过去 */
+  function turn(c, j) {
+    if (R() > 0.4) return; const arms = j.arms.filter((a) => a.R !== c.road && !(a.R.def.oneway && a.s < 0) && a.R.n > 60); if (!arms.length) return; const a = arms[(R() * arms.length) | 0], x = c.x, z = c.z, r = a.R, lane = laneOf(r), u = clamp(a.i + a.s * Math.max(2, a.k - 2), 2, r.n - 3), w = (r.kind === 'lane2' ? 1 : a.s) * lane;
+    if (cars.some((o) => o !== c && o.road === r && o.state === 'drive' && o.dir === a.s && Math.abs(o.u - u) < 5)) return; roadPoint(r, u, w, tmp); if (Math.hypot(tmp.x - x, tmp.z - z) > 26) return; c.road = r; c.u = u; c.dir = a.s; c.lane = w; c.base = r.def.base * (0.85 + R() * 0.3); c.ox = x - tmp.x; c.oz = z - tmp.z; c.speed = Math.min(c.speed, 7); c.slow = 1.6;
+  }
   let here = null, focus = null; // 玩家脚下的路；focus：任务要求车流集中到这条路
   function spawn(c, px, pz, minD, maxD, avoidView) {
     if (focus) { minD = 150; maxD = 520; }
     for (let tries = 0; tries < 40; tries++) {
-      const near = here && R() < (focus ? 0.9 : 0.5), road = near ? here.road : roads[(R() * roads.length) | 0];
+      const near = here && R() < (focus ? 0.9 : city && api.thin ? 0.1 : 0.5), road = near ? here.road : roads[(R() * roads.length) | 0];
       let u = R() * (road.n - 1); if (near) { u = here.i + (R() < 0.5 ? -1 : 1) * (minD + R() * (maxD - minD)) / 3; if (road.closed) u = ((u % road.n) + road.n) % road.n; else if (u < 0 || u > road.n - 1) continue; }
       roadPoint(road, u, 0, tmp);
       const d = Math.hypot(tmp.x - px, tmp.z - pz);
@@ -79,11 +86,11 @@ export function createTraffic(scene, world, game, quality) {
       if (avoidView && d < 380 && avoidView(tmp.x, tmp.z)) continue;
       if (focus && (tmp.x - px) * focus.fx + (tmp.z - pz) * focus.fz < 0) continue;
       if (cars.some((o) => o !== c && o.road === road && o.state === 'drive' && Math.abs(o.u - u) < 6)) continue;
-      c.road = road; c.u = u; c.dir = R() < 0.5 ? 1 : -1;
+      c.road = road; c.u = u; c.dir = road.def.oneway || R() < 0.5 ? 1 : -1; c.ox = c.oz = 0; if (city && world.junctionAt(tmp.x, tmp.z)) continue;
       if (!road.closed && (u < 20 || u > road.n - 20)) continue;
-      c.lane = (road.kind === 'expwy' ? (R() < 0.6 ? 8.6 : 5.2) : road.width >= 16 ? 4 : road.width < 8 ? 1.7 : 3.2) * c.dir;
+      c.lane = city ? laneOf(road) * c.dir : (road.kind === 'expwy' ? (R() < 0.6 ? 8.6 : 5.2) : road.width >= 16 ? 4 : road.width < 8 ? 1.7 : 3.2) * c.dir;
       c.base = road.def.base ? road.def.base * (0.85 + R() * 0.3) : road.kind === 'town' ? 11 + R() * 4 : road.kind === 'pass' ? 13 + R() * 4 : 18 + R() * 7;
-      c.speed = c.base; c.state = 'drive'; c.minD = 99; c.hit = false;
+      c.speed = c.base; c.state = 'drive'; c.lastJ = null; if (city) { roadPoint(road, u, c.lane, tmp); c.x = tmp.x; c.z = tmp.z; c.h = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir); } c.minD = 99; c.hit = false;
       c.mesh.visible = true; c.landed = false; if (c.L) c.mesh.rotation.set(0, 0, 0);
       return true;
     }
@@ -130,6 +137,9 @@ export function createTraffic(scene, world, game, quality) {
             let du = (o.u - c.u) * c.dir; if (c.road.closed) { const n = c.road.n; du = ((du % n) + n) % n; }
             if (du > 0 && du < 11) target = Math.min(target, o.speed * 0.9 + (du - 4) * 0.8);
           }
+          // 红灯停车；过路口时可能转弯
+          if (city) { if (c.slow > 0) { c.slow -= dt; target = Math.min(target, 7); } if (c.road.stops) for (const s of c.road.stops) { if (s.dir !== c.dir) continue; const du = (s.i - c.u) * c.dir * 3; if (du < 0 || du > 46) continue; const st = world.signal(s.j, s.g); if (st === 'r' || (st === 'y' && du > c.speed * 0.9)) target = Math.min(target, Math.max(0, (du - 3.5) * 0.62)); }
+            if ((c.jt = (c.jt || 0) - dt) < 0) { const j = world.junctionAt(tmp.x, tmp.z); if (j && j !== c.lastJ) { c.lastJ = j; turn(c, j); roadPoint(c.road, c.u, c.lane, tmp); } c.jt = 0.12; } }
           // 听到警笛就靠边减速让行
           let yieldTo = false;
           for (const u of sirens) if (Math.abs(u.x - tmp.x) < 85 && Math.abs(u.z - tmp.z) < 85) { yieldTo = true; break; }
@@ -139,8 +149,9 @@ export function createTraffic(scene, world, game, quality) {
           c.speed = Math.max(0, c.speed);
           c.u += (c.dir * c.speed * dt) / 3;
           if (!c.road.closed && (c.u < 1 || c.u > c.road.n - 2)) { spawn(c, px, pz, 220, 480, inView); continue; }
-          roadPoint(c.road, c.u, lane, tmp);
-          c.x = tmp.x; c.z = tmp.z; c.y = tmp.y; c.h = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir);
+          roadPoint(c.road, c.u, c.lane + c.dir * (c.pull || 0) * 2.6, tmp); // 刚拐弯的车已经换了车道，要重算
+          if (c.ox || c.oz) { const h0 = c.h, px0 = c.x, pz0 = c.z, k = Math.exp(-1.9 * dt); c.ox *= k; c.oz *= k; if (Math.hypot(c.ox, c.oz) < 0.05) c.ox = c.oz = 0; c.x = tmp.x + c.ox; c.z = tmp.z + c.oz; c.y = world.groundY(c.x, c.z, tmp.y + 0.5); const mx = c.x - px0, mz = c.z - pz0, want = Math.hypot(mx, mz) > 0.01 ? Math.atan2(mx, mz) : h0; c.h = h0 + Math.atan2(Math.sin(want - h0), Math.cos(want - h0)) * Math.min(1, dt * 5); }
+          else { c.x = tmp.x; c.z = tmp.z; c.y = tmp.y; const w = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir); c.h = city ? c.h + Math.atan2(Math.sin(w - c.h), Math.cos(w - c.h)) * Math.min(1, dt * 9) : w; }
           c.vx = Math.sin(c.h) * c.speed; c.vz = Math.cos(c.h) * c.speed;
         } else if (c.state === 'knocked') {
           c.t += dt;

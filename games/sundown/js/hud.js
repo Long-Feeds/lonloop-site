@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF, M } from './world.js?v=65e0782f';
+import { HALF, M } from './world.js?v=6f712351';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -124,7 +124,7 @@ export function createHUD(world) {
     },
     placeName(P) {
       const q = world.roadQuery(P.x, P.z, 1); if (q && q.dist < q.road.width) return q.road.name;
-      let b = AREAS[0], bd = 1e18; for (const a of AREAS) { const d = (a[1] - P.x) ** 2 + (a[2] - P.z) ** 2; if (d < bd) { bd = d; b = a; } } return b[0] + '附近';
+      let b = AREAS[0], bd = 1e18; for (const a of AREAS) { const d = (a[1] - P.x) ** 2 + (a[2] - P.z) ** 2; if (d < bd && !(a[3] && d > a[3] ** 2)) { bd = d; b = a; } } return b[0] + '附近';
     },
     update(state, dt) {
       H.drawIsle(state); if ((placeT -= dt) <= 0) { placeT = 0.4; $('place').textContent = H.placeName(state.player); }

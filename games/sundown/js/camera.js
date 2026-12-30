@@ -1,7 +1,7 @@
 // 落日狂飙 — 视角：追尾、低机位、车内、车头、侧拍、俯视、电影机位；追尾类可拖动环视、滚轮拉远近
 import * as THREE from '../vendor/three.module.min.js';
-import { cabin } from './carmodel.js?v=65e0782f';
-import { clamp, wrapAngle } from './noise.js?v=65e0782f';
+import { cabin } from './carmodel.js?v=6f712351';
+import { clamp, wrapAngle } from './noise.js?v=6f712351';
 
 export const VIEWS = [['near', '近追尾'], ['far', '远追尾'], ['low', '低机位'], ['cockpit', '车内'], ['hood', '车头'], ['side', '侧面跟拍'], ['top', '俯视'], ['cine', '电影机位']];
 const CHASE = { near: { d: 6.7, h: 1.72, l: 1.2, f: 58 }, far: { d: 9.8, h: 2.9, l: 1.4, f: 58 }, low: { d: 5.6, h: 0.95, l: 0.95, f: 70 }, side: { d: 6.6, h: 1.35, l: 0.85, f: 52, yaw: Math.PI / 2 } };

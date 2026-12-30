@@ -1,9 +1,10 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=154f9ccd';
-import { Vehicle } from './physics.js?v=154f9ccd';
-import { carContact } from './traffic.js?v=154f9ccd';
-import { clamp, wrapAngle } from './noise.js?v=154f9ccd';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=a8cd0715';
+import { Vehicle } from './physics.js?v=a8cd0715';
+import { carContact } from './traffic.js?v=a8cd0715';
+import { clamp, wrapAngle } from './noise.js?v=a8cd0715';
+import { compose } from './radio.js?v=a8cd0715';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）
@@ -35,15 +36,18 @@ export function createPolice(scene, world, game, quality, T) {
 
   // ---------- 无线电 ----------
   const radio = { t: 0, q: [], last: {} };
-  function say(key, text, gap = 12, urgent = false) {
+  // text 是中文字幕，seq 是英语播报的片段编号（见 radio.js）；闲聊排队太久就过时了，不再播
+  function say(key, text, gap, urgent, ...seq) {
     const now = W.clock || 0;
     if (radio.last[key] !== undefined && now - radio.last[key] < gap) return;
     radio.last[key] = now;
-    if (urgent) radio.q.unshift(text); else radio.q.push(text);
+    const m = { text, seq: compose(seq), t: now, urgent };
+    if (urgent) { let i = 0; while (i < radio.q.length && radio.q[i].urgent) i++; radio.q.splice(i, 0, m); } else radio.q.push(m);
     if (radio.q.length > 3) radio.q.length = 3;
   }
-  const where = (P) => { const q = world.roadQuery(P.x, P.z, 1); return q && q.dist < q.road.width ? q.road.name : '野外'; };
-  const kmh = (P) => Math.round(P.speed * 3.6 / 5) * 5;
+  const at = (P) => { const n = where(P); return n === '野外' ? 'off' : 'p:' + n; }, spd = (P) => (kmh(P) < 40 ? '' : 'kmh' + Math.min(400, kmh(P))), dir = (P) => 'dir' + DIRS.indexOf(compass(P.vx, P.vz));
+  const where = (P) => { const q = world.roadQuery(P.x, P.z, 1); return q && q.dist < q.road.width && q.road.name || '野外'; };
+  const kmh = (P) => Math.round(P.speed * 0.36) * 10;
 
   // ---------- 灯光（开局就建好，避免中途重编译着色器）----------
   const copLight = hi ? [new THREE.PointLight(0xff2030, 0, 34, 1.6), new THREE.PointLight(0x2a50ff, 0, 34, 1.6)] : [];
@@ -164,7 +168,7 @@ export function createPolice(scene, world, game, quality, T) {
     if (u.hp <= 0) {
       u.mode = 'wreck'; u.wreckT = 0; u.lights = false; u.veh.yawRate += (R() - 0.5) * 5; u.veh.vy = 3 + R() * 2; u.veh.y += 0.4;
       const mine = byPlayer || u.byP > 0; if (mine) W.wrecks++; game.onCopWreck(u, mine);
-      say('wreck', mine ? '警员车辆受损退出追捕！请求增援！' : '我撞车了，退出追捕，其他单位继续！', 5, true);
+      say('wreck', mine ? '警员车辆受损退出追捕！请求增援！' : '我撞车了，退出追捕，其他单位继续！', 5, true, ...(mine ? ['hit', 'copy'] : ['crash']));
     }
   }
 
@@ -220,12 +224,12 @@ export function createPolice(scene, world, game, quality, T) {
           if (u.strikeT > 0) { u.strikeT -= dt; tx = P.x + fx * 9 - rx * u.side * 2.2; tz = P.z + fz * 9 - rz * u.side * 2.2; vd = pv + 5; if (u.strikeT <= 0) { u.strikeCd = 3.2; u.side *= R() < 0.35 ? -1 : 1; } }
           else {
             tx = P.x + P.vx * 0.22 - fx * 0.4 + rx * u.side * 2.75; tz = P.z + P.vz * 0.22 - fz * 0.4 + rz * u.side * 2.75; vd = pv + clamp((-1.2 - lon) * 0.9, -7, 16);
-            if (u.strikeCd <= 0 && lon > -5.2 && lon < 0.6 && Math.abs(lat) < 4.4 && pv > 14) { u.strikeT = 0.75; u.side = Math.sign(lat) || u.side; say('pit', '准备实施 PIT 逼停，让开！', 14); }
+            if (u.strikeCd <= 0 && lon > -5.2 && lon < 0.6 && Math.abs(lat) < 4.4 && pv > 14) { u.strikeT = 0.75; u.side = Math.sign(lat) || u.side; say('pit', '准备实施 PIT 逼停，让开！', 14, false, 'pit'); }
           }
         } else if (u.role === 'flank') {
           const sq = Math.abs(lon - 1) < 4 && W.stars >= 2 ? 1.95 : 3; tx = P.x + P.vx * 0.25 + fx * 3.6 + rx * u.side * sq; tz = P.z + P.vz * 0.25 + fz * 3.6 + rz * u.side * sq; vd = pv + clamp((1.6 - lon) * 0.8, -7, 16);
         } else if (u.role === 'block') {
-          tx = v.x + Math.sin(P.heading) * 14 - rx * clamp(lat, -2.2, 2.2) * 1.2; tz = v.z + Math.cos(P.heading) * 14 - rz * clamp(lat, -2.2, 2.2) * 1.2; vd = lon < 24 ? pv * 0.7 : pv * 0.88; if (lon < 24) say('box', '前车就位，减速压住他！', 16);
+          tx = v.x + Math.sin(P.heading) * 14 - rx * clamp(lat, -2.2, 2.2) * 1.2; tz = v.z + Math.cos(P.heading) * 14 - rz * clamp(lat, -2.2, 2.2) * 1.2; vd = lon < 24 ? pv * 0.7 : pv * 0.88; if (lon < 24) say('box', '前车就位，减速压住他！', 16, false, 'box');
           const rel = Math.cos(v.heading - P.heading); if (rel < 0) { tx = P.x + P.vx * lead; tz = P.z + P.vz * lead; vd = 34; }
         } else if (u.role === 'ram') {
           const t = clamp(d / Math.max(12, pv + 20), 0, 1.6); tx = P.x + P.vx * t; tz = P.z + P.vz * t; vd = lon > 10 ? 34 : pv + 13;
@@ -291,7 +295,7 @@ export function createPolice(scene, world, game, quality, T) {
     rb.spikes = R() < 0.6; rb.spikeLat = (gap0 + gapEnd) / 2; rb.spikeHalf = Math.max(1.6, Math.abs(gapEnd - gap0) / 2);
     rb.sg.visible = rb.spikes; const sx = d.x + rx * rb.spikeLat - d.dx * 7, sz = d.z + rz * rb.spikeLat - d.dz * 7; rb.sg.position.set(sx, world.groundY(sx, sz), sz); rb.sg.rotation.y = Math.atan2(d.dx, d.dz); rb.sg.scale.x = rb.spikeHalf / 2.7; rb.spx = sx; rb.spz = sz;
     rb.bars.forEach((b, k) => { const la = k < 2 ? lat0 + gs * k * 3.4 : gs * (w / 2 + 1.4), bk = k < 2 ? 15 + k * 2 : 4 + (k - 2) * 7; b.x = d.x + rx * la - d.dx * bk; b.z = d.z + rz * la - d.dz * bk; b.y = world.groundY(b.x, b.z); b.h = Math.atan2(d.dx, d.dz) + (R() - 0.5) * 0.3; b.fly = false; b.g.visible = true; b.g.position.set(b.x, b.y, b.z); b.g.rotation.set(0, b.h, 0); });
-    say('rb', `前方${road.name}已设卡，${rb.spikes ? '缺口布置阻胎钉' : '封锁车道'}，把他赶过去！`, 6, true);
+    say('rb', `前方${road.name}已设卡，${rb.spikes ? '缺口布置阻胎钉' : '封锁车道'}，把他赶过去！`, 6, true, 'rb', road.name ? 'p:' + road.name : '', rb.spikes ? 'rbspike' : 'rbclosed');
     return true;
   }
   function updateBlock(P, dt) {
@@ -315,17 +319,17 @@ export function createPolice(scene, world, game, quality, T) {
       if (b.fly && b.y > -50) { b.vy -= 20 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const gy = world.groundY(b.x, b.z); if (b.y < gy && b.vy < 0) { b.y = gy; b.vy *= -0.3; b.vx *= 0.6; b.vz *= 0.6; b.w *= 0.5; } b.g.position.set(b.x, b.y, b.z); b.g.rotation.x += b.w * dt; }
       b.l.material.opacity = (W.clock * 3 + b.h * 3) % 1 < 0.4 ? 1 : 0.1;
     }
-    if (rb.spikes && P.contact) { const sx = P.x - rb.spx, sz = P.z - rb.spz; if (Math.abs(sx * rb.dx + sz * rb.dz) < 2.2 && Math.abs(sx * rx + sz * rz) < rb.spikeHalf + 0.9 && W.flat <= 0) { W.flat = 7; rb.spikes = false; game.onSpiked(); say('spk', '扎中了！嫌疑车辆爆胎，全体靠上去！', 4, true); } }
-    if (!rb.passed && along > 9 && Math.abs(lat) < 40) { rb.passed = true; W.blocks++; game.onBlockPassed(rb.hit); say('through', rb.hit ? '他冲破路障了！重复，路障被冲破！' : '路障没拦住，继续追！', 4, true); }
+    if (rb.spikes && P.contact) { const sx = P.x - rb.spx, sz = P.z - rb.spz; if (Math.abs(sx * rb.dx + sz * rb.dz) < 2.2 && Math.abs(sx * rx + sz * rz) < rb.spikeHalf + 0.9 && W.flat <= 0) { W.flat = 7; rb.spikes = false; game.onSpiked(); say('spk', '扎中了！嫌疑车辆爆胎，全体靠上去！', 4, true, 'spk'); } }
+    if (!rb.passed && along > 9 && Math.abs(lat) < 40) { rb.passed = true; W.blocks++; game.onBlockPassed(rb.hit); say('through', rb.hit ? '他冲破路障了！重复，路障被冲破！' : '路障没拦住，继续追！', 4, true, rb.hit ? 'thru' : 'miss'); }
     if (rb.t > 45 || (rb.passed && along > 130) || d > 560) { clearBlock(); rb.cd = 13 + R() * 9; }
   }
 
   // ---------- 直升机 ----------
   function updateHeli(P, dt, night) {
     const H = heli, on = W.stars >= 4;
-    if (H.state === 'off') { H.cd -= dt; if (on && H.cd <= 0) { H.state = 'in'; H.t = 0; H.x = P.x - Math.sin(P.heading) * 260 + 60; H.z = P.z - Math.cos(P.heading) * 260; H.y = P.y + 70; H.lx = P.x; H.lz = P.z; H.g.visible = true; say('heli', '空中支援已升空，我们看到他了。', 5, true); game.onHeli(); } }
+    if (H.state === 'off') { H.cd -= dt; if (on && H.cd <= 0) { H.state = 'in'; H.t = 0; H.x = P.x - Math.sin(P.heading) * 260 + 60; H.z = P.z - Math.cos(P.heading) * 260; H.y = P.y + 70; H.lx = P.x; H.lz = P.z; H.g.visible = true; say('heli', '空中支援已升空，我们看到他了。', 5, true, 'heli'); game.onHeli(); } }
     if (H.state === 'off') { W.heliNear = 0; H.sees = false; return; }
-    H.t += dt; if (H.state !== 'out' && (H.t > 38 || !on)) { H.state = 'out'; if (on) say('heliout', '空中支援燃油不足，返航加油。', 5); }
+    H.t += dt; if (H.state !== 'out' && (H.t > 38 || !on)) { H.state = 'out'; if (on) say('heliout', '空中支援燃油不足，返航加油。', 5, false, 'heliout'); }
     const out = H.state === 'out', sw = Math.sin(H.t * 0.5) * 9, tx = out ? H.x + H.vx * 2 + 40 : P.x - Math.sin(P.heading) * 15 + Math.cos(P.heading) * sw, tz = out ? H.z + H.vz * 2 + 40 : P.z - Math.cos(P.heading) * 15 - Math.sin(P.heading) * sw, ty = (out ? 120 : 24 + Math.sin(H.t * 0.8) * 2) + world.groundY(H.x, H.z);
     const k = 1.5, ax = clamp((tx - H.x) * k - H.vx * 1.9 + (out ? 0 : P.vx * 1.9), -38, 38), az = clamp((tz - H.z) * k - H.vz * 1.9 + (out ? 0 : P.vz * 1.9), -38, 38);
     H.vx += ax * dt; H.vz += az * dt; H.x += H.vx * dt; H.z += H.vz * dt; H.y += (ty - H.y) * Math.min(1, dt * 1.1);
@@ -362,8 +366,8 @@ export function createPolice(scene, world, game, quality, T) {
     },
     announce(reason) {
       const P = game.player, car = P.spec.name;
-      if (W.stars === 1) say('start', `指挥中心，发现一辆${car}在${where(P)}${reason === 'speed' ? `超速，时速 ${kmh(P)}` : '肇事逃逸'}，开始追捕。`, 3, true);
-      else say('star' + W.stars, ['', '', '目标拒绝停车，请求增援。', '调重型拦截车，准备设卡。', '授权强制逼停，呼叫空中支援。', '全岛单位注意，不惜一切拦下他！'][W.stars], 3, true);
+      if (W.stars === 1) say('start', `指挥中心，发现一辆${car}在${where(P)}${reason === 'speed' ? `超速，时速 ${kmh(P)}` : '肇事逃逸'}，开始追捕。`, 3, true, reason === 'speed' ? 'speed' : 'ram', 'car:' + P.spec.key, at(P), reason === 'speed' ? spd(P) : 'go');
+      else say('star' + W.stars, ['', '', '目标拒绝停车，请求增援。', '调重型拦截车，准备设卡。', '授权强制逼停，呼叫空中支援。', '全岛单位注意，不惜一切拦下他！'][W.stars], 3, true, ...(W.stars === 2 ? ['backup', 'copy'] : ['star' + W.stars]));
     },
     keepStars(n) { if (W.stars < n) { W.stars = n; W.chaseT = 0; W.search = false; } },
     setStars(n) { W.stars = n; W.evade = W.bust = W.chaseT = W.unseenT = 0; W.search = false; W.seen = true; W.lastX = game.player.x; W.lastZ = game.player.z; if (n) api.announce('ram'); },
@@ -448,18 +452,19 @@ export function createPolice(scene, world, game, quality, T) {
       W.heat = W.stars > 0 ? clamp(1 - nearest / 130, 0, 1) * 0.7 + W.stars * 0.06 : 0;
       if (W.stars > 0) {
         W.time += dt; W.chaseT += dt; W.seen = seen;
-        if (seen) { if (W.search) { W.search = false; say('found', `发现目标！${where(P)}，向${compass(P.vx, P.vz)}逃窜！`, 6, true); } W.unseenT = 0; W.lastX = px; W.lastZ = pz; W.evade = Math.max(0, W.evade - dt * 3); }
-        else { W.unseenT += dt; if (W.noEscape && W.unseenT > 2.5) { W.unseenT = 0; W.search = false; W.lastX = px; W.lastZ = pz; say('tip', `市民举报，目标出现在${where(P)}，全体转向！`, 9, true); } else if (!W.search && W.unseenT > 1.6) { W.search = true; say('lost', `目标丢失，最后位置${where(P)}，就地展开搜索。`, 8, true); } if (W.search) W.evade += dt; }
+        if (seen) { if (W.search) { W.search = false; say('found', `发现目标！${where(P)}，向${compass(P.vx, P.vz)}逃窜！`, 6, true, 'found', 'is', at(P), dir(P)); } W.unseenT = 0; W.lastX = px; W.lastZ = pz; W.evade = Math.max(0, W.evade - dt * 3); }
+        else { W.unseenT += dt; if (W.noEscape && W.unseenT > 2.5) { W.unseenT = 0; W.search = false; W.lastX = px; W.lastZ = pz; say('tip', `市民举报，目标出现在${where(P)}，全体转向！`, 9, true, 'tip', 'is', at(P), 'turn'); } else if (!W.search && W.unseenT > 1.6) { W.search = true; say('lost', `目标丢失，最后位置${where(P)}，就地展开搜索。`, 8, true, 'lost', 'last', at(P), 'perim'); } if (W.search) W.evade += dt; }
         if (W.chaseT > 34 && W.stars < 5 && !W.search) { W.chaseT = 0; W.stars++; game.onWanted(W.stars, 'escalate'); api.announce(); }
-        if (!W.search && nearest < 160 && P.speed > 9) say('call', [`目标沿${where(P)}向${compass(P.vx, P.vz)}行驶，时速 ${kmh(P)}。`, `我在他后面 ${Math.max(5, Math.round(nearest / 5) * 5)} 米，咬住了。`, '注意前面的民用车辆，保持安全距离。', '他想甩掉我们，别跟丢！', `${P.spec.name}速度太快了，请求前方拦截！`][(R() * 5) | 0], 11);
+        if (!W.search && nearest < 160 && P.speed > 9) { const k = (R() * 5) | 0; say('call', [`目标沿${where(P)}向${compass(P.vx, P.vz)}行驶，时速 ${kmh(P)}。`, `我在他后面 ${Math.max(5, Math.round(nearest / 5) * 5)} 米，咬住了。`, '注意前面的民用车辆，保持安全距离。', '他想甩掉我们，别跟丢！', `${P.spec.name}速度太快了，请求前方拦截！`][k], 11, false, ...[['still', at(P), dir(P), spd(P)], [nearest < 25 ? 'near1' : nearest < 75 ? 'near2' : 'near3'], ['civ'], ['shake'], ['fast', 'copy']][k]); }
         const need = 5 + W.stars * 1.5; W.evadeFrac = clamp(W.evade / need, 0, 1); if (W.noEscape) W.evade = Math.min(W.evade, need * 0.9);
-        if (W.evade >= need) { const s = W.stars, sum = { wrecks: W.wrecks, blocks: W.blocks, time: W.time }; api.clearAll(px, pz); game.onEscape(s, sum); }
+        if (W.evade >= need) { const s = W.stars, sum = { wrecks: W.wrecks, blocks: W.blocks, time: W.time }; api.clearAll(px, pz); game.onEscape(s, sum); game.onRadio('目标跟丢了，各单位收队。', null, compose(['away']), true); }
         if (nearest < 8.5 && P.speed < 3.2) W.bust += dt; else W.bust = Math.max(0, W.bust - dt * 1.2);
-        const hold = P.sim ? 4 : 2.4; W.bustFrac = clamp(W.bust / hold, 0, 1); if (W.bust > 0.6) say('bust', '熄火！双手放在方向盘上！', 6, true);
-        if (W.bust >= hold) { const sum = { time: W.time, wrecks: W.wrecks, blocks: W.blocks }; api.clearAll(px, pz); game.onBusted(sum); }
+        const hold = P.sim ? 4 : 2.4; W.bustFrac = clamp(W.bust / hold, 0, 1); if (W.bust > 0.6) say('bust', '熄火！双手放在方向盘上！', 6, true, 'bust');
+        if (W.bust >= hold) { const sum = { time: W.time, wrecks: W.wrecks, blocks: W.blocks }; api.clearAll(px, pz); game.onBusted(sum); game.onRadio('嫌疑人已被控制，大家辛苦了。', null, compose(['end']), true); }
       } else { W.evadeFrac = W.bustFrac = 0; W.search = false; }
       // ---- 无线电出队 ----
-      if ((radio.t -= dt) <= 0 && radio.q.length) { radio.t = 3.6; game.onRadio(radio.q.shift()); }
+      radio.q = radio.q.filter((m) => W.clock - m.t < (m.urgent ? 14 : 7));
+      if ((radio.t -= dt) <= 0 && radio.q.length && !(game.audio && game.audio.voice && game.audio.voice.busy)) { const m = radio.q.shift(); radio.t = Math.max(3, game.onRadio(m.text, null, m.seq) + 0.6); }
     },
   };
   return api;

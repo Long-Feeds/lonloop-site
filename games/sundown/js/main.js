@@ -1,26 +1,27 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=154f9ccd';
-import { createPost } from './post.js?v=154f9ccd';
-import { createEnv } from './env.js?v=154f9ccd';
-import { CARS, buildCar, paintsOf } from './cars.js?v=154f9ccd';
-import { Vehicle } from './physics.js?v=154f9ccd';
-import { createInput } from './input.js?v=154f9ccd';
-import { createAudio } from './audio.js?v=154f9ccd';
-import { createTraffic } from './traffic.js?v=154f9ccd';
-import { createEvents, routeAt } from './events.js?v=154f9ccd';
-import { createSkills } from './skills.js?v=154f9ccd';
-import { createHUD, fmtTime } from './hud.js?v=154f9ccd';
-import { createCamera, VIEWS } from './camera.js?v=154f9ccd';
-import { MATCH } from './engine.js?v=154f9ccd';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=154f9ccd';
-import { createPlay } from './play.js?v=154f9ccd';
-import { createPhoto } from './photo.js?v=154f9ccd';
-import { createWeather } from './weather.js?v=154f9ccd';
-import { createLife } from './life.js?v=154f9ccd';
-import { loadModel } from './carmodel.js?v=154f9ccd';
-import { clamp, wrapAngle } from './noise.js?v=154f9ccd';
-import { createFullscreen } from './fullscreen.js?v=154f9ccd';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=a8cd0715';
+import { createPost } from './post.js?v=a8cd0715';
+import { createEnv } from './env.js?v=a8cd0715';
+import { CARS, buildCar, paintsOf } from './cars.js?v=a8cd0715';
+import { Vehicle } from './physics.js?v=a8cd0715';
+import { createInput } from './input.js?v=a8cd0715';
+import { createAudio } from './audio.js?v=a8cd0715';
+import { createTraffic } from './traffic.js?v=a8cd0715';
+import { createEvents, routeAt } from './events.js?v=a8cd0715';
+import { createSkills } from './skills.js?v=a8cd0715';
+import { createHUD, fmtTime } from './hud.js?v=a8cd0715';
+import { createCamera, VIEWS } from './camera.js?v=a8cd0715';
+import { MATCH } from './engine.js?v=a8cd0715';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=a8cd0715';
+import { createPlay } from './play.js?v=a8cd0715';
+import { createPhoto } from './photo.js?v=a8cd0715';
+import { createWeather } from './weather.js?v=a8cd0715';
+import { createLife } from './life.js?v=a8cd0715';
+import { loadModel } from './carmodel.js?v=a8cd0715';
+import { clamp, wrapAngle } from './noise.js?v=a8cd0715';
+import { captions } from './radio.js?v=a8cd0715';
+import { createFullscreen } from './fullscreen.js?v=a8cd0715';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -35,7 +36,7 @@ if (params.has('nohud')) document.body.classList.add('nohud');
 
 // ---------- save ----------
 const SAVE_KEY = 'sundown-save-v1';
-const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, mis: {}, view: 'near', time: 'day', box: 'D', music: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
+const save = Object.assign({ credits: 0, car: 'lynk03', best: {}, pr: {}, paint: {}, snd: {}, mis: {}, view: 'near', time: 'day', box: 'D', music: true, cop: true, feel: 'real' }, (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) { /* private mode */ } };
 // 每张地图的成绩分开记
 const rec = M.sea ? save : ((save.maps ||= {})[M.id] ||= { best: {}, pr: {}, mis: {} }); if (params.get('map')) save.map = M.id;
@@ -88,7 +89,7 @@ async function boot() {
   G.env = env;
   const input = createInput(); G.input = input;
   input.bindTouch($('touch'));
-  const audio = createAudio(); audio.musicOn = save.music; G.audio = audio;
+  const audio = createAudio(); audio.musicOn = save.music; audio.copOn = save.cop; audio.radioMap = M.id; G.audio = audio;
   const hud = createHUD(world); G.hud = hud;
 
   // ---------- player ----------
@@ -197,7 +198,14 @@ async function boot() {
   function updateCrime(dt) { const W = traffic.wanted; CR.clean += dt; if (CR.v >= 100) { if (traffic.addStar(CR.key)) CR.v = 0; } else if (CR.clean > 12 && !W.stars) { CR.v = Math.max(0, CR.v - 2.5 * dt); if (!CR.v) CR.log.clear(); } }
   Object.assign(G, {
     toast: hud.toast, puff, sparks,
-    onRadio(text, who) { hud.radio(text, who); audio.sfx('radio'); },
+    // 警用频道念英语（返回念多久），任务里的电话还是只有文字
+    onRadio(text, who, seq, end) {
+      if (!seq) { G._cap = null; hud.radio(text, who); audio.sfx('radio'); return 3.6; }
+      const cs = captions(seq), my = G._cap = {}, show = (c) => { if (c && G._cap === my) hud.caption(c.en); };
+      let secs = audio.speak(seq, end, (i) => show(cs.find((c) => c.i === i)));
+      if (!secs) { audio.sfx('radio'); for (const c of cs) { setTimeout(show, secs * 1000, c); secs += 1 + c.en.length * 0.045; } }
+      hud.radio(text, null, cs.length ? cs[0].en : '', Math.max(4.2, secs + 0.8)); return secs;
+    },
     onPit() { hud.toast('被警车撞了车尾，反打方向救回来！', 'bad'); bump(0.7); audio.sfx('crash', 0.7); },
     onHeli() { hud.toast('警用直升机到了，钻进建筑和山后面能躲开它', 'bad'); },
     onRoadblock(spikes) { hud.big(spikes ? '前方路障 · 有阻胎钉' : '前方路障', 'red'); audio.sfx('wanted'); },
@@ -317,7 +325,7 @@ async function boot() {
     if (id === 'garage') garage.show(spec.key); else garage.close();
     if (id === 'events') renderEvents();
     if (id === 'mapm') renderMap();
-    if (id === 'pause') { $('btn-quit-event').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; $('btn-wx').textContent = `天气：${WX[save.weather]}`; renderPaint(); }
+    if (id === 'pause') { $('btn-quit-event').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-cop').textContent = `警用播报：${audio.copOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; $('btn-wx').textContent = `天气：${WX[save.weather]}`; renderPaint(); }
     // 大地图边开边看，不暂停；其余面板打开时暂停
     if (id === 'mapm') { if (G.state === 'pause') G.state = 'play'; } else if (G.state === 'play') G.state = 'pause';
   }
@@ -352,6 +360,7 @@ async function boot() {
     else if (act === 'world') goMap(nextMap.id);
     else if (act === 'time') { nextTime(); a.textContent = `时段：${TIMES[save.time][0]}`; G.night = env.update(0, tmpV.set(player.x, player.y, player.z)); applyNight(env.night); draw(); }
     else if (act === 'weather') { nextWeather(); a.textContent = `天气：${WX[save.weather]}`; }
+    else if (act === 'cop') { audio.copOn = save.cop = !audio.copOn; persist(); a.textContent = `警用播报：${audio.copOn ? '开' : '关'}`; }
     else if (act === 'photo') { closeModals(); openPhoto(); }
     else if (act === 'quit-event') { events.end(); closeModals(); }
     else if (act === 'title') { events.end(true); closeModals(); toTitle(); }
@@ -490,7 +499,7 @@ async function boot() {
   $('btn-help-t').addEventListener('click', () => { modals.forEach((m) => $(m).classList.toggle('show', m === 'help')); });
   addEventListener('pointerdown', () => audio.unlock(), { once: false });
   addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') openModal('pause'); });
+  document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); if (document.hidden && G.state === 'play') openModal('pause'); });
 
   // ---------- autopilot (test hook / attract mode) ----------
   const ap = { stuck: 0, rev: 0, sgn: 1 };

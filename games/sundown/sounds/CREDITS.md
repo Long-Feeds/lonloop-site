@@ -13,3 +13,7 @@
 | `fp8.bin` | 法拉利 F8 | [Ferrari F8 with Novitec exhaust - engine and exhaust sound (YouTube zxmRaTKcJek)](https://commons.wikimedia.org/wiki/File:Ferrari_F8_with_Novitec_exhaust_-_engine_and_exhaust_sound_%28YouTube_zxmRaTKcJek%29.opus) | NOVITEC（YouTube） |
 | `v10.bin` | 宝马 M5（E60） | [BMW M5 (E60) with Eisenmann exhaust - engine and exhaust sound (YouTube gSjaHDpMrBA)](https://commons.wikimedia.org/wiki/File:BMW_M5_%28E60%29_with_Eisenmann_exhaust_-_engine_and_exhaust_sound_%28YouTube_gSjaHDpMrBA%29.opus) | Спорткары и суперкары мира.（YouTube） |
 | `v12.bin` | 兰博基尼 Aventador SVJ | [Lamborghini Aventador SVJ with Novitec exhaust - engine and exhaust sound (YouTube 0YAR7J8 mnQ)](https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ_with_Novitec_exhaust_-_engine_and_exhaust_sound_%28YouTube_0YAR7J8_mnQ%29.opus) | Bola Bala（YouTube） |
+
+## 警用频道
+
+`radio-*.bin` 是机器合成的英语语音（edge-tts 的 en-US 神经网络声音），再加工成对讲机音色，不是真人录音，也不是真实警务通话。文案和生成方法见 `scripts/sundown/radio.py`。

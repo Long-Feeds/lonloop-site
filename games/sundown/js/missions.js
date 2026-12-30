@@ -1,9 +1,9 @@
 // 落日狂飙 — 任务：送豆花、外卖、限速炸弹、追赃车、寻宝、夜路快递、婚车、漂移课、险过、打卡、单挑
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=154f9ccd';
-import { carContact } from './traffic.js?v=154f9ccd';
-import { DESERT, M } from './world.js?v=154f9ccd';
-import { clamp } from './noise.js?v=154f9ccd';
+import { CARS, buildCar } from './cars.js?v=a8cd0715';
+import { carContact } from './traffic.js?v=a8cd0715';
+import { DESERT, M } from './world.js?v=a8cd0715';
+import { clamp } from './noise.js?v=a8cd0715';
 
 export function createMissions({ scene, world, game, makeRoute, roadSlice, routeAt, bestStraight }) {
   const roads = world.roads, coast = roads[0], pass = roads[4];

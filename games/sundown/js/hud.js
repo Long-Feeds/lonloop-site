@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF, M } from './world.js?v=154f9ccd';
+import { HALF, M } from './world.js?v=a8cd0715';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -34,7 +34,8 @@ export function createHUD(world) {
       const el = $('bigmsg'); el.className = 'show ' + cls; el.textContent = text;
       clearTimeout(H._bt); H._bt = setTimeout(() => (el.className = ''), 1400);
     },
-    radio(text, who) { text = world.txt(text); const el = $('radio'); el.classList.toggle('tel', !!who); el.firstElementChild.textContent = who || '警用频道'; $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), 4200); },
+    caption(en) { $('radio-en').textContent = en; },
+    radio(text, who, en = '', secs = 4.2) { text = world.txt(text); const el = $('radio'); el.classList.toggle('tel', !!who); el.firstElementChild.textContent = who || '警用频道'; H.caption(en); $('radio-txt').textContent = text; el.classList.add('show'); clearTimeout(H._rt); H._rt = setTimeout(() => el.classList.remove('show'), secs * 1000); },
     drawSpeedo(car, kmh) {
       const s = speedo.width, g = sg, cx = s / 2, cy = s / 2, r = s * 0.42;
       g.clearRect(0, 0, s, s);

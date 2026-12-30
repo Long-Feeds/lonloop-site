@@ -1,9 +1,9 @@
 // 落日狂飙 — 3D 展厅车库：转台、影棚灯光、地面倒影、拖动旋转，右侧选车、左侧参数与换色
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar, paintsOf } from './cars.js?v=154f9ccd';
-import { modelReady } from './carmodel.js?v=154f9ccd';
-import { ENGINES, MATCH, REAL } from './engine.js?v=154f9ccd';
-import { clamp } from './noise.js?v=154f9ccd';
+import { CARS, buildCar, paintsOf } from './cars.js?v=a8cd0715';
+import { modelReady } from './carmodel.js?v=a8cd0715';
+import { ENGINES, MATCH, REAL } from './engine.js?v=a8cd0715';
+import { clamp } from './noise.js?v=a8cd0715';
 
 const $ = (id) => document.getElementById(id);
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');

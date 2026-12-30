@@ -1,6 +1,6 @@
 // 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
-import { VGEARS } from './engine.js?v=49590331';
-import { clamp, lerp } from './noise.js?v=49590331';
+import { VGEARS } from './engine.js?v=eeb8e362';
+import { clamp, lerp } from './noise.js?v=eeb8e362';
 
 export const G = 24;
 const H = 1 / 120;
@@ -26,7 +26,7 @@ export class Vehicle {
     this.radius = 1.15;
     this.topMul = 1; this.gripMul = 1; this.accMul = 1; this.frozen = false;
     this.box = null; this.ped = 0; this.hold = 0; this.tap = 9; this.lastHold = 9; this.kick = false; this.shiftCd = 0; this.shiftK = 0.12; // box：玩家的挡位模式 'D' / 'S'；警车和对手没有
-    this.sim = false; this.delta = 0; this.ax = 0; this.ay = 0; this.shiftT = 0; this.simGear = 1;
+    this.grade = 0; this.bank = 0; this.sim = false; this.delta = 0; this.ax = 0; this.ay = 0; this.shiftT = 0; this.simGear = 1;
     this.sus = { p: 0, pv: 0, r: 0, rv: 0, y: 0, yv: 0, vy: 0 };
   }
   place(x, z, heading, speed = 0) {
@@ -34,7 +34,7 @@ export class Vehicle {
     this.x = x; this.z = z; this.y = g.y; this.heading = heading;
     this.vx = Math.sin(heading) * speed; this.vz = Math.cos(heading) * speed; this.vy = 0;
     this.yawRate = 0; this.groundPrev = g.y; this.contact = true; this.airTime = 0; this.jumping = false; this.lastRamp = null; this.drifting = false; this.inWater = 0;
-    this.pitch = this.roll = 0; this.delta = this.ax = this.ay = 0; this.simGear = 1; Object.keys(this.sus).forEach((k) => (this.sus[k] = 0));
+    this.pitch = this.roll = 0; this.grade = this.bank = 0; this.delta = this.ax = this.ay = 0; this.simGear = 1; Object.keys(this.sus).forEach((k) => (this.sus[k] = 0));
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
   get forwardSpeed() { return this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading); }
@@ -43,7 +43,7 @@ export class Vehicle {
   pedal(dt, inp) {
     const t = inp.throttle;
     if (t > 0) { if (!this.hold && this.tap < 0.3 && this.lastHold < 0.3) this.kick = true; this.hold += dt; } else { if (this.hold) { this.lastHold = this.hold; this.tap = 0; } this.hold = 0; this.tap += dt; this.kick = false; }
-    let tg = t; if (this.box === 'D' && !inp.analog && !inp.nitro && !this.kick && t > 0) tg = 0.5 + clamp((this.hold - 1.5) * 0.12, 0, 0.24);
+    let tg = t; if (this.box === 'D' && !inp.analog && !inp.nitro && !this.kick && t > 0) tg = 0.5 + clamp((this.hold - 1.5) * 0.12, 0, 0.24) + clamp(this.grade * 0.6, 0, 0.09); // 上坡脚会自然踩深一点
     const up = inp.nitro || this.kick ? 9 : this.box === 'S' ? 6 : this.ped < 0.4 ? 2.8 : 1.1, d = tg - this.ped; this.ped += clamp(d, -(this.box === 'S' ? 7 : 4) * dt, up * dt);
     const o = this._inp || (this._inp = {}); Object.assign(o, inp); o.throttle = this.ped < 0.02 ? 0 : this.ped; return o;
   }
@@ -53,7 +53,9 @@ export class Vehicle {
     if (s.ev && !(this.vgear && S)) { this.simGear = 1; return [1, clamp(0.1 + 0.86 * Math.pow(v / s.top, 0.85) + 0.05 * p, 0.1, 1)]; }
     const base = s.ev ? VGEARS.map((q) => q * s.top) : s.sim?.gears || GEARS.map((q) => q * s.top);
     const T = S || s.ev ? base : (this._dg && this._dgOf === s ? this._dg : (this._dgOf = s, this._dg = [...base, base[base.length - 1] * 1.27, base[base.length - 1] * 1.6]));
-    let n = Math.min(this.simGear, T.length); const up = S ? lerp(0.62, 0.985, p) : lerp(0.27, 0.92, k), dn = S ? lerp(0.36, 0.56, p) : lerp(0.145, 0.5, k);
+    let n = Math.min(this.simGear, T.length); let up = S ? lerp(0.62, 0.985, p) : lerp(0.27, 0.92, k), dn = S ? lerp(0.36, 0.56, p) : lerp(0.145, 0.5, k);
+    // 坡道逻辑：上坡晚升挡、早降挡，不来回跳；长下坡松油门时降一挡，靠发动机拖住
+    const g = this.grade, hill = g > 0.03 && p > 0.1 ? clamp((g - 0.03) * 5, 0, 0.3) : g < -0.04 && p < 0.05 ? clamp((-g - 0.04) * 6, 0, 0.32) : 0; if (hill) { up = Math.min(0.985, up + hill); dn = Math.min(up * 0.62, dn + hill * 0.75); }
     if (this.shiftCd <= 0) {
       if (n < T.length && v > T[n - 1] * up && !(this.drifting && p > 0.3)) { n++; this.shiftCd = S ? 0.12 : 0.4; this.shiftT = s.ev ? 0 : S ? s.sim?.shift ?? 0.12 : 0.2; this.shiftK = S ? 0.12 : 0.7; }
       else if (n > 1 && v < T[n - 1] * dn && v < T[n - 2] * 0.95) { n--; this.shiftCd = 0.13; }
@@ -105,6 +107,7 @@ export class Vehicle {
       acc -= vF * Math.abs(vF) * 0.0007 + Math.sign(vF) * 0.5;
       if (inp.throttle <= 0 && inp.brake <= 0) acc -= Math.sign(vF) * 2.2;
       if (!gi.onRoad) acc -= vF * 0.12 * (1 - s.offroad);
+      const gs = -9.81 * 0.75 * Math.sin(this.grade); if (Math.abs(vF) > 0.6 || inp.throttle > 0) acc += gs;
       const nvF = vF + acc * h;
       vF = (Math.sign(nvF) !== Math.sign(vF) && inp.throttle <= 0 && Math.abs(vF) < 1.5 && !(inp.brake > 0)) ? 0 : nvF;
       this.acc = acc;
@@ -225,7 +228,7 @@ export class Vehicle {
   simGround(h, inp, vF, vR, gi, surf, nitro) {
     const s = this.spec, q = s.sim, g = 9.81, L = s.wheelX * 2, b = L * q.wf, a = L - b;
     let vL = -vR, r = this.yawRate; const v = Math.abs(vF), dir = vF >= 0 ? 1 : -1;
-    surf = gi.onRoad ? 1 : lerp(0.68, 0.95, s.offroad); const mu = q.mu * surf * this.gripMul * this.world.grip, Nt = g + (q.df || 0) * v * v, tr = (q.hcg || 0.52) / L * this.ax;
+    surf = gi.onRoad ? 1 : lerp(0.68, 0.95, s.offroad); const mu = q.mu * surf * this.gripMul * this.world.grip, sg = Math.sin(this.grade), Nt = g * Math.cos(this.grade) * Math.cos(this.bank) + (q.df || 0) * v * v, tr = (q.hcg || 0.52) / L * (this.ax + g * sg); // 上坡重量往后轮压
     const Nf = Math.max(2, Nt * q.wf - tr), Nr = Math.max(2, Nt * (1 - q.wf) + tr), muX = mu * 1.12;
     // 动力：低速受扭矩 / 附着限制，高速受功率限制；燃油车换挡有一瞬间断油
     let drive = 0, brk = 0;
@@ -257,11 +260,11 @@ export class Vehicle {
     if (inp.handbrake && v > 1) { xR = -dir * mu * Nr * 0.7; capR = 0.42; }
     let yF = -mu * Nf * capF * tyre(af, pkF), yR = -mu * Nr * capR * tyre(ar, pkR);
     // 阻力：风阻、滚阻、动能回收 / 发动机制动、草地沙地、坡度
-    let res = (q.cd || 0.00022) * v * v + 0.14 + (inp.throttle <= 0 && brk <= 0 ? (s.ev ? (this.box === 'D' ? 2.4 : 1.6) : this.box === 'D' ? 0.45 : 1) : 0) + (gi.onRoad ? 0 : v * 0.055 * (1.25 - s.offroad));
+    let res = (q.cd || 0.00022) * v * v + 0.14 + (inp.throttle <= 0 && brk <= 0 ? (s.ev ? (this.box === 'D' ? 2.4 : 1.6) : (this.box === 'D' ? 0.45 : 1) * (0.7 + 1.1 * this.rpm)) : 0) + (gi.onRoad ? 0 : v * 0.055 * (1.25 - s.offroad));
     res = Math.min(res, v / h * 0.5);
-    const ax = xF * Math.cos(d) + xR - dir * res - yF * Math.sin(d) + g * Math.sin(clamp(this.pitch, -0.35, 0.35));
+    const ax = xF * Math.cos(d) + xR - dir * res - yF * Math.sin(d) - g * sg;
     const w = vF < 0 ? 0 : clamp((v - 2) / 3, 0, 1);
-    const ay = yF * Math.cos(d) + xF * Math.sin(d) + yR;
+    const ay = yF * Math.cos(d) + xF * Math.sin(d) + yR + g * Math.sin(this.bank) * 0.8; // 侧坡会把车往低的一边带
     let rd = r + (a * (yF * Math.cos(d) + xF * Math.sin(d)) - b * yR) / (a * b * 1.05) * h;
     // 车身稳定系统：正常行驶时压住过度转向；漂移时只兜底防止原地打转
     const lim = mu * Nt / Math.max(v, 4) * (loose ? 1.9 : 1.08); rd -= (rd - clamp(rd, -lim, lim)) * Math.min(1, h * 9);
@@ -269,7 +272,7 @@ export class Vehicle {
     // 低速与倒车用几何转向，避免侧偏角除以极小速度
     let nF = vF + (ax + r * vL * w) * h, nL = vL * (1 - w) * Math.exp(-14 * h) + (vL + (ay - r * vF) * h) * w;
     const rk = nF * Math.tan(d) / L; r = rk + (rd - rk) * w;
-    if (Math.sign(nF) !== Math.sign(vF) && inp.throttle <= 0 && !(inp.brake > 0 && vF < 0.8)) nF = 0;
+    if (Math.sign(nF) !== Math.sign(vF) && inp.throttle <= 0 && !(inp.brake > 0 && vF < 0.8)) nF = 0; // 停稳后自动驻车，不溜坡
     this.yawRate = r; this.acc = ax; this.ax += (ax - this.ax) * Math.min(1, h * 9); this.ay = ay;
     this.heading += r * h;
     const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
@@ -303,6 +306,7 @@ export class Vehicle {
       tr = -Math.atan2(hr - hl, b * 2);
     }
     const k = Math.min(1, dt * (this.airTime > 0.15 ? 2.5 : 12));
+    { const q = this.contact && !this.lastRamp ? Math.min(1, dt * 7) : 1, air = this.airTime > 0.15; this.grade += ((air ? 0 : clamp(-tp, -0.45, 0.45)) - this.grade) * q; this.bank += ((air ? 0 : clamp(-tr, -0.4, 0.4)) - this.bank) * Math.min(1, dt * 7); }
     this.pitch += (tp - this.pitch) * k;
     this.roll += (tr - this.roll) * k;
     if (this.sim && s.sim && this.contact) this.steerVis = this.delta; else this.steerVis += ((-inp.steer) * 0.5 - this.steerVis) * Math.min(1, dt * 10);

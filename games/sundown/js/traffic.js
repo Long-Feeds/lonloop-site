@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=49590331';
-import { createPolice } from './police.js?v=49590331';
-import { clamp } from './noise.js?v=49590331';
+import { buildFarCar, CARS } from './cars.js?v=eeb8e362';
+import { createPolice } from './police.js?v=eeb8e362';
+import { clamp } from './noise.js?v=eeb8e362';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -80,7 +80,7 @@ export function createTraffic(scene, world, game, quality) {
     for (let tries = 0; tries < 40; tries++) {
       const near = here && R() < (focus ? 0.9 : city && api.thin ? 0.1 : 0.5), road = near ? here.road : roads[(R() * roads.length) | 0];
       let u = R() * (road.n - 1); if (near) { u = here.i + (R() < 0.5 ? -1 : 1) * (minD + R() * (maxD - minD)) / 3; if (road.closed) u = ((u % road.n) + road.n) % road.n; else if (u < 0 || u > road.n - 1) continue; }
-      roadPoint(road, u, 0, tmp);
+      if (road.def.quiet) continue; roadPoint(road, u, 0, tmp);
       const d = Math.hypot(tmp.x - px, tmp.z - pz);
       if (d < minD || d > maxD) continue;
       if (avoidView && d < 380 && avoidView(tmp.x, tmp.z)) continue;

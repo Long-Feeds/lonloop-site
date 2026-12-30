@@ -1,7 +1,7 @@
 // 落日狂飙 — 路边的人和动物：走路的村民（车来了会躲）、水牛、白鹭 / 海鸥
 import * as THREE from '../vendor/three.module.min.js';
-import { M, HALF } from './world.js?v=49590331';
-import { rng, clamp } from './noise.js?v=49590331';
+import { M, HALF } from './world.js?v=eeb8e362';
+import { rng, clamp } from './noise.js?v=eeb8e362';
 
 const merge = (list) => { const P = [], Nn = [], C = [], I = []; let k = 0; for (const [g, c] of list) { P.push(...g.attributes.position.array); Nn.push(...g.attributes.normal.array); const q = new THREE.Color(c), n = g.attributes.position.count; for (let i = 0; i < n; i++) C.push(q.r, q.g, q.b); for (const i of g.index.array) I.push(i + k); k += n; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.setIndex(I); return o; };
 const ball = (x, y, z, a, b, c, s = 10) => new THREE.SphereGeometry(1, s, Math.max(5, s * 0.7 | 0)).scale(a, b, c).translate(x, y, z);

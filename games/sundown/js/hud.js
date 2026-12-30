@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF, M } from './world.js?v=49590331';
+import { HALF, M } from './world.js?v=eeb8e362';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -61,6 +61,9 @@ export function createHUD(world) {
       g.fillText('km/h', cx + s * 0.03, cy + s * 0.13);
       g.font = `800 ${s * 0.11}px ui-monospace,Menlo,monospace`; g.fillStyle = '#ffb347';
       g.fillText(car.gear === 0 ? 'R' : one ? (car.box || 'D') : (car.box || '') + car.gear, cx, cy + s * 0.32);
+      // 坡度：超过 2% 才显示，箭头朝上是上坡
+      const gr = Math.round(Math.tan(car.grade || 0) * 100); this._gr = Math.abs(gr) >= (this._gr ? 2 : 3) && Math.abs(gr) < 45 ? gr : 0;
+      if (this._gr) { const up = this._gr > 0; g.fillStyle = up ? '#ffb347' : '#7fd8ff'; g.font = `700 ${s * 0.068}px system-ui,sans-serif`; g.fillText(`${up ? '↗' : '↘'} ${Math.abs(this._gr)}%`, cx + s * 0.03, cy - s * 0.2); }
     },
     drawMinimap(state) {
       const s = mini.width, g = mg, P = state.player;

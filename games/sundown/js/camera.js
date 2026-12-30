@@ -1,7 +1,7 @@
 // 落日狂飙 — 视角：追尾、低机位、车内、车头、侧拍、俯视、电影机位；追尾类可拖动环视、滚轮拉远近
 import * as THREE from '../vendor/three.module.min.js';
-import { cabin } from './carmodel.js?v=49590331';
-import { clamp, wrapAngle } from './noise.js?v=49590331';
+import { cabin } from './carmodel.js?v=eeb8e362';
+import { clamp, wrapAngle } from './noise.js?v=eeb8e362';
 
 export const VIEWS = [['near', '近追尾'], ['far', '远追尾'], ['low', '低机位'], ['cockpit', '车内'], ['hood', '车头'], ['side', '侧面跟拍'], ['top', '俯视'], ['cine', '电影机位']];
 const CHASE = { near: { d: 6.7, h: 1.72, l: 1.2, f: 58 }, far: { d: 9.8, h: 2.9, l: 1.4, f: 58 }, low: { d: 5.6, h: 0.95, l: 0.95, f: 70 }, side: { d: 6.6, h: 1.35, l: 0.85, f: 52, yaw: Math.PI / 2 } };
@@ -61,9 +61,9 @@ export function createCamera(camera, canvas, world, P, getMesh) {
         if (!spot || past || d > 150 || spotT > 9) { const a = 26 + sp * 1.5, s = Math.random() < 0.5 ? -1 : 1, lat = 6 + Math.random() * 5, q2 = world.roadQuery(P.x + Math.sin(velYaw) * a, P.z + Math.cos(velYaw) * a, 2); let x, z; if (q2 && q2.dist < 60) { const w = q2.road.width / 2 + lat * 0.4; x = q2.road.x[q2.i] - q2.road.dz[q2.i] * w * s; z = q2.road.z[q2.i] + q2.road.dx[q2.i] * w * s; } else { x = P.x + Math.sin(velYaw) * a + Math.cos(velYaw) * lat * s; z = P.z + Math.cos(velYaw) * a - Math.sin(velYaw) * lat * s; } spot = new THREE.Vector3(x, Math.max(g(x, z, 0.9 + Math.random() * 3.4), 1.5), z); spotT = 0; }
         camera.position.copy(spot); look.set(P.x, P.y + 0.7, P.z); f = clamp(2 * Math.atan(5.2 / Math.max(6, spot.distanceTo(look))) * 57.3, 9, 58); fov += (f - fov) * Math.min(1, dt * 12);
       } else {
-        const K = CHASE[mode], a = yaw + oy + (back ? Math.PI : 0) + (K.yaw || 0), fx = Math.sin(a), fz = Math.cos(a), d = (K.d + (K.yaw ? 0 : Math.min(1.5, sp * 0.02))) * zoom, c = Math.cos(op), py = pos.y;
-        pos.set(P.x - fx * d * c, P.y + K.h + Math.sin(op) * d, P.z - fz * d * c); if (Math.abs(py - pos.y) < 15 && idle > 0.3) pos.y = py + (pos.y - py) * (1 - Math.exp(-dt * 6)); pos.y = Math.max(pos.y, g(pos.x, pos.z, mode === 'low' ? 0.55 : mode === 'side' ? 0.7 : 1)); camera.position.copy(pos);
-        const ah = K.yaw || Math.abs(oy) > 0.3 ? 0 : 6; look.set(P.x + fx * ah, P.y + K.l, P.z + fz * ah); f = K.f;
+        const K = CHASE[mode], a = yaw + oy + (back ? Math.PI : 0) + (K.yaw || 0), fx = Math.sin(a), fz = Math.cos(a), d = (K.d + (K.yaw ? 0 : Math.min(1.5, sp * 0.02))) * zoom, c = Math.cos(op), py = pos.y,         gk = P.lastRamp ? 0 : clamp(P.grade || 0, -0.3, 0.3) * Math.cos(a - H); // 上坡机位压低、往坡顶看，下坡反过来
+        pos.set(P.x - fx * d * c, P.y + K.h + Math.sin(op) * d - gk * d * 0.5, P.z - fz * d * c); if (Math.abs(py - pos.y) < 15 && idle > 0.3) pos.y = py + (pos.y - py) * (1 - Math.exp(-dt * 6)); pos.y = Math.max(pos.y, g(pos.x, pos.z, mode === 'low' ? 0.55 : mode === 'side' ? 0.7 : 1)); camera.position.copy(pos);
+        const ah = K.yaw || Math.abs(oy) > 0.3 ? 0 : 6; look.set(P.x + fx * ah, P.y + K.l + gk * ah * 0.7, P.z + fz * ah); f = K.f;
       }
       if (inside && (scT -= dt) < 0) { scT = 0.12; drawScreen(); }
       if (C.shake > 0) { const s = C.shake * (inside ? 0.12 : 0.6); camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; C.shake = Math.max(0, C.shake - dt * 2); }

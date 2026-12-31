@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>2027 倒计时 · lonX</title>
+<meta name="description" content="2027 年新年倒计时：零点放烟花，之后显示 2027 年的进度和剩余时间。" />
+<link rel="canonical" href="https://lonloop.com/2027/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:title" content="2027 倒计时" />
+<meta property="og:description" content="一起等 2027 年的零点。" />
+<meta property="og:url" content="https://lonloop.com/2027/" />
+<meta name="theme-color" content="#070912" />
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 80% at 50% 110%,#2a1b3d 0,#10132a 45%,#070912 100%) fixed;color:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Segoe UI",sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.home{position:fixed;z-index:2;top:max(18px,env(safe-area-inset-top));left:22px;color:#f4f1ea;text-decoration:none;font-weight:800;font-size:20px}
+.home b{color:#ffc56b}
+main{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 16px 48px;pointer-events:none}
+h1{font-size:clamp(20px,4.6vw,34px);font-weight:600}
+.year{font-size:clamp(96px,27vw,300px);font-weight:800;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#ffc56b;margin:.06em 0 .1em}
+.clock{display:flex;gap:clamp(10px,3.5vw,36px)}
+.clock div{min-width:clamp(62px,15vw,120px)}
+.clock b{display:block;font-size:clamp(38px,9.5vw,84px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.clock span{color:#b9b6c6;font-size:15px}
+.final .clock{display:none}
+.final .year{font-size:clamp(200px,52vw,460px)}
+.bar{width:min(520px,82vw);height:8px;border-radius:8px;background:#ffffff24;margin-top:34px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#ffc56b;border-radius:8px}
+#note{margin-top:14px;color:#cfccd9;font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<a class="home" href="/">lonX<b>.</b></a>
+<main id="m">
+  <h1 id="title">距离 2027 年还有</h1>
+  <div class="year" id="year">2027</div>
+  <div class="clock" role="timer">
+    <div><b id="d">0</b><span>天</span></div><div><b id="h">00</b><span>时</span></div>
+    <div><b id="i">00</b><span>分</span></div><div><b id="s">00</b><span>秒</span></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <p id="note"></p>
+</main>
+<script>
+(function(){
+  var $=function(x){return document.getElementById(x)}, NY=+new Date(2027,0,1), END=+new Date(2028,0,1), P0=+new Date(2026,0,1);
+  // ?left=8 预览：假装离零点还有 8 秒
+  var q=new URLSearchParams(location.search).get('left'), off=q!==null&&isFinite(+q)?NY-q*1000-Date.now():0;
+  var now=function(){return Date.now()+off}, p2=function(n){return(n<10?'0':'')+n};
+  function set(id,v){var e=$(id);if(e.textContent!==String(v))e.textContent=v}
+  function tick(){
+    var t=now(), before=t<NY, to=before?NY:END, r=Math.max(0,Math.ceil((to-t)/1000));
+    var fin=before&&r<=10; $('m').className=fin?'final':'';
+    set('d',Math.floor(r/86400));set('h',p2(Math.floor(r/3600)%24));set('i',p2(Math.floor(r/60)%60));set('s',p2(r%60));
+    var a=before?P0:NY, pct=Math.min(1,(t-a)/(to-a))*100; $('bar').style.width=pct+'%';
+    if(before){set('title',fin?'准备好了吗':'距离 2027 年还有');set('year',fin?r:2027);set('note','2026 年已经过去 '+pct.toFixed(4)+'%')}
+    else if(t<END){set('title',t-NY<864e5?'新年快乐！':'2027 年还剩');set('year',2027);
+      set('note','2027 年已经过去 '+pct.toFixed(4)+'%，上面是今年还剩的时间。点一下屏幕放烟花')}
+    else{set('title','2027 年已经结束');set('note','谢谢你陪它走完')}
+  }
+  tick();setInterval(tick,100);
+  var c=$('sky'),g=c.getContext('2d'),W,H,k,stars=[],rk=[],sp=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){k=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);
+    stars=[];for(var n=0;n<W*H/9000;n++)stars.push([Math.random()*W,Math.random()*H*.8,Math.random()*1.2+.3,Math.random()*6])}
+  addEventListener('resize',size);size();
+  var col=['#ffc56b','#ff7d6b','#7fd8ff','#c79bff','#8ff0b0','#fff3d6'];
+  function boom(x,y){if(sp.length>1400)return;var a=col[Math.random()*col.length|0],n=70+Math.random()*50|0,v=2.5+Math.random()*2.5;
+    for(var j=0;j<n;j++){var th=Math.random()*6.283,s=v*Math.sqrt(Math.random());sp.push({x:x,y:y,vx:Math.cos(th)*s,vy:Math.sin(th)*s,l:1,c:Math.random()<.15?'#fff':a})}}
+  function launch(){rk.push({x:W*(.12+Math.random()*.76),y:H,ty:H*(.1+Math.random()*.4)})}
+  addEventListener('pointerdown',function(e){if(!e.target.closest('a'))boom(e.clientX,e.clientY)});
+  var last=0,next=0;
+  function frame(ts){requestAnimationFrame(frame);var f=Math.min(3,(ts-last)/16.7||1);last=ts;g.clearRect(0,0,W,H);
+    stars.forEach(function(s){g.globalAlpha=.35+.3*Math.sin(ts/900+s[3]);g.fillStyle='#fff';g.fillRect(s[0],s[1],s[2],s[2])});
+    var since=now()-NY;
+    if(since>=0&&since<864e5&&!calm&&ts>next){launch();if(since<6e4)launch();next=ts+(since<6e4?320:1300)*(.6+Math.random()*.8)}
+    rk=rk.filter(function(r){r.y-=(3+(r.y-r.ty)*.035)*f;g.globalAlpha=.9;g.fillStyle='#ffe2ad';g.fillRect(r.x,r.y,2,12);if(r.y<=r.ty){boom(r.x,r.y);return false}return true});
+    sp=sp.filter(function(p){var dr=Math.pow(.975,f);p.vx*=dr;p.vy=p.vy*dr+.035*f;p.x+=p.vx*f;p.y+=p.vy*f;p.l-=.013*f;if(p.l<=0)return false;g.globalAlpha=p.l;g.fillStyle=p.c;g.fillRect(p.x,p.y,2.4,2.4);return true});
+    g.globalAlpha=1}
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

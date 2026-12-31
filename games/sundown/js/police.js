@@ -1,10 +1,10 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=a8cd0715';
-import { Vehicle } from './physics.js?v=a8cd0715';
-import { carContact } from './traffic.js?v=a8cd0715';
-import { clamp, wrapAngle } from './noise.js?v=a8cd0715';
-import { compose } from './radio.js?v=a8cd0715';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=05abdf7a';
+import { Vehicle } from './physics.js?v=05abdf7a';
+import { carContact } from './traffic.js?v=05abdf7a';
+import { clamp, wrapAngle } from './noise.js?v=05abdf7a';
+import { compose } from './radio.js?v=05abdf7a';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）
@@ -351,6 +351,7 @@ export function createPolice(scene, world, game, quality, T) {
   const api = {
     units, wanted: W, rb, heli,
     init(px, pz) { units.forEach((u, i) => { if (i < nPatrol) startPatrol(u, px, pz); else idle(u); }); },
+    park() { units.forEach(idle); },
     clearAll(px, pz) {
       Object.assign(W, { stars: 0, evade: 0, bust: 0, chaseT: 0, search: false, unseenT: 0, wrecks: 0, blocks: 0, time: 0, evadeFrac: 0, bustFrac: 0 });
       trail.length = 0; radio.q.length = 0; clearBlock(); rb.cd = 12;

@@ -1,5 +1,8 @@
 [
   {"date": "2026-12-31", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：影子计时赛", "三张地图的公路、环道、山道和越野赛道都能单独刷时间：路上清空，蓝色半透明的影子车重演你最好的一趟，金、银、铜色的影子是奖牌配速，屏幕上方实时显示快了还是慢了多少秒。每台车的成绩和奖牌门槛分开算。开坏了按退格键马上重来。另外修好了港湾镇环道拐角处对手会倒着抽一下的问题。"],
+   "en": ["Sundown Rush: race your own ghost", "Every road, circuit, mountain and off-road course on all three maps now has a time trial. The road is cleared, a translucent blue ghost replays your best run, gold, silver and bronze ghosts set the medal pace, and a live gap shows how many seconds you are up or down. Times and medal targets are kept per car, and Backspace restarts instantly. Rivals also no longer twitch backwards at the corners of the harbor town circuit."]},
+  {"date": "2026-12-31", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：警用频道开口说英语", "被追捕时能听到警察用英语通话：调度员报你的车型、路名、方向和车速，后面的警员喊增援、逼停、设卡，直升机也会插话，全是对讲机的声音，配中英文字幕。暂停菜单里可以关掉播报。"],
    "en": ["Sundown Rush: police radio speaks up", "During a chase you now hear the police radio in English: dispatch calls out your car, street, heading and speed, officers shout for backup, PIT maneuvers and roadblocks, and the helicopter chimes in. Captions come in English and Chinese, and the voice can be turned off in the pause menu."]},
   {"date": "2026-12-30", "kind": "update", "url": "/games/sundown/",

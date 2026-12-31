@@ -1,10 +1,11 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=a8cd0715';
-import { carContact } from './traffic.js?v=a8cd0715';
-import { createMissions } from './missions.js?v=a8cd0715';
-import { splinePoints, DESERT, TOWN, M } from './world.js?v=a8cd0715';
-import { clamp, wrapAngle } from './noise.js?v=a8cd0715';
+import { CARS, buildCar } from './cars.js?v=05abdf7a';
+import { carContact } from './traffic.js?v=05abdf7a';
+import { createMissions } from './missions.js?v=05abdf7a';
+import { createGhosts } from './ghost.js?v=05abdf7a';
+import { splinePoints, DESERT, TOWN, M } from './world.js?v=05abdf7a';
+import { clamp, wrapAngle } from './noise.js?v=05abdf7a';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
@@ -14,7 +15,22 @@ function pickRivals(spec, offroad) {
   return DRIVERS.map((d, i) => { const c = offroad && i === 2 && spec.key !== 'tank300' ? CARS.tank300 : pool[i]; return { ...d, car: c.key, color: RIVAL_COLORS[c.key] ?? 0x8a6cff, top: c.top + (spec.top - c.top) * 0.6, accel: c.accel + (spec.accel - c.accel) * 0.6 }; });
 }
 
+// 有些路的中心线在拐角处会来回折几米，对手和影子开到那里会倒着抽一下：把往回走的点去掉
+function unfold(pts) {
+  const P = pts.slice(), dot = (a, b, c, d) => ((b.x - a.x) * (d.x - c.x) + (b.z - a.z) * (d.z - c.z)) / ((Math.hypot(b.x - a.x, b.z - a.z) * Math.hypot(d.x - c.x, d.z - c.z)) || 1);
+  for (let k = 1, guard = 0; k < P.length - 1 && guard < 40; k++) {
+    if (dot(P[k - 1], P[k], P[k], P[k + 1]) > 0) continue; guard++;
+    let best = null, bs = 30; // 折返点前后各找一点：去向一致、离得近，从这里接过去
+    for (let i = Math.max(1, k - 8); i <= k; i++) for (let j = k + 1; j < Math.min(P.length - 1, k + 16); j++) {
+      const d = Math.hypot(P[j].x - P[i].x, P[j].z - P[i].z); if (d < 1.5 || d > 14) continue; const a = dot(P[i - 1], P[i], P[i], P[j]), b = dot(P[i], P[j], P[j], P[j + 1]); if (a < 0.6 || b < 0.6) continue;
+      const c = d + (2 - a - b) * 20; if (c < bs) { bs = c; best = [i, j]; }
+    }
+    if (best) { P.splice(best[0] + 1, best[1] - best[0] - 1); k = Math.max(0, best[0] - 2); }
+  }
+  return P;
+}
 function makeRoute(pts, closed, laps, latA) {
+  pts = unfold(pts);
   const n = pts.length;
   const cum = new Float32Array(n), dx = new Float32Array(n), dz = new Float32Array(n);
   for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
@@ -69,7 +85,7 @@ export function routeAt(route, d, off, out) {
   return out;
 }
 
-export function createEvents(scene, world, game) {
+export function createEvents(scene, world, game, rec) {
   const roads = world.roads;
   const coast = roads[0], town = world.loop || roads[1], pass = roads[4], hubRoad = roads[5], saltRoad = roads[6], north = roads[7];
   const nearestIdx = (road, x, z) => { let b = 0, bd = 1e18; for (let i = 0; i < road.n; i++) { const d = (road.x[i] - x) ** 2 + (road.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
@@ -224,6 +240,9 @@ export function createEvents(scene, world, game) {
     beam.scale.set(0.45, 0.5, 0.45); beam.position.set(d.start.x, y, d.start.z); ring.position.set(d.start.x, y + 0.3, d.start.z); scene.add(beam, ring); markers.push({ def: d, beam, ring });
   }
 
+  // ---------- 影子计时 ----------
+  const ghosts = createGhosts({ scene, world, game, rec, routeAt });
+
   // ---------- race state ----------
   const ev = {
     defs, missions: missions.defs, nav: missions, makeRoute, roadSlice, find: (id) => defs.concat(missions.defs).find((d) => d.id === id), markers, traps, signs, zones,
@@ -233,7 +252,9 @@ export function createEvents(scene, world, game) {
     jump: null,
     _o: {},
 
-    start(def, player) {
+    ghosts,
+    /** tt：影子计时，没有对手、没有车流，跟影子车比 */
+    start(def, player, tt = false) {
       game.traffic.clearAll(player.x, player.z);
       this.end(true);
       if (def.chase) {
@@ -258,7 +279,7 @@ export function createEvents(scene, world, game) {
       const startD = 30;
       for (let d = startD + step; d < total - 10; d += step) cps.push(d);
       cps.push(total);
-      const racers = (def.rivals ? def.rivals(player.spec) : pickRivals(player.spec, def.offroad)).map((r, k) => {
+      const racers = tt ? [] : (def.rivals ? def.rivals(player.spec) : pickRivals(player.spec, def.offroad)).map((r, k) => {
         const mesh = buildCar(CARS[r.car], r.color, { lod: 1, quality: game.quality });
         scene.add(mesh);
         const off = k === 1 ? 3 : -3;
@@ -269,6 +290,7 @@ export function createEvents(scene, world, game) {
       player.frozen = true;
       this.active = { def, route, racers, cps, cpIdx: 0, t: 0, countdown: 3, total, pd: 12, pIdx: p.i, lapShown: 1, finished: false };
       for (const r of racers) this.placeRacer(r);
+      if (tt) { player.nitro = 0.6; this.active.countdown = 2; game.traffic.empty = true; game.traffic.police.park(); ghosts.start(this.active, player); }
     },
     placeRacer(r) {
       const A = this.active, o = routeAt(A.route, r.d, r.off, this._o);
@@ -280,6 +302,7 @@ export function createEvents(scene, world, game) {
       const A = this.active;
       if (!A) return;
       if (A.racers) for (const r of A.racers) { scene.remove(r.mesh); }
+      if (A.tt) { ghosts.end(A); game.traffic.empty = false; game.traffic.clearAll(game.player.x, game.player.z); }
       gate1.visible = gate2.visible = false; if (A.mission) { missions.end(A); if (A.def.cops) game.traffic.clearAll(game.player.x, game.player.z); }
       if (A.chase) game.traffic.clearAll(game.player.x, game.player.z);
       game.traffic.wanted.enabled = true; game.traffic.wanted.noEscape = false;
@@ -339,6 +362,7 @@ export function createEvents(scene, world, game) {
         if (A.countdown <= 0) player.frozen = false;
         if (A.racers) for (const r of A.racers) this.placeRacer(r);
         if (A.chase || A.mission) return;
+        if (A.tt) ghosts.update(A, player, dt);
         this.showGates();
         return;
       }
@@ -352,13 +376,14 @@ export function createEvents(scene, world, game) {
       }
       if (A.finished) return;
       if (A.mission) { const r = missions.update(A, dt, player); if (r) this.finishMission(r); return; }
-      this.trackPlayer(player);
+      this.trackPlayer(player); if (A.tt) ghosts.update(A, player, dt);
       // checkpoints
       const cpD = A.cps[A.cpIdx];
       const cp = routeAt(A.route, cpD, 0, this._o);
       const cpDist = Math.hypot(player.x - cp.x, player.z - cp.z);
       const gateR = A.def.offroad ? 16 : 13;
-      if (A.pd >= cpD - 2 && cpDist < gateR + 20 || cpDist < gateR) {
+      const last = A.tt && A.cpIdx === A.cps.length - 1; // 计时赛的终点按压线那一刻算，不按靠近终点门算
+      if (last ? A.pd >= cpD && cpDist < gateR + 20 : A.pd >= cpD - 2 && cpDist < gateR + 20 || cpDist < gateR) {
         A.cpIdx++;
         game.audio.sfx('cp');
         if (A.route.closed) { const lap = Math.floor((cpD + 1) / A.route.len) + 1; if (lap > A.lapShown && lap <= A.route.laps) { A.lapShown = lap; game.toast(`第 ${lap} / ${A.route.laps} 圈`); } }
@@ -422,6 +447,7 @@ export function createEvents(scene, world, game) {
     finishRace(player) {
       const A = this.active;
       A.finished = true;
+      if (A.tt) { const t = A.t - Math.max(0, A.pd - A.total) / Math.max(5, player.speed), r = ghosts.finish(A, t, player); this.end(); game.onTimeTrial(A.def, r); return; }
       const place = 1 + A.racers.filter((r) => r.finished != null).length;
       const rewards = [6000, 3500, 2000, 1000];
       const reward = Math.round(rewards[place - 1] * A.def.reward / 100) * 100;
@@ -431,7 +457,7 @@ export function createEvents(scene, world, game) {
       setTimeout(() => { if (this.active === A) this.end(); }, 50);
     },
     finishMission(r) {
-      const A = this.active; if (!A || !A.mission) return; const def = A.def; A.finished = true; this.end(true); game.onMissionFinish(def, r);
+      const A = this.active; if (!A || !A.mission) return; const def = A.def; A.finished = true; this.end(); game.onMissionFinish(def, r);
     },
     /** 撞车 / 蹭车 / 险过 / 被捕，转给正在做的任务 */
     hit(v, car) { const A = this.active; if (A?.mission && !(A.countdown > 0) && v > 2.5) { A.def.hit?.(A, v); if (car) A.def.carHit?.(A); } },
@@ -440,7 +466,7 @@ export function createEvents(scene, world, game) {
       const A = this.active;
       if (!A || !A.chase) return;
       const { wrecks, blocks } = game.traffic.wanted, reward = win ? 6000 + wrecks * 300 + blocks * 500 : 0;
-      this.end(true);
+      this.end();
       game.onChaseFinish(win, reward, { wrecks, blocks });
     },
 

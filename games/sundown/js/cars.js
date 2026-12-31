@@ -1,5 +1,5 @@
 // 落日狂飙 — 车型数据
-import { buildModelCar, addFar } from './carmodel.js?v=a8cd0715';
+import { buildModelCar, addFar } from './carmodel.js?v=05abdf7a';
 
 export const paintsOf = (key) => CARS[key].paints;
 // sim（真实手感用，单位质量）：pw 轮上功率 W/kg，a0 起步加速度上限，mu 横向附着系数，wf 前轴重量占比，drv 前轴动力占比，br 最大制动，df 下压力系数，soft 悬架软硬

@@ -1,8 +1,8 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=a8cd0715';
-import { createPolice } from './police.js?v=a8cd0715';
-import { clamp } from './noise.js?v=a8cd0715';
+import { buildFarCar, CARS } from './cars.js?v=05abdf7a';
+import { createPolice } from './police.js?v=05abdf7a';
+import { clamp } from './noise.js?v=05abdf7a';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -123,6 +123,9 @@ export function createTraffic(scene, world, game, quality) {
 
       // ---- civilians ----
       for (const c of cars) {
+        // 影子计时：路上清空；结束后再放回来
+        if (api.empty) { if (c.state !== 'off') { c.state = 'off'; c.mesh.visible = false; c.x = c.z = 1e6; c.vx = c.vz = c.speed = 0; } continue; }
+        if (c.state === 'off' && !spawn(c, px, pz, 80, 480, inView)) continue;
         if (c.state === 'drive') {
           // follow car ahead / player ahead
           let target = c.base;

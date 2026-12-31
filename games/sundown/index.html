@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=5e8794b8" />
+<link rel="stylesheet" href="./style.css?v=33366e76" />
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -84,7 +84,7 @@
   <canvas id="isle"></canvas>
   <canvas id="speedo"></canvas>
   <button id="duel-tip" type="button"><span>按喇叭</span>约 <b></b> 跑一把 <kbd>H</kbd></button>
-  <div id="prompt"><span id="prompt-txt"></span><button id="btn-enter" class="btn primary sm" type="button">开始 <kbd>Enter</kbd></button></div>
+  <div id="prompt"><span id="prompt-txt"></span><button id="btn-enter" class="btn primary sm" type="button">开始 <kbd>Enter</kbd></button><button id="btn-tt" class="btn ghost sm" type="button">影子计时 <kbd>J</kbd></button></div>
   <div id="touch">
     <div class="t-left"><div class="tb" data-t="left">◀</div><div class="tb" data-t="right">▶</div></div>
     <div class="t-right">
@@ -132,6 +132,7 @@
       <button class="btn ghost fs-btn" type="button"><span class="fs-t">全屏</span></button>
       <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
       <button class="btn ghost" data-act="cop" type="button" id="btn-cop">警用播报：开</button>
+      <button class="btn ghost" data-act="restart" type="button" id="btn-restart">重新开始这一场</button>
       <button class="btn ghost" data-act="quit-event" type="button" id="btn-quit-event">退出当前赛事</button>
       <button class="btn ghost" data-act="title" type="button">回到标题</button>
     </div>
@@ -184,6 +185,7 @@
     <h2>玩法说明</h2>
     <p><b>三张地图</b>：<b>鸣沙岛</b>是虚构的海岛；<b>泰和 · 早住村</b>照着江西吉安泰和县澄江镇的真实道路和地势做，105 国道、X800、泉南高速和村里的水泥路都能开；<b>泰和县城</b>按真实路网做，有红绿灯和跨江大桥。标题页或暂停菜单里换，成绩分开记。</p>
     <p>鸣沙岛上正在办<b>落日嘉年华</b>。你可以在岛上自由开，也可以开进彩色光柱参加比赛：海岸公路赛、港湾镇环道赛、雪松岭山道赛、盐滩越野赛，还有坚持 60 秒的五星追捕「警网突围」。</p>
+    <p><b>影子计时</b>：四条赛道都能单独刷时间，路上没有车流和对手。蓝色半透明的车是你最好的那一趟，金、银、铜色的是奖牌配速，屏幕上方一直显示你比影子快还是慢。每台车的成绩和奖牌门槛分开算，五菱宏光也能拿金牌。开坏了按<b>退格键</b>或右上角「重来」，马上从起点再跑。光柱里按 <b>J</b>，或在「任务与赛事」里点<b>影子计时</b>。</p>
     <p><b>技巧连击</b>：漂移、和车流擦身而过（险过）、飞坡、高速狂飙、撞飞路边护栏、逆行，都会累积技巧分，连续做技巧倍率会涨。停手 3.5 秒自动入账换成金币；中途撞车，这一串就没了。</p>
     <p><b>倒带</b>：开坏了就按住<b>退格键</b>或右上角「倒带」，最多退回十来秒，比赛和任务的进度一起退；被通缉时不能用。</p>
     <p><b>路上约车</b>：和前面的车靠近、同方向时按 <b>H</b>，就能当场约一把，往前跑一公里多。</p>
@@ -201,7 +203,7 @@
     <p><b>坡度</b>：上坡会慢、下坡会快，变速箱上坡晚升挡、下坡带挡；坡陡时仪表盘会显示坡度。停在坡上松开踏板会自动驻车。</p>
     <p><b>手感</b>：默认是<b>真实</b>，加速、极速、刹车距离和过弯极限按实车水平调，前驱、后驱、四驱各有脾气；想更轻松，在暂停菜单切到<b>爽快</b>。</p>
     <div class="help-cols">
-      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭 / 约车 · 退格 倒带 · F 拍照 · Y 天气</li><li>Enter 开始赛事 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
+      <div><h3>键盘 / 手柄</h3><ul><li>W / ↑ 油门，S / ↓ 刹车 · 倒车</li><li>A D / ← → 转向</li><li>空格 手刹（甩尾漂移）</li><li>连点两下 W 并按住 = 地板油 · G 切换 D / S 挡 · X 定速巡航</li><li>Shift 氮气加速</li><li>C 切换视角（1–8 直选）· T 换时段 · V 换颜色 · L 换声浪 · B 看车后 · R 回到路上 · H 喇叭 / 约车 · 退格 倒带 · F 拍照 · Y 天气</li><li>Enter 开始赛事 · J 影子计时 · M 地图（边开边看） · N 电台 · Esc 暂停</li></ul></div>
       <div><h3>手机（横屏）</h3><ul><li>左手：◀ ▶ 转向</li><li>右手：油门 / 刹车 / 手刹 / 氮气</li><li>右上角「地图」「全屏」「暂停」</li><li>苹果手机想全屏：用 Safari 把游戏添加到主屏幕，从图标打开</li><li>手柄：左摇杆转向，RT 油门，LT 刹车，A 手刹，B 氮气</li></ul></div>
     </div>
     <p class="fine">非官方粉丝作品：小米、比亚迪仰望、极氪、领克、蔚来、坦克、五菱、保时捷、兰博基尼、法拉利、迈凯伦、奥迪的车型是按公开尺寸和照片自己建的模，与厂商无关，车名、车标和商标归各自所有；性能参照公开数据，和实车会有出入。岛屿、赛事、角色、警车涂装和警察机构都是虚构的。早住村地图的道路、铁路、高压线数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL），高程来自 NASA SRTM；村庄、水塘和早住村的房子位置对照公开地图与卫星影像手工描画，房屋外观和早住萧氏宗祠的样子是推想的。</p>
@@ -218,6 +220,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=a8cd0715"></script>
+<script type="module" src="./js/main.js?v=05abdf7a"></script>
 </body>
 </html>

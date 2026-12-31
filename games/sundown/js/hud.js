@@ -1,5 +1,5 @@
 // 落日狂飙 — HUD：速度表、小地图、连击、赛事信息、通缉
-import { HALF, M } from './world.js?v=a8cd0715';
+import { HALF, M } from './world.js?v=05abdf7a';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -89,7 +89,7 @@ export function createHUD(world) {
         const R = A.route || { n: 0, pts: [] }; for (let i = 0; i < R.n; i += 3) { const p = R.pts[i]; i ? g.lineTo(p.x, p.z) : g.moveTo(p.x, p.z); }
         if (R.closed) g.closePath(); g.stroke();
         if (A.nextCp) { g.fillStyle = '#fff'; g.beginPath(); g.arc(A.nextCp.x, A.nextCp.z, 9 / sc * dpr * 0.6, 0, 7); g.fill(); }
-        for (const r of A.racers) { g.fillStyle = '#' + r.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(r.x, r.z, 6 / sc * dpr * 0.6, 0, 7); g.fill(); }
+        for (const r of A.tt ? A.tt.cars : A.racers) { g.fillStyle = '#' + r.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(r.x, r.z, 6 / sc * dpr * 0.6, 0, 7); g.fill(); }
       } else {
         for (const m of state.events.markers) { const mr = m.def.mission ? 6 : 9; g.fillStyle = '#' + m.def.color.toString(16).padStart(6, '0'); g.beginPath(); g.arc(m.def.start.x, m.def.start.z, mr / sc * dpr * 0.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2 / sc * dpr * 0.6; g.stroke(); }
       }
@@ -158,13 +158,16 @@ export function createHUD(world) {
       const A = state.events.active, rp = $('race');
       if (A) {
         rp.classList.add('show');
-        $('race-name').textContent = A.def.name;
+        $('race-name').textContent = A.tt ? `${A.def.name} · 追${A.tt.vs}` : A.def.name;
         if (A.mission && !A.route0) {
           $('race-pos').innerHTML = `<b>${A.big}</b><small>${A.unit}</small>`; $('race-sub').textContent = A.sub; $('race-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, A.prog))})`;
         } else if (A.chase) {
           $('race-pos').innerHTML = `<b>${Math.max(0, A.timeLeft).toFixed(1)}</b><small>秒</small>`;
           $('race-sub').textContent = `撞毁 ${W.wrecks} · 路障 ${W.blocks}`;
           $('race-bar').style.transform = `scaleX(${1 - Math.max(0, A.timeLeft) / 60})`;
+        } else if (A.tt) {
+          const T = A.tt, d = T.delta; $('race-pos').innerHTML = d == null ? `<b>${fmtTime(T.ref ? T.ref.time : T.goals[1])}</b><small>${T.vs || '目标'}</small>` : `<b class="${d <= 0 ? 'up' : 'down'}">${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(2)}</b><small>秒</small>`;
+          $('race-sub').textContent = (A.route.closed ? `${A.lap || 1}/${A.route.laps} 圈 · ` : '') + fmtTime(A.t); $('race-bar').style.transform = `scaleX(${A.progress || 0})`;
         } else {
           $('race-pos').innerHTML = `<b>${A.place || A.racers.length + 1}</b><small>/${A.racers.length + 1}</small>`;
           $('race-sub').textContent = (A.route.closed ? `第 ${A.lap || 1}/${A.route.laps} 圈 · ` : '') + fmtTime(A.t);
@@ -189,7 +192,7 @@ export function createHUD(world) {
       // interact prompt
       const pr = $('prompt');
       const nm = state.events.nearMarker;
-      if (nm && !A) { pr.classList.add('show'); $('prompt-txt').innerHTML = `<b>${nm.name}</b> · ${nm.type}`; } else pr.classList.remove('show');
+      if (nm && !A) { pr.classList.add('show'); $('prompt-txt').innerHTML = `<b>${nm.name}</b> · ${nm.type}`; $('btn-tt').style.display = nm.mission || nm.chase ? 'none' : ''; } else pr.classList.remove('show');
       // nitro flash class
       document.body.classList.toggle('nitro', P.nitroOn);
     },

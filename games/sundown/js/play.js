@@ -1,8 +1,8 @@
 // 落日狂飙 — 自由玩法：倒带、等级、奖励牌、发现道路、路上随手约车
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS } from './cars.js?v=a8cd0715';
-import { HALF, M } from './world.js?v=a8cd0715';
-import { rng, clamp, wrapAngle } from './noise.js?v=a8cd0715';
+import { CARS } from './cars.js?v=05abdf7a';
+import { HALF, M } from './world.js?v=05abdf7a';
+import { rng, clamp, wrapAngle } from './noise.js?v=05abdf7a';
 
 const TITLES = [[1, '新手上路'], [4, '通勤老手'], [8, '山路常客'], [13, '老司机'], [19, '赛道熟客'], [26, '传奇车手'], [35, '车神']];
 const need = (lv) => Math.round(900 * Math.pow(lv, 1.18) / 50) * 50; // 从 lv 升到下一级要的经验
@@ -65,7 +65,7 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
     if ((recT += dt) < 0.08) return; recT = 0; const A = events.active; if (buf.length) { const l = buf[buf.length - 1]; if (l.A !== A || (A && l.k !== A.k) || Math.hypot(l.p.x - player.x, l.p.z - player.z) > 25) buf.length = 0; }
     if (player.frozen || (A && (A.countdown > 0 || A.finished))) return; buf.push(snap()); if (buf.length > 150) buf.shift();
   }
-  const canRewind = () => !(traffic.wanted.stars > 0) && !(events.active && (events.active.chase || events.active.def.cops)) && buf.length > 3;
+  const canRewind = () => !events.active?.tt && !(traffic.wanted.stars > 0) && !(events.active && (events.active.chase || events.active.def.cops)) && buf.length > 3;
   function applyMix(a, b, f) { // a 旧、b 新，f=1 靠近新的
     const L = (k) => a.p[k] + (b.p[k] - a.p[k]) * f; for (const k of ['x', 'y', 'z', 'pitch', 'roll', 'steerVis', 'wheelSpin']) player[k] = L(k); player.heading = a.p.heading + wrapAngle(b.p.heading - a.p.heading) * f;
     const A = events.active; if (A && b.a && A.racers) A.racers.forEach((r, i) => { if (b.r[i] && a.r[i] && r.d != null) { r.d = a.r[i].d + (b.r[i].d - a.r[i].d) * f; events.placeRacer?.(r); } });
@@ -105,14 +105,15 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
     G.onRadio(`行啊，就到前面 ${(R.len / 1000).toFixed(1)} 公里，输了可别赖车。`, name); return true;
   }
 
-  const hint = $('duel-tip'); let tipT = 0, tipC = null;
+  const hint = $('duel-tip'); let tipT = 0, tipC = null, rwTT = false;
   return {
     boards, xp, record, canRewind, rewind, release, challenge, get rewinding() { return !!cur; }, clear() { buf.length = 0; },
     crashHint(v) { if (v > 11 && !hinted && canRewind()) { hinted = 1; hud.toast('撞狠了？按住 <b>退格键</b> 或「倒带」按钮，能退回去重来'); } },
     update(dt) {
       record(dt); discover(dt); boardsStep(dt);
       if ((tipT -= dt) < 0) { tipT = 0.4; tipC = target(); if (tipC) { const q = world.roadQuery(player.x, player.z, 2); if (!q || q.road !== tipC.road || ahead(q.road, q.i, tipC.dir, 460).len < 450) tipC = null; } hint.classList.toggle('show', !!tipC && !events.nearMarker && !G.nohint); if (tipC) hint.querySelector("b").textContent = CARS[tipC.key].name; }
-      $('btn-rw').classList.toggle('off', !canRewind());
+      const tt = !!events.active?.tt; if (tt !== rwTT) { rwTT = tt; $('btn-rw').innerHTML = tt ? '↺<span> 重来</span>' : '◀◀<span> 倒带</span>'; $('btn-rw').setAttribute('aria-label', tt ? '重新跑这一趟' : '按住倒带'); }
+      $('btn-rw').classList.toggle('off', !canRewind() && !events.active?.tt);
     },
   };
 }

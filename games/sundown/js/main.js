@@ -1,27 +1,28 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=a8cd0715';
-import { createPost } from './post.js?v=a8cd0715';
-import { createEnv } from './env.js?v=a8cd0715';
-import { CARS, buildCar, paintsOf } from './cars.js?v=a8cd0715';
-import { Vehicle } from './physics.js?v=a8cd0715';
-import { createInput } from './input.js?v=a8cd0715';
-import { createAudio } from './audio.js?v=a8cd0715';
-import { createTraffic } from './traffic.js?v=a8cd0715';
-import { createEvents, routeAt } from './events.js?v=a8cd0715';
-import { createSkills } from './skills.js?v=a8cd0715';
-import { createHUD, fmtTime } from './hud.js?v=a8cd0715';
-import { createCamera, VIEWS } from './camera.js?v=a8cd0715';
-import { MATCH } from './engine.js?v=a8cd0715';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=a8cd0715';
-import { createPlay } from './play.js?v=a8cd0715';
-import { createPhoto } from './photo.js?v=a8cd0715';
-import { createWeather } from './weather.js?v=a8cd0715';
-import { createLife } from './life.js?v=a8cd0715';
-import { loadModel } from './carmodel.js?v=a8cd0715';
-import { clamp, wrapAngle } from './noise.js?v=a8cd0715';
-import { captions } from './radio.js?v=a8cd0715';
-import { createFullscreen } from './fullscreen.js?v=a8cd0715';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=05abdf7a';
+import { createPost } from './post.js?v=05abdf7a';
+import { createEnv } from './env.js?v=05abdf7a';
+import { CARS, buildCar, paintsOf } from './cars.js?v=05abdf7a';
+import { Vehicle } from './physics.js?v=05abdf7a';
+import { createInput } from './input.js?v=05abdf7a';
+import { createAudio } from './audio.js?v=05abdf7a';
+import { createTraffic } from './traffic.js?v=05abdf7a';
+import { createEvents, routeAt } from './events.js?v=05abdf7a';
+import { createSkills } from './skills.js?v=05abdf7a';
+import { createHUD, fmtTime } from './hud.js?v=05abdf7a';
+import { createCamera, VIEWS } from './camera.js?v=05abdf7a';
+import { MATCH } from './engine.js?v=05abdf7a';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=05abdf7a';
+import { createPlay } from './play.js?v=05abdf7a';
+import { createPhoto } from './photo.js?v=05abdf7a';
+import { createWeather } from './weather.js?v=05abdf7a';
+import { createLife } from './life.js?v=05abdf7a';
+import { loadModel } from './carmodel.js?v=05abdf7a';
+import { clamp, wrapAngle } from './noise.js?v=05abdf7a';
+import { MEDALS } from './ghost.js?v=05abdf7a';
+import { captions } from './radio.js?v=05abdf7a';
+import { createFullscreen } from './fullscreen.js?v=05abdf7a';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -136,7 +137,7 @@ async function boot() {
     player.spec = spec;
     player.topMul = player.gripMul = player.accMul = 1;
     player.place(x, z, h, 0);
-    $('t-car').textContent = spec.name;
+    $('t-car').textContent = spec.name; if (G.events?.active?.tt) againTT(); // 计时赛中途换车：从头跑
   }
   function spawnAtHub() {
     const sp = world.map.spawn; if (sp) { const r = world.roads[sp[0]], i = (sp[1] + r.n) % r.n, d = sp[2]; player.place(r.x[i] - r.dz[i] * 1.4 * d, r.z[i] + r.dx[i] * 1.4 * d, Math.atan2(r.dx[i] * d, r.dz[i] * d), 0); return; }
@@ -150,7 +151,7 @@ async function boot() {
   const traffic = createTraffic(scene, world, G, quality); G.traffic = traffic;
   traffic.init(player.x, player.z);
   const skills = createSkills(G); G.skills = skills;
-  const events = createEvents(scene, world, G); G.events = events;
+  const events = createEvents(scene, world, G, rec); G.events = events;
   const play = (G.play = createPlay({ G, scene, world, player, traffic, events, hud, audio, skills, save, rec, persist }));
   const life = (G.life = createLife({ G, scene, world, quality }));
   // 天气：晴 / 雨 / 自己变
@@ -158,7 +159,7 @@ async function boot() {
   function setWeather(k) { if (!WX[k]) k = 'auto'; save.weather = k; if (k !== 'auto') weather.target = k === 'rain' ? 1 : 0; else { weather.target = 0; wxT = 200 + Math.random() * 120; } persist(); }
   setWeather(params.get('wx') || save.weather || 'auto');
   function nextWeather() { const K = Object.keys(WX); setWeather(K[(K.indexOf(save.weather) + 1) % K.length]); hud.toast(`天气：<b>${WX[save.weather]}</b>${save.weather === 'rain' ? ' · 路滑，刹车要更早' : ''}`); }
-  function weatherStep(dt) { if (save.weather === 'auto' && (wxT -= dt) < 0) { weather.target = weather.target ? 0 : Math.random() < 0.6 ? 0.6 + Math.random() * 0.4 : 0; wxT = weather.target ? 100 + Math.random() * 80 : 180 + Math.random() * 160; if (weather.target) hud.toast('下雨了，路面变滑'); } weather.update(dt, camera); }
+  function weatherStep(dt) { if (save.weather === 'auto' && !events.active?.tt && (wxT -= dt) < 0) { weather.target = weather.target ? 0 : Math.random() < 0.6 ? 0.6 + Math.random() * 0.4 : 0; wxT = weather.target ? 100 + Math.random() * 80 : 180 + Math.random() * 160; if (weather.target) hud.toast('下雨了，路面变滑'); } weather.update(dt, camera); }
 
   // smoke particles（往镜头方向挪一点深度，免得被地面切出一条直边）
   const softSprite = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'vec4 sfp = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + scale.y * 0.42, -0.3), 1.0); gl_Position.z = sfp.z / sfp.w * gl_Position.w;\n#include <logdepthbuf_vertex>'); };
@@ -274,6 +275,15 @@ async function boot() {
       lastEvent = res.def; resBtns();
       openModal('result');
     },
+    onTimeTrial(def, r) {
+      const up = r.isBest ? Math.max(0, (r.medal < 0 ? 0 : 3 - r.medal) - (r.had < 0 ? 0 : 3 - r.had)) : 0, reward = up * 1500 + (r.isBest && r.old ? 500 : 0); save.credits += reward;
+      play.xp(200 + up * 350, r.isBest ? '计时新纪录' : '计时完赛'); persist(); audio.sfx(r.medal >= 0 || r.isBest ? 'win' : 'lose');
+      const dt = r.old ? r.time - r.old : null, next = [2, 1, 0].find((i) => r.time > r.goals[i]);
+      showResult(`${def.name} · 影子计时`, `<div class="tt-time">${r.medal >= 0 ? MEDALS[r.medal][1] + ' ' : ''}${fmtTime(r.time)}${dt == null ? '' : `<small class="${dt <= 0 ? 'up' : 'down'}">${dt <= 0 ? '−' : '+'}${Math.abs(dt).toFixed(2)}</small>`}</div>
+        <p>${spec.name} · ${r.isBest ? (r.old ? '比上次的自己更快，影子换成这一趟' : '第一次有成绩，下一趟你的影子会陪你跑') : `最好成绩还是 ${fmtTime(r.old)}`}</p>
+        <div class="tt-goals">${r.goals.map((g, i) => `<span class="${r.time <= g ? 'on' : ''}">${MEDALS[i][1]}<b>${fmtTime(g)}</b></span>`).join('')}</div>
+        <p class="res-tip">${next === undefined ? '金牌到手，接下来只剩自己能赢你。' : `离${MEDALS[next][0]}还差 ${(r.time - r.goals[next]).toFixed(2)} 秒。`}</p>${reward ? `<div class="res-reward">奖励 +${fmt(reward)} 金币</div>` : ''}`, '再跑一趟', () => startEvent(def, true));
+    },
     onChaseFinish(win, reward, sum = {}) {
       if (win) play.xp(1200, '警网突围');
       save.credits += reward; persist();
@@ -325,7 +335,7 @@ async function boot() {
     if (id === 'garage') garage.show(spec.key); else garage.close();
     if (id === 'events') renderEvents();
     if (id === 'mapm') renderMap();
-    if (id === 'pause') { $('btn-quit-event').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-cop').textContent = `警用播报：${audio.copOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; $('btn-wx').textContent = `天气：${WX[save.weather]}`; renderPaint(); }
+    if (id === 'pause') { $('btn-quit-event').style.display = $('btn-restart').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-cop').textContent = `警用播报：${audio.copOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; $('btn-wx').textContent = `天气：${WX[save.weather]}`; renderPaint(); }
     // 大地图边开边看，不暂停；其余面板打开时暂停
     if (id === 'mapm') { if (G.state === 'pause') G.state = 'play'; } else if (G.state === 'play') G.state = 'pause';
   }
@@ -356,12 +366,13 @@ async function boot() {
     else if (act === 'map') openModal('mapm');
     else if (act === 'help') openModal('help');
     else if (act === 'music') { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); a.textContent = `电台：${audio.musicOn ? '开' : '关'}`; }
-    else if (act === 'feel') { setFeel(save.feel === 'real' ? 'arcade' : 'real'); a.textContent = `手感：${FEEL[save.feel]}`; hud.toast(save.feel === 'real' ? '真实手感：加速、刹车和抓地按实车来，弯前要早点刹车' : '爽快手感：刹车更猛、过弯更快'); }
+    else if (act === 'feel') { setFeel(save.feel === 'real' ? 'arcade' : 'real'); againTT(); a.textContent = `手感：${FEEL[save.feel]}`; hud.toast(save.feel === 'real' ? '真实手感：加速、刹车和抓地按实车来，弯前要早点刹车' : '爽快手感：刹车更猛、过弯更快'); }
     else if (act === 'world') goMap(nextMap.id);
     else if (act === 'time') { nextTime(); a.textContent = `时段：${TIMES[save.time][0]}`; G.night = env.update(0, tmpV.set(player.x, player.y, player.z)); applyNight(env.night); draw(); }
     else if (act === 'weather') { nextWeather(); a.textContent = `天气：${WX[save.weather]}`; }
     else if (act === 'cop') { audio.copOn = save.cop = !audio.copOn; persist(); a.textContent = `警用播报：${audio.copOn ? '开' : '关'}`; }
     else if (act === 'photo') { closeModals(); openPhoto(); }
+    else if (act === 'restart') { const A = events.active; if (A) startEvent(A.def, !!A.tt); }
     else if (act === 'quit-event') { events.end(); closeModals(); }
     else if (act === 'title') { events.end(true); closeModals(); toTitle(); }
   });
@@ -372,17 +383,19 @@ async function boot() {
   $('res-ok').addEventListener('click', () => resAct[1]());
 
   const CALM = ['tofu', 'wedding', 'photo']; // 这几个任务要开得稳，不自动切 S 挡
-  function startEvent(def) {
+  function startEvent(def, tt = false) {
     closeModals();
     skills.crash();
     if (!CALM.includes(def.id) && player.box === 'D') { player.box = 'S'; $('btn-box').textContent = 'S 挡'; G.boxBack = true; }
-    events.start(def, player);
+    events.start(def, player, tt);
+    if (tt && save.weather === 'auto') weather.target = 0;
     cam.snap();
     G.state = 'play';
-    hud.big(def.name);
+    hud.big(tt ? '影子计时' : def.name);
   }
-  G.startEvent = startEvent;
-  function tryStartMarker() { if (events.nearMarker && !events.active) startEvent(events.nearMarker); }
+  const againTT = () => { const A = events.active; if (!A?.tt) return false; startEvent(A.def, true); return true; };
+  G.startEvent = startEvent; $('btn-tt').addEventListener('click', () => tryStartMarker(true));
+  function tryStartMarker(tt = false) { const d = events.nearMarker; if (d && !events.active && !(tt && (d.mission || d.chase))) startEvent(d, tt); }
   function teleport(x, z, h) { events.end(true); player.place(x, z, h, 0); cam.snap(h); traffic.clearAll(x, z); closeModals(); }
 
   function renderEvents() {
@@ -390,9 +403,9 @@ async function boot() {
     $('mission-list').innerHTML = events.missions.map((d) => { const st = rec.mis[d.id] || 0; return `<div class="ev-card" style="--c:#${d.color.toString(16).padStart(6, '0')}"><h3>${d.name}<small>${d.type}</small></h3><p>${d.desc}</p><p class="ev-goal">${d.goal}${d.car ? ` · 推荐 ${CARS[d.car].name}` : ''}</p><div class="best">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div><div style="display:flex;gap:8px"><button class="btn primary sm" data-go="${d.id}" type="button">接任务</button><button class="btn ghost sm" data-tp="${d.id}" type="button">开到起点</button></div></div>`; }).join('');
     $('event-list').innerHTML = events.defs.map((d) => {
       const b = rec.best[d.id];
-      const best = b ? (d.chase ? `成功 ${b.wins || 1} 次` : `最好成绩：第 ${b.place} 名 · ${fmtTime(b.time)}`) : '还没参加过';
-      return `<div class="ev-card" style="--c:#${d.color.toString(16).padStart(6, '0')}"><h3>${d.name}<small>${d.type}</small></h3><p>${d.desc}</p><div class="best">${best}</div>
-        <div style="display:flex;gap:8px"><button class="btn primary sm" data-go="${d.id}" type="button">立即开始</button><button class="btn ghost sm" data-tp="${d.id}" type="button">开到起点</button></div></div>`;
+      const best = b ? (d.chase ? `成功 ${b.wins || 1} 次` : `最好成绩：第 ${b.place} 名 · ${fmtTime(b.time)}`) : '还没参加过', tb = !d.chase && events.ghosts.best(d.id);
+      return `<div class="ev-card" style="--c:#${d.color.toString(16).padStart(6, '0')}"><h3>${d.name}<small>${d.type}</small></h3><p>${d.desc}</p><div class="best">${best}</div>${d.chase ? '' : `<div class="best tt">影子计时：${tb ? `${tb.m >= 0 ? MEDALS[tb.m][1] + ' ' : ''}${fmtTime(tb.t)}` : '还没有成绩'} · ${spec.name}</div>`}
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary sm" data-go="${d.id}" type="button">立即开始</button>${d.chase ? '' : `<button class="btn ghost sm" data-tt="${d.id}" type="button">影子计时</button>`}<button class="btn ghost sm" data-tp="${d.id}" type="button">开到起点</button></div></div>`;
     }).join('');
     const pr = [];
     for (const t of events.traps) pr.push({ id: t.id, name: t.name, kind: '测速区', v: rec.pr[t.id], unit: 'km/h', th: [140, 190, 240], c: '#3ad7ff', x: t.x, z: t.z, h: Math.atan2(t.dx, t.dz), back: 250 });
@@ -406,6 +419,7 @@ async function boot() {
   }
   $('events').addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]'), tp = e.target.closest('[data-tp]'), pr = e.target.closest('[data-pr]');
+    const tt = e.target.closest('[data-tt]'); if (tt) { if (G.fromTitle) enterPlay(); startEvent(events.find(tt.dataset.tt), true); return; }
     if (go) { const d = events.find(go.dataset.go); if (G.fromTitle) enterPlay(); startEvent(d); }
     if (tp) { const d = events.find(tp.dataset.tp); if (G.fromTitle) enterPlay(); teleport(d.start.x - Math.sin(d.start.h) * 30, d.start.z - Math.cos(d.start.h) * 30, d.start.h); }
     if (pr) {
@@ -447,7 +461,7 @@ async function boot() {
     // 走过的路线、当前赛道、警车都实时画上去
     const A = events.active; g.lineJoin = 'round';
     if (A && A.mission && A.nextCp) dot(A.nextCp.x, A.nextCp.z, '#fff', 7);
-    if (A && A.route) { g.strokeStyle = 'rgba(255,138,58,.9)'; g.lineWidth = 3 * dpr; g.beginPath(); for (let i = 0; i < A.route.n; i += 4) { const p = A.route.pts[i]; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); } if (A.route.closed) g.closePath(); g.stroke(); for (const r of A.racers) if (r.mesh) dot(r.x, r.z, '#' + r.color.toString(16).padStart(6, '0'), 4); }
+    if (A && A.route) { g.strokeStyle = 'rgba(255,138,58,.9)'; g.lineWidth = 3 * dpr; g.beginPath(); for (let i = 0; i < A.route.n; i += 4) { const p = A.route.pts[i]; i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z)); } if (A.route.closed) g.closePath(); g.stroke(); for (const r of A.tt ? A.tt.cars : A.racers) if (r.mesh) dot(r.x, r.z, '#' + r.color.toString(16).padStart(6, '0'), 4); }
     if (G.trail.length > 2) { g.strokeStyle = 'rgba(255,205,110,.95)'; g.lineWidth = 2.4 * dpr; g.setLineDash([5 * dpr, 4 * dpr]); g.beginPath(); G.trail.forEach((p, i) => (i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1])))); g.lineTo(X(player.x), Z(player.z)); g.stroke(); g.setLineDash([]); }
     const W = traffic.wanted, blink = (performance.now() / 200 | 0) % 2;
     if (W.stars > 0) { if (W.search) { g.fillStyle = 'rgba(255,70,90,.22)'; g.beginPath(); g.arc(X(W.lastX), Z(W.lastZ), (60 + Math.min(150, W.unseenT * 12)) * k, 0, 7); g.fill(); } for (const u of traffic.units) if (u.mode === 'chase') dot(u.x, u.z, blink ? '#ff3344' : '#3f7bff', 4.5); const rb = traffic.police.rb; if (rb.on) dot(rb.x, rb.z, '#ffd23a', 5); const h = traffic.police.heli; if (h.g.visible) dot(h.x, h.z, '#fff', 5); }
@@ -554,7 +568,7 @@ async function boot() {
   const photo = (G.photoMode = createPhoto({ G, camera, canvas: $('c'), world, player, draw, hud, audio })); let photoView = null;
   function openPhoto() { if (G.state !== 'play' || play.rewinding) return; photoView = cam.mode; if (cam.inside) { cam.set('near'); cam.update(0.001, false); } G.state = 'photo'; photo.open(); mirror.hide(); }
   G.closePhoto = () => { photo.close(); G.state = 'play'; camera.near = 0.4; if (photoView) cam.set(photoView); cam.snap(player.heading); };
-  let rwHold = false; { const b = $('btn-rw'), on = (e) => { e.preventDefault(); if (!play.canRewind()) { hud.toast(traffic.wanted.stars ? '被通缉的时候不能倒带' : '还没有可以倒的画面', 'bad'); return; } rwHold = true; }, off = () => (rwHold = false); b.addEventListener('pointerdown', on); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, off); }
+  let rwHold = false; { const b = $('btn-rw'), on = (e) => { e.preventDefault(); if (againTT()) return; if (!play.canRewind()) { hud.toast(traffic.wanted.stars ? '被通缉的时候不能倒带' : '还没有可以倒的画面', 'bad'); return; } rwHold = true; }, off = () => (rwHold = false); b.addEventListener('pointerdown', on); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, off); }
   function honk() { audio.sfx('horn'); play.challenge(); }
   $('duel-tip').addEventListener('click', honk);
 
@@ -662,10 +676,12 @@ async function boot() {
       if (input.wasPressed('KeyF')) { input.endFrame(); openPhoto(); return; }
       if (input.wasPressed('KeyN')) { audio.setMusic(!audio.musicOn); save.music = audio.musicOn; persist(); hud.toast(`电台${audio.musicOn ? '开' : '关'}`); }
       if (input.wasPressed('Enter') || input.wasPressed('KeyE')) tryStartMarker();
+      if (input.wasPressed('KeyJ')) tryStartMarker(true);
+      if (input.wasPressed('Backspace')) againTT();
       if (input.wasPressed('KeyR') && !events.active) { resetToRoad(); hud.toast('回到路上'); }
       back = input.held('KeyB');
       let sdt = rawDt; if (slowmo > 0) { slowmo -= rawDt; sdt *= 0.32; }
-      if (input.held('Backspace') || rwHold) { if (!play.rewind(rawDt)) { if (input.wasPressed('Backspace')) hud.toast(traffic.wanted.stars ? '被通缉的时候不能倒带' : '还没有可以倒的画面', 'bad'); rwHold = false; simulate(sdt); } }
+      if ((input.held('Backspace') || rwHold) && !events.active?.tt) { if (!play.rewind(rawDt)) { if (input.wasPressed('Backspace')) hud.toast(traffic.wanted.stars ? '被通缉的时候不能倒带' : '还没有可以倒的画面', 'bad'); rwHold = false; simulate(sdt); } }
       else { if (play.rewinding) play.release(); for (let k = 0; k < timeScale; k++) simulate(sdt); }
       weatherStep(rawDt * timeScale);
       updateSparks(sdt);

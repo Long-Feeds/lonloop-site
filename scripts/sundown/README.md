@@ -29,6 +29,7 @@
 ## 玩法与天气模块（games/sundown/js）
 
 - `play.js`：等级经验、发现道路、奖励牌（位置由种子随机，改生成条件会让老存档的编号对不上）、倒带、街头约车。
+- `ghost.js`：影子计时赛。成绩在存档的 `tt`（键是 `赛道/车`，爽快手感加 `@a`），轨迹单独存 localStorage `sundown-ghost:*`，只留最近 24 条；奖牌门槛由 `pace()` 按走线和车的动力抓地推算，赛道长度变了旧成绩自动作废。`events.js` 的 `unfold()` 去掉路中心线在拐角处的折返。
 - `weather.js`：雨丝、水花、湿路面。水洼直接写在路面材质的着色器里，`world.grip` 控制抓地。
 - 声浪：`engine.js` 播放 `sounds/*.bin`（真车录音音库，制作方法见 `sound/README.md`，署名见 `games/sundown/sounds/CREDITS.md`），没下载好时用合成声。
 - 坡度：`physics.js` 的 `grade` / `bank`，正数是上坡；变速箱、镜头、仪表都读它。

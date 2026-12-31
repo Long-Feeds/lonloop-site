@@ -5,8 +5,17 @@
     <link>https://lonloop.com/</link>
     <description>lonloop.com 的更新：文章与笔记、雷达收藏、新板块。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Tue, 29 Dec 2026 12:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 +0800</lastBuildDate>
     <atom:link href="https://lonloop.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>雷达：LLM 推理引擎</title>
+      <link>https://lonloop.com/radar/#r-llm-infer-book</link>
+      <guid isPermaLink="true">https://lonloop.com/radar/#r-llm-infer-book</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0800</pubDate>
+      <category>雷达</category>
+      <category>阅读</category>
+      <description>&lt;p&gt;fangpin 写的中文在线书，沿着一次在线请求讲清推理引擎怎么工作，2026-12-31 核时是 24 章正文加 2 篇附录。先打底：自回归生成、GPU 与 Roofline、KV Cache、延迟 / 吞吐 / Goodput；再逐模块走读 Mini-SGLang 源码：Scheduler、Radix Cache、Tensor Parallel、Attention Backend、CUDA Graph 与自定义 kernel；然后进到 SGLang 的调度和分布式并行，以及量化、约束解码、投机解码、多级缓存、PD 分离与 Mooncake，最后落到 DeepSeek V4.1 Flash 案例和生产调优。走读源码的章节大多写明核对的是哪个提交，可以对着代码读。&lt;/p&gt;&lt;p&gt;怎么用 · 和下面那本 LLM Inference Handbook 互补：Handbook 用来查概念、做部署选型，这本用来读引擎源码。想直接看代码，从第 5 章进。&lt;/p&gt;&lt;p&gt;&lt;a href="https://fangpin.github.io/llm-infer-book/"&gt;fangpin.github.io ↗&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
     <item>
       <title>新游戏：管浪</title>
       <link>https://lonloop.com/games/bigwave/</link>

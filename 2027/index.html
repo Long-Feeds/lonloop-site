@@ -30,16 +30,38 @@ h1{font-size:clamp(20px,4.6vw,34px);font-weight:600}
 .bar{width:min(520px,82vw);height:8px;border-radius:8px;background:#ffffff24;margin-top:34px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#ffc56b;border-radius:8px}
 #note{margin-top:14px;color:#cfccd9;font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums}
+.nod .day{display:none}
+.fs{position:fixed;z-index:2;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));font:600 15px/1 inherit;font-family:inherit;color:#f4f1ea;background:#ffffff1c;border:0;border-radius:99px;padding:12px 18px;cursor:pointer}
+:fullscreen .fs{display:none}
+@media (orientation:portrait){
+  .year{font-size:35vw}.final .year{font-size:72vw}
+  .nod .clock b{font-size:22vw}.nod .clock{gap:5vw}
+}
+/* 横屏 / 投屏：零点前只留时钟并铺满，年份在标题里已经有了 */
+@media (orientation:landscape){
+  main{padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+  h1{font-size:clamp(20px,7vh,60px)}
+  .pre .year{display:none}
+  .clock{gap:2vw}.clock div{min-width:0}
+  .pre .clock b{font-size:min(17vw,58vh);line-height:1.05}
+  .pre.nod .clock b{font-size:min(22vw,60vh)}
+  .clock span{font-size:clamp(14px,4vh,30px)}
+  .bar{margin-top:min(34px,3vh)}#note{margin-top:min(14px,2vh);font-size:clamp(14px,3.4vh,24px)}
+  .ny .year{font-size:min(32vw,38vh)}.ny .clock{gap:4vw}.ny .clock b{font-size:min(10vw,15vh)}
+  .final h1,.final .bar,.final #note,.final .clock{display:none}
+  .final .year{display:block;font-size:min(60vw,84vh);margin:0}
+}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <a class="home" href="/">lonX<b>.</b></a>
+<button class="fs" id="fs" type="button" hidden>全屏</button>
 <main id="m">
   <h1 id="title">距离 2027 年还有</h1>
   <div class="year" id="year">2027</div>
   <div class="clock" role="timer">
-    <div><b id="d">0</b><span>天</span></div><div><b id="h">00</b><span>时</span></div>
+    <div class="day"><b id="d">0</b><span>天</span></div><div><b id="h">00</b><span>时</span></div>
     <div><b id="i">00</b><span>分</span></div><div><b id="s">00</b><span>秒</span></div>
   </div>
   <div class="bar"><i id="bar"></i></div>
@@ -54,15 +76,20 @@ h1{font-size:clamp(20px,4.6vw,34px);font-weight:600}
   function set(id,v){var e=$(id);if(e.textContent!==String(v))e.textContent=v}
   function tick(){
     var t=now(), before=t<NY, to=before?NY:END, r=Math.max(0,Math.ceil((to-t)/1000));
-    var fin=before&&r<=10; $('m').className=fin?'final':'';
+    var fin=before&&r<=10; $('m').className=(before?'pre':'ny')+(fin?' final':'')+(r<86400?' nod':'');
     set('d',Math.floor(r/86400));set('h',p2(Math.floor(r/3600)%24));set('i',p2(Math.floor(r/60)%60));set('s',p2(r%60));
-    var a=before?P0:NY, pct=Math.min(1,(t-a)/(to-a))*100; $('bar').style.width=pct+'%';
-    if(before){set('title',fin?'准备好了吗':'距离 2027 年还有');set('year',fin?r:2027);set('note','2026 年已经过去 '+pct.toFixed(4)+'%')}
+    var a=before?P0:NY, pct=Math.min(1,(t-a)/(to-a))*100, pf; pf=(Math.floor(pct*1e4)/1e4).toFixed(4); $('bar').style.width=pct+'%';
+    if(before){set('title',fin?'准备好了吗':'距离 2027 年还有');set('year',fin?r:2027);set('note','2026 年已经过去 '+pf+'%')}
     else if(t<END){set('title',t-NY<864e5?'新年快乐！':'2027 年还剩');set('year',2027);
-      set('note','2027 年已经过去 '+pct.toFixed(4)+'%，上面是今年还剩的时间。点一下屏幕放烟花')}
+      set('note','2027 年已经过去 '+pf+'%，上面是今年还剩的时间。点一下屏幕放烟花')}
     else{set('title','2027 年已经结束');set('note','谢谢你陪它走完')}
   }
   tick();setInterval(tick,100);
+  // 全屏（iPhone 不支持网页全屏，按钮不出现）；投屏时别让手机自己息屏
+  var E=document.documentElement;
+  if(E.requestFullscreen){$('fs').hidden=false;$('fs').onclick=function(){E.requestFullscreen().then(function(){return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}).catch(function(){})}}
+  function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(function(){})}
+  awake();document.addEventListener('visibilitychange',awake);addEventListener('pointerdown',awake);
   var c=$('sky'),g=c.getContext('2d'),W,H,k,stars=[],rk=[],sp=[],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){k=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);
     stars=[];for(var n=0;n<W*H/9000;n++)stars.push([Math.random()*W,Math.random()*H*.8,Math.random()*1.2+.3,Math.random()*6])}
@@ -71,7 +98,7 @@ h1{font-size:clamp(20px,4.6vw,34px);font-weight:600}
   function boom(x,y){if(sp.length>1400)return;var a=col[Math.random()*col.length|0],n=70+Math.random()*50|0,v=2.5+Math.random()*2.5;
     for(var j=0;j<n;j++){var th=Math.random()*6.283,s=v*Math.sqrt(Math.random());sp.push({x:x,y:y,vx:Math.cos(th)*s,vy:Math.sin(th)*s,l:1,c:Math.random()<.15?'#fff':a})}}
   function launch(){rk.push({x:W*(.12+Math.random()*.76),y:H,ty:H*(.1+Math.random()*.4)})}
-  addEventListener('pointerdown',function(e){if(!e.target.closest('a'))boom(e.clientX,e.clientY)});
+  addEventListener('pointerdown',function(e){if(!e.target.closest('a,button'))boom(e.clientX,e.clientY)});
   var last=0,next=0;
   function frame(ts){requestAnimationFrame(frame);var f=Math.min(3,(ts-last)/16.7||1);last=ts;g.clearRect(0,0,W,H);
     stars.forEach(function(s){g.globalAlpha=.35+.3*Math.sin(ts/900+s[3]);g.fillStyle='#fff';g.fillRect(s[0],s[1],s[2],s[2])});

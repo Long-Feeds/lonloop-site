@@ -1,5 +1,6 @@
 {
   "/": {"title": "主页", "en": "Home", "en_desc": "Selected projects, writing and recent work: AI agents, LLM applications and backend systems."},
+  "/2027/": {"title": "2027 倒计时", "en": "2027 countdown", "en_desc": "New Year countdown with fireworks at midnight, then a progress bar for 2027."},
   "/collection/": {"en": "Collection", "en_desc": "Chinese digests and archived copies of articles worth reading, credited to their authors, plus original reading notes."},
   "/collection/scaling-book-notes/": {"en": "Reading notes: How to Scale Your Model", "en_desc": "Original notes in Chinese, not a translation: roofline, collective communication, Transformer budgets, sharding, and why inference is a different world. Seven hand-drawn diagrams."},
   "/collection/harness-continual-learning/": {"en": "Harness Continual Learning (paper digest)", "en_desc": "Chinese digest of arXiv:2608.19013: continual learning applied to an agent's harness (prompts, memory, skills, routing) instead of model weights."},

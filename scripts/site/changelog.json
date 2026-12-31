@@ -1,4 +1,7 @@
 [
+  {"date": "2026-12-31", "kind": "new", "url": "/2027/", "feed": true,
+   "zh": ["2027 倒计时", "一个等零点的页面：最后 10 秒换成大数字，零点放烟花。过了零点改成显示 2027 年过了百分之几、还剩多少时间，点一下屏幕可以自己放烟花。"],
+   "en": ["2027 countdown", "A page for waiting out midnight: big numbers for the last 10 seconds, then fireworks. After that it shows how much of 2027 has passed and how much is left, and you can tap the screen to set off your own."]},
   {"date": "2026-12-31", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：影子计时赛", "三张地图的公路、环道、山道和越野赛道都能单独刷时间：路上清空，蓝色半透明的影子车重演你最好的一趟，金、银、铜色的影子是奖牌配速，屏幕上方实时显示快了还是慢了多少秒。每台车的成绩和奖牌门槛分开算。开坏了按退格键马上重来。另外修好了港湾镇环道拐角处对手会倒着抽一下的问题。"],
    "en": ["Sundown Rush: race your own ghost", "Every road, circuit, mountain and off-road course on all three maps now has a time trial. The road is cleared, a translucent blue ghost replays your best run, gold, silver and bronze ghosts set the medal pace, and a live gap shows how many seconds you are up or down. Times and medal targets are kept per car, and Backspace restarts instantly. Rivals also no longer twitch backwards at the corners of the harbor town circuit."]},

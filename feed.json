@@ -14,6 +14,17 @@
  "language": "zh-CN",
  "items": [
   {
+   "id": "https://lonloop.com/2027/",
+   "url": "https://lonloop.com/2027/",
+   "title": "2027 倒计时",
+   "summary": "一个等零点的页面：最后 10 秒换成大数字，零点放烟花。过了零点改成显示 2027 年过了百分之几、还剩多少时间，点一下屏幕可以自己放烟花。",
+   "content_html": "<p>一个等零点的页面：最后 10 秒换成大数字，零点放烟花。过了零点改成显示 2027 年过了百分之几、还剩多少时间，点一下屏幕可以自己放烟花。</p>",
+   "date_published": "2026-12-31T12:00:00+08:00",
+   "tags": [
+    "本站"
+   ]
+  },
+  {
    "id": "https://lonloop.com/radar/#r-llm-infer-book",
    "url": "https://lonloop.com/radar/#r-llm-infer-book",
    "external_url": "https://fangpin.github.io/llm-infer-book/",

@@ -1,5 +1,5 @@
 {
- "revision": "80917350b0f0",
+ "revision": "4aea5e398b18",
  "profile": {
   "name": "lonX",
   "role": "AI Application & Backend Engineer",
@@ -690,6 +690,13 @@
    "title": "更新日志",
    "url": "https://lonloop.com/changelog/",
    "description": "lonloop.com 最近多了什么：新板块、新文章、新游戏，按时间倒序。",
+   "pages": []
+  },
+  {
+   "id": "2027",
+   "title": "2027 倒计时",
+   "url": "https://lonloop.com/2027/",
+   "description": "2027 年新年倒计时：零点放烟花，之后显示 2027 年的进度和剩余时间。",
    "pages": []
   },
   {

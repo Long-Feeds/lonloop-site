@@ -1,10 +1,11 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=05abdf7a';
-import { Vehicle } from './physics.js?v=05abdf7a';
-import { carContact } from './traffic.js?v=05abdf7a';
-import { clamp, wrapAngle } from './noise.js?v=05abdf7a';
-import { compose } from './radio.js?v=05abdf7a';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=97aeb338';
+import { Vehicle } from './physics.js?v=97aeb338';
+import { carContact } from './traffic.js?v=97aeb338';
+import { dentOther, healOther } from './damage.js?v=97aeb338';
+import { clamp, wrapAngle } from './noise.js?v=97aeb338';
+import { compose } from './radio.js?v=97aeb338';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）
@@ -120,7 +121,7 @@ export function createPolice(scene, world, game, quality, T) {
     if (!spawn(u, px, pz, 250, 700)) { u.mode = 'idle'; u.mesh.visible = false; return; }
     u.base = Math.max(u.base, 17);
   }
-  function reset(u) { u.veh = null; u.hp = 100; u.stuckT = u.revT = u.stun = u.strikeT = 0; u.strikeCd = 2; u.role = 'tail'; u.los = false; u.mesh.rotation.set(0, 0, 0); u.lights = false; }
+  function reset(u) { u.veh = null; u.hp = 100; u.stuckT = u.revT = u.stun = u.strikeT = 0; u.strikeCd = 2; u.role = 'tail'; u.los = false; u.mesh.rotation.set(0, 0, 0); healOther(u.mesh); u.lights = false; }
   function idle(u) { reset(u); u.mode = 'idle'; u.mesh.visible = false; }
 
   // 找一个看不见的地方投放增援：优先从身后追上来，三星以上有概率迎面拦截
@@ -269,7 +270,7 @@ export function createPolice(scene, world, game, quality, T) {
       void lon;
     }
     if (imp > 3) game.sparks((P.x + v.x) / 2, P.y + 0.6, (P.z + v.z) / 2, Math.min(26, 6 + imp | 0), P.vx, P.vz);
-    if (imp > 4.5) game.onCarHit(imp, 'police');
+    if (imp > 4.5) { dentOther(u.mesh, v.heading, -ct.nx, -ct.nz, ct.ob, imp); game.onCarHit(imp, 'police', false, ct); }
     if (u.mode === 'chase') {
       if (imp > 8) { u.stun = Math.max(u.stun, 0.5); damage(u, (imp - 6) * 5.5 * (0.7 + 0.45 * m1), true); }
       if (imp > 15) api.addStar('ram');
@@ -288,7 +289,7 @@ export function createPolice(scene, world, game, quality, T) {
     Object.assign(rb, { on: true, x: d.x, z: d.z, y: d.y, dx: d.dx, dz: d.dz, hit: false, passed: false, t: 0, warned: false });
     const lat0 = -gs * (w / 2 - 2.5), lat1 = lat0 + gs * 4.9;
     [[rb.cars[0], lat0, 0], [rb.cars[1], lat1, 1.2]].forEach(([u, lat, back], k) => {
-      u.mode = 'block'; u.x = d.x + rx * lat - d.dx * back; u.z = d.z + rz * lat - d.dz * back; u.y = world.groundY(u.x, u.z); u.h = Math.atan2(rx, rz) + (k ? 0.22 : -0.18) + (R() - 0.5) * 0.2; u.kv = null; u.lights = true;
+      u.mode = 'block'; healOther(u.mesh); u.x = d.x + rx * lat - d.dx * back; u.z = d.z + rz * lat - d.dz * back; u.y = world.groundY(u.x, u.z); u.h = Math.atan2(rx, rz) + (k ? 0.22 : -0.18) + (R() - 0.5) * 0.2; u.kv = null; u.lights = true;
       u.mesh.visible = true; u.mesh.position.set(u.x, u.y + 0.045, u.z); u.mesh.rotation.set(0, u.h, 0);
     });
     const gap0 = lat1 + gs * 2.7, gapEnd = gs * (w / 2 + 0.6);
@@ -310,7 +311,7 @@ export function createPolice(scene, world, game, quality, T) {
         const kv = u.kv || (u.kv = { x: 0, z: 0, w: 0 }), vn = (P.vx - kv.x) * ct.nx + (P.vz - kv.z) * ct.nz; P.x += ct.nx * ct.pen * 0.6; P.z += ct.nz * ct.pen * 0.6; u.x -= ct.nx * ct.pen * 0.4; u.z -= ct.nz * ct.pen * 0.4;
         if (vn < 0) {
           const m1 = P.spec.mass || 1, m2 = 0.75 * u.spec.mass, j = -(1.15 * vn) / (1 / m1 + 1 / m2); P.vx += (j / m1) * ct.nx; P.vz += (j / m1) * ct.nz; kv.x -= (j / m2) * ct.nx; kv.z -= (j / m2) * ct.nz; kv.w += (R() - 0.5) * -vn * 0.35;
-          game.sparks((P.x + u.x) / 2, P.y + 0.6, (P.z + u.z) / 2, Math.min(34, 10 - vn | 0), P.vx, P.vz); if (-vn > 5) game.onCarHit(-vn * 0.8, 'police'); if (-vn > 12) u.lights = false; if (-vn > 9) rb.hit = true;
+          game.sparks((P.x + u.x) / 2, P.y + 0.6, (P.z + u.z) / 2, Math.min(34, 10 - vn | 0), P.vx, P.vz); if (-vn > 5) { dentOther(u.mesh, u.h, -ct.nx, -ct.nz, ct.ob, -vn); game.onCarHit(-vn * 0.8, 'police', false, ct); } if (-vn > 12) u.lights = false; if (-vn > 9) rb.hit = true;
         }
       }
     }
@@ -401,7 +402,7 @@ export function createPolice(scene, world, game, quality, T) {
           u.mesh.position.set(c.x, c.y + 0.045, c.z); u.mesh.rotation.set(0, c.h, 0); u.spin = (u.spin || 0) + c.speed * dt / 0.34; for (const w of u.mesh.userData.wheels) w.spin.rotation.x = u.spin;
           const d = Math.hypot(c.x - px, c.z - pz);
           if (W.enabled && d < 75 && P.speed > 44 && W.stars === 0) game.crime('speed', 45 * dt);
-          if (d < 7 && carContact(P, c.x, c.z, c.h, ct)) { P.x += ct.nx * ct.pen; P.z += ct.nz * ct.pen; const vn = P.vx * ct.nx + P.vz * ct.nz; if (vn < 0) { P.vx -= 1.3 * vn * ct.nx; P.vz -= 1.3 * vn * ct.nz; } if (W.enabled) api.addStar('ram'); game.onCarHit(Math.abs(vn), 'police'); }
+          if (d < 7 && carContact(P, c.x, c.z, c.h, ct)) { P.x += ct.nx * ct.pen; P.z += ct.nz * ct.pen; const vn = P.vx * ct.nx + P.vz * ct.nz; if (vn < 0) { P.vx -= 1.3 * vn * ct.nx; P.vz -= 1.3 * vn * ct.nz; } if (W.enabled) api.addStar('ram'); game.onCarHit(Math.abs(vn), 'police', false, ct); }
           u.lights = false;
         } else if ((u.mode === 'chase' || u.mode === 'wreck') && u.veh) {
           const v = u.veh;

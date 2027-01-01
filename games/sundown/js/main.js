@@ -1,28 +1,29 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=05abdf7a';
-import { createPost } from './post.js?v=05abdf7a';
-import { createEnv } from './env.js?v=05abdf7a';
-import { CARS, buildCar, paintsOf } from './cars.js?v=05abdf7a';
-import { Vehicle } from './physics.js?v=05abdf7a';
-import { createInput } from './input.js?v=05abdf7a';
-import { createAudio } from './audio.js?v=05abdf7a';
-import { createTraffic } from './traffic.js?v=05abdf7a';
-import { createEvents, routeAt } from './events.js?v=05abdf7a';
-import { createSkills } from './skills.js?v=05abdf7a';
-import { createHUD, fmtTime } from './hud.js?v=05abdf7a';
-import { createCamera, VIEWS } from './camera.js?v=05abdf7a';
-import { MATCH } from './engine.js?v=05abdf7a';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=05abdf7a';
-import { createPlay } from './play.js?v=05abdf7a';
-import { createPhoto } from './photo.js?v=05abdf7a';
-import { createWeather } from './weather.js?v=05abdf7a';
-import { createLife } from './life.js?v=05abdf7a';
-import { loadModel } from './carmodel.js?v=05abdf7a';
-import { clamp, wrapAngle } from './noise.js?v=05abdf7a';
-import { MEDALS } from './ghost.js?v=05abdf7a';
-import { captions } from './radio.js?v=05abdf7a';
-import { createFullscreen } from './fullscreen.js?v=05abdf7a';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=97aeb338';
+import { createPost } from './post.js?v=97aeb338';
+import { createEnv } from './env.js?v=97aeb338';
+import { CARS, buildCar, paintsOf } from './cars.js?v=97aeb338';
+import { Vehicle } from './physics.js?v=97aeb338';
+import { createInput } from './input.js?v=97aeb338';
+import { createAudio } from './audio.js?v=97aeb338';
+import { createTraffic } from './traffic.js?v=97aeb338';
+import { createEvents, routeAt } from './events.js?v=97aeb338';
+import { createSkills } from './skills.js?v=97aeb338';
+import { createHUD, fmtTime } from './hud.js?v=97aeb338';
+import { createCamera, VIEWS } from './camera.js?v=97aeb338';
+import { MATCH } from './engine.js?v=97aeb338';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=97aeb338';
+import { createPlay } from './play.js?v=97aeb338';
+import { createPhoto } from './photo.js?v=97aeb338';
+import { createWeather } from './weather.js?v=97aeb338';
+import { createLife } from './life.js?v=97aeb338';
+import { loadModel } from './carmodel.js?v=97aeb338';
+import { clamp, wrapAngle } from './noise.js?v=97aeb338';
+import { createDamage, pumpCrush } from './damage.js?v=97aeb338';
+import { MEDALS } from './ghost.js?v=97aeb338';
+import { captions } from './radio.js?v=97aeb338';
+import { createFullscreen } from './fullscreen.js?v=97aeb338';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -99,7 +100,7 @@ async function boot() {
   const soundOf = (key) => (soundsOf(key).includes(save.snd[key]) ? save.snd[key] : stockSound(key));
   const paintOf = (key) => (save.paint[key] ?? CARS[key].color);
   let spec = CARS[save.car];
-  let mesh = buildCar(spec, paintOf(spec.key), { quality });
+  let mesh = buildCar(spec, paintOf(spec.key), { quality, wreck: true });
   scene.add(mesh);
   const player = new Vehicle(spec, world);
   G.player = player;
@@ -133,7 +134,7 @@ async function boot() {
     const x = player.x, z = player.z, h = player.heading;
     scene.remove(mesh);
     spec = CARS[key]; save.car = key; persist();
-    mesh = buildCar(spec, paintOf(key), { quality }); mesh.userData.L = spec.L; attachLights(mesh); scene.add(mesh);
+    damage.repair(); mesh = buildCar(spec, paintOf(key), { quality, wreck: true }); mesh.userData.L = spec.L; attachLights(mesh); scene.add(mesh);
     player.spec = spec;
     player.topMul = player.gripMul = player.accMul = 1;
     player.place(x, z, h, 0);
@@ -165,6 +166,11 @@ async function boot() {
   const softSprite = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'vec4 sfp = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + scale.y * 0.42, -0.3), 1.0); gl_Position.z = sfp.z / sfp.w * gl_Position.w;\n#include <logdepthbuf_vertex>'); };
   const smoke = [];
   for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); s.material.onBeforeCompile = softSprite; s.visible = false; scene.add(s); smoke.push({ s, life: 0, max: 1, vx: 0, vy: 0, vz: 0 }); }
+  // 车损
+  const fixBtn = $('btn-fix'), damage = (G.damage = createDamage({ scene, world, player, getMesh: () => mesh, puff, sfx: (n) => audio.sfx(n), color: () => paintOf(spec.key), onChange: (s) => { const hp = Math.round(s.hp); fixBtn.classList.toggle('show', hp < 100); fixBtn.classList.toggle('bad', hp < 35); $('fix-hp').textContent = hp + '%'; } }));
+  damage.on = save.dmg !== false;
+  function fixCar() { if (damage.repair()) { audio.sfx('cp'); hud.toast('车修好了', 'good'); } }
+  fixBtn.addEventListener('click', fixCar);
   let smokeI = 0;
   function puff(x, y, z, color, size, life, op = 0.4) {
     const p = smoke[smokeI++ % smoke.length];
@@ -225,7 +231,8 @@ async function boot() {
       hud.toast(`技巧入账 <b>+${fmt(c)}</b> 金币（${fmt(pts)} 分）`, 'good'); audio.sfx('bank');
     },
     onNearMiss() { skills.add('险过', 350); events.near(); },
-    onCarHit(impact, kind, flip) {
+    onCarHit(impact, kind, flip, ct) {
+      if (ct) damage.hit(impact, ct, ct.oa);
       events.hit(impact, true);
       if (flip) { skills.add('撞翻', 300); slowmo = 0.35; audio.sfx('crash', 1); bump(0.8); } else if (impact > 6) { skills.crash(); audio.sfx('crash', Math.min(1, impact / 22)); bump(Math.min(1, impact / 25)); }
       if (kind === 'traffic' && impact > 4) G.crime(flip ? 'flip' : 'hit');
@@ -248,7 +255,7 @@ async function boot() {
       if (A?.mission) { events.finishMission({ win: false, stars: 0, lines: ['被警察逮捕了，货也没了。'] }); return; }
       const fine = Math.min(save.credits, Math.max(500, Math.round(save.credits * 0.08 / 100) * 100)); save.credits -= fine; persist();
       showResult('你被捕了 · 游戏结束', `<div class="res-why"><b>为什么被通缉</b><ol>${charges.map((c) => `<li>${c}</li>`).join('')}</ol></div>
-        <p>逃了 ${Math.round(sum.time || 0)} 秒，撞毁警车 ${sum.wrecks || 0} 辆，穿过路障 ${sum.blocks || 0} 处。${fine ? `罚款 ${fmt(fine)} 金币。` : ''}</p><p class="res-tip">想甩掉警察：跑出他们的视线，躲开地图上的红圈，等搜索条走完。</p>`, '重新开始', () => { closeModals(); spawnAtHub(); traffic.clearAll(player.x, player.z); cam.snap(); hud.big('重新上路'); }, '去车库换车', () => { spawnAtHub(); traffic.clearAll(player.x, player.z); cam.snap(); openModal('garage'); });
+        <p>逃了 ${Math.round(sum.time || 0)} 秒，撞毁警车 ${sum.wrecks || 0} 辆，穿过路障 ${sum.blocks || 0} 处。${fine ? `罚款 ${fmt(fine)} 金币。` : ''}</p><p class="res-tip">想甩掉警察：跑出他们的视线，躲开地图上的红圈，等搜索条走完。</p>`, '重新开始', () => { closeModals(); damage.repair(); spawnAtHub(); traffic.clearAll(player.x, player.z); cam.snap(); hud.big('重新上路'); }, '去车库换车', () => { spawnAtHub(); traffic.clearAll(player.x, player.z); cam.snap(); openModal('garage'); });
     },
     onRam(v, ct, T) { audio.sfx('crash', Math.min(1, v / 14)); bump(Math.min(0.8, v / 18)); sparks((player.x + T.x) / 2, player.y + 0.6, (player.z + T.z) / 2, 22, player.vx, player.vz); },
     boom() { audio.sfx('crash', 1.4); audio.sfx('burst'); bump(1.4); sparks(player.x, player.y + 0.8, player.z, 60, 0, 0); },
@@ -311,9 +318,10 @@ async function boot() {
     hud.toast(`${name} <b>${fmt(val)} ${unit}</b> ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${extra}`, cls);
   }
   player.onEvent = (type, d) => {
-    if (type === 'crash') { play.crashHint(d.impact); events.hit(d.impact); if (d.impact > 7) { skills.crash(); audio.sfx('crash', Math.min(1, d.impact / 22)); bump(Math.min(1, d.impact / 25)); } }
+    if (type === 'crash') { damage.hit(d.impact, d, d.off); play.crashHint(d.impact); events.hit(d.impact); if (d.impact > 7) { skills.crash(); audio.sfx('crash', Math.min(1, d.impact / 22)); bump(Math.min(1, d.impact / 25)); } }
     else if (type === 'fell') {
       if (d.kind === 'post') { audio.sfx('tick'); return; }
+      { const s = Math.sin(player.heading), c = Math.cos(player.heading), k = player.forwardSpeed < 0 ? 1 : -1; damage.hit(3.5 + d.v * 0.22, { nx: s * k, nz: c * k, lx: (d.x - player.x) * c - (d.z - player.z) * s }, d.off, true); }
       const tree = d.kind === 'tree'; events.hit(4); G.crime(tree ? 'tree' : 'lamp'); audio.sfx('crash', Math.min(0.8, d.v / 40)); audio.sfx('smash'); bump(Math.min(0.5, d.v / 60)); skills.add(tree ? '撞飞大树' : '撞飞路灯', 160);
       for (let k = 0; k < 6; k++) puff(d.x + (Math.random() - 0.5) * 2, d.y + 0.5 + Math.random() * 2, d.z + (Math.random() - 0.5) * 2, tree ? 0x6f8a4a : 0x9a9a9a, 1.6, 0.9); if (!tree) sparks(d.x, d.y + 1, d.z, 24, player.vx, player.vz);
     }
@@ -332,10 +340,10 @@ async function boot() {
   const modals = ['pause', 'events', 'garage', 'mapm', 'result', 'help', 'fshelp'];
   function openModal(id) {
     modals.forEach((m) => $(m).classList.toggle('show', m === id));
-    if (id === 'garage') garage.show(spec.key); else garage.close();
+    if (id === 'garage') { damage.repair(); garage.show(spec.key); } else garage.close();
     if (id === 'events') renderEvents();
     if (id === 'mapm') renderMap();
-    if (id === 'pause') { $('btn-quit-event').style.display = $('btn-restart').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-cop').textContent = `警用播报：${audio.copOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; $('btn-wx').textContent = `天气：${WX[save.weather]}`; renderPaint(); }
+    if (id === 'pause') { $('btn-quit-event').style.display = $('btn-restart').style.display = events.active ? '' : 'none'; $('btn-music').textContent = `电台：${audio.musicOn ? '开' : '关'}`; $('btn-cop').textContent = `警用播报：${audio.copOn ? '开' : '关'}`; $('btn-feel').textContent = `手感：${FEEL[save.feel]}`; $('btn-dmg').textContent = `车损：${damage.on ? '开' : '关'}`; $('btn-time').textContent = `时段：${TIMES[save.time][0]}`; $('btn-wx').textContent = `天气：${WX[save.weather]}`; renderPaint(); }
     // 大地图边开边看，不暂停；其余面板打开时暂停
     if (id === 'mapm') { if (G.state === 'pause') G.state = 'play'; } else if (G.state === 'play') G.state = 'pause';
   }
@@ -371,6 +379,7 @@ async function boot() {
     else if (act === 'time') { nextTime(); a.textContent = `时段：${TIMES[save.time][0]}`; G.night = env.update(0, tmpV.set(player.x, player.y, player.z)); applyNight(env.night); draw(); }
     else if (act === 'weather') { nextWeather(); a.textContent = `天气：${WX[save.weather]}`; }
     else if (act === 'cop') { audio.copOn = save.cop = !audio.copOn; persist(); a.textContent = `警用播报：${audio.copOn ? '开' : '关'}`; }
+    else if (act === 'dmg') { save.dmg = damage.on = !damage.on; persist(); a.textContent = `车损：${damage.on ? '开' : '关'}`; }
     else if (act === 'photo') { closeModals(); openPhoto(); }
     else if (act === 'restart') { const A = events.active; if (A) startEvent(A.def, !!A.tt); }
     else if (act === 'quit-event') { events.end(); closeModals(); }
@@ -384,7 +393,7 @@ async function boot() {
 
   const CALM = ['tofu', 'wedding', 'photo']; // 这几个任务要开得稳，不自动切 S 挡
   function startEvent(def, tt = false) {
-    closeModals();
+    closeModals(); damage.repair();
     skills.crash();
     if (!CALM.includes(def.id) && player.box === 'D') { player.box = 'S'; $('btn-box').textContent = 'S 挡'; G.boxBack = true; }
     events.start(def, player, tt);
@@ -636,7 +645,7 @@ async function boot() {
     requestAnimationFrame(frame);
     const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
     fpsT += rawDt; fpsN++; if (fpsT > 1) { G.fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; slow = G.state === 'play' && !document.hidden && G.fps < 40 ? slow + 1 : 0; if (slow >= 4 && renderer.getPixelRatio() > 0.8 && !params.has('fixres')) { slow = 0; renderer.setPixelRatio(Math.max(0.8, renderer.getPixelRatio() * 0.8)); renderer.setSize(innerWidth, innerHeight, false); } }
-    input.update(rawDt);
+    input.update(rawDt); pumpCrush();
     if (garage.open) {
       if (input.wasPressed('Escape')) { if (G.fromTitle) { garage.close(); $('garage').classList.remove('show'); $('t-car').textContent = spec.name; $('t-credits').textContent = fmt(save.credits); } else closeModals(); }
       if (input.wasPressed('ArrowUp') || input.wasPressed('ArrowLeft')) garage.next(-1);
@@ -666,6 +675,7 @@ async function boot() {
       if (input.wasPressed('KeyM')) toggleMap();
       if (input.wasPressed('KeyC')) pickView();
       for (let k = 0; k < VIEWS.length; k++) if (input.wasPressed('Digit' + (k + 1))) pickView(VIEWS[k][0]);
+      if (input.wasPressed('KeyK')) fixCar();
       if (input.wasPressed('KeyV')) nextPaint();
       if (input.wasPressed('KeyL')) nextSound();
       if (input.wasPressed('KeyT')) nextTime();
@@ -684,7 +694,7 @@ async function boot() {
       if ((input.held('Backspace') || rwHold) && !events.active?.tt) { if (!play.rewind(rawDt)) { if (input.wasPressed('Backspace')) hud.toast(traffic.wanted.stars ? '被通缉的时候不能倒带' : '还没有可以倒的画面', 'bad'); rwHold = false; simulate(sdt); } }
       else { if (play.rewinding) play.release(); for (let k = 0; k < timeScale; k++) simulate(sdt); }
       weatherStep(rawDt * timeScale);
-      updateSparks(sdt);
+      updateSparks(sdt); damage.update(sdt);
       G.night = env.update(rawDt * timeScale, tmpV.set(player.x, player.y, player.z));
       applyNight(env.night);
       player.applyTo(mesh);
@@ -721,7 +731,7 @@ async function boot() {
     world.windowMat.emissiveIntensity = n * 1.1;
     for (const m of world.lampMats) m.color.copy(bulbOff).lerp(bulbOn, n);
     world.poolMat.opacity = n * 0.6; if (world.poolMat2) world.poolMat2.opacity = n * 0.75;
-    head.intensity = n * 420;
+    head.intensity = n * 420 * damage.beam; head.position.x = damage.side;
     mesh.userData.headMat.emissiveIntensity = 0.5 + n * 3;
     renderer.toneMappingExposure = 1.0 + n * 0.25;
   }

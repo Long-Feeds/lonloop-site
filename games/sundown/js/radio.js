@@ -1,5 +1,5 @@
 // 落日狂飙 — 警用频道：把一条消息拼成几段英语播报，再像对讲机那样放出来
-import { LINES, PLACES } from './radiodata.js?v=05abdf7a';
+import { LINES, PLACES } from './radiodata.js?v=97aeb338';
 
 // 同一个意思有几种说法（hit1 hit2 hit3…），随机挑，不和上次重样
 const alt = {}, lastPick = {};

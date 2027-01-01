@@ -1,8 +1,8 @@
 // 落日狂飙 — 自由玩法：倒带、等级、奖励牌、发现道路、路上随手约车
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS } from './cars.js?v=05abdf7a';
-import { HALF, M } from './world.js?v=05abdf7a';
-import { rng, clamp, wrapAngle } from './noise.js?v=05abdf7a';
+import { CARS } from './cars.js?v=97aeb338';
+import { HALF, M } from './world.js?v=97aeb338';
+import { rng, clamp, wrapAngle } from './noise.js?v=97aeb338';
 
 const TITLES = [[1, '新手上路'], [4, '通勤老手'], [8, '山路常客'], [13, '老司机'], [19, '赛道熟客'], [26, '传奇车手'], [35, '车神']];
 const need = (lv) => Math.round(900 * Math.pow(lv, 1.18) / 50) * 50; // 从 lv 升到下一级要的经验
@@ -60,7 +60,7 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
   // ---------- 倒带 ----------
   const KEYS = Object.keys(player).filter((k) => ['number', 'boolean'].includes(typeof player[k]) && !['topMul', 'accMul', 'gripMul', 'radius', 'sim', 'frozen'].includes(k)), buf = []; let recT = 0, cur = null, hinted = 0;
   const nums = (o) => { const r = {}; for (const k in o) if (typeof o[k] === 'number' || typeof o[k] === 'boolean') r[k] = o[k]; return r; };
-  function snap() { const A = events.active, s = { p: {}, sus: { ...player.sus }, A, k: A ? A.k : 0 }; for (const k of KEYS) s.p[k] = player[k]; if (A) { s.a = nums(A); s.r = (A.racers || []).map(nums); } return s; }
+  function snap() { const A = events.active, s = { p: {}, sus: { ...player.sus }, wk: G.damage?.state, A, k: A ? A.k : 0 }; for (const k of KEYS) s.p[k] = player[k]; if (A) { s.a = nums(A); s.r = (A.racers || []).map(nums); } return s; }
   function record(dt) {
     if ((recT += dt) < 0.08) return; recT = 0; const A = events.active; if (buf.length) { const l = buf[buf.length - 1]; if (l.A !== A || (A && l.k !== A.k) || Math.hypot(l.p.x - player.x, l.p.z - player.z) > 25) buf.length = 0; }
     if (player.frozen || (A && (A.countdown > 0 || A.finished))) return; buf.push(snap()); if (buf.length > 150) buf.shift();
@@ -72,7 +72,7 @@ export function createPlay({ G, scene, world, player, traffic, events, hud, audi
   }
   function rewind(dt) {
     if (!cur) { if (!canRewind()) return false; cur = { i: buf.length - 1 }; skills.points = skills.count = 0; skills.active = false; skills.drift = 0; document.body.classList.add('rewind'); audio.sfx('rewind'); }
-    cur.i = Math.max(0, cur.i - dt / 0.08 * 1.9); const i = Math.floor(cur.i); applyMix(buf[i], buf[Math.min(buf.length - 1, i + 1)], cur.i - i); return true;
+    cur.i = Math.max(0, cur.i - dt / 0.08 * 1.9); const i = Math.floor(cur.i); G.damage?.restore(buf[i].wk); applyMix(buf[i], buf[Math.min(buf.length - 1, i + 1)], cur.i - i); return true;
   }
   function release() {
     if (!cur) return; const s = buf[Math.floor(cur.i)]; buf.length = Math.floor(cur.i) + 1; cur = null; document.body.classList.remove('rewind'); Object.assign(player, s.p); Object.assign(player.sus, s.sus);

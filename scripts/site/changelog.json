@@ -1,4 +1,7 @@
 [
+  {"date": "2027-01-01", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：撞车会留下痕迹了", "撞哪儿凹哪儿：车身会凹陷、掉漆，玻璃裂成蛛网，车灯会碎，撞得太狠发动机舱会冒烟。15 台车都有，被你撞到的车和警车也会凹。按 K 或点「修车」马上修好，倒带会退回撞之前的样子，不喜欢可以在暂停菜单关掉。"],
+   "en": ["Sundown Rush: crashes now leave a mark", "Your car dents where it was hit. Paint scrapes off, glass cracks, lights break, and a badly wrecked engine bay starts to smoke. It works on all 15 cars, and traffic and police cars you hit get dented too. Press K or tap the repair button to fix your car instantly, rewind to undo the damage, or turn it off in the pause menu."]},
   {"date": "2027-01-01", "kind": "update", "url": "/cny/",
    "zh": ["春节倒计时换了新画面", "背景换成除夕的夜空：水边亮着灯的飞檐城楼，天上有孔明灯，枝头有梅花，烟花会映在水里。零点时金粉在空中拼出「新年快乐」和「羊年大吉」。等不及的话，点右下角的「彩排零点」先看一遍。"],
    "en": ["A new scene for the Lunar New Year countdown", "The page now shows New Year's Eve by the water: lit rooftops and a pagoda, drifting sky lanterns, plum blossom, and fireworks reflected in the lake. At midnight gold dust spells out New Year wishes in the sky. Tap 彩排零点 in the corner for a rehearsal."]},

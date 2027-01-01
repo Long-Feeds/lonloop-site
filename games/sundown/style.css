@@ -323,3 +323,9 @@ body.touch #radio:has(#radio-en:not(:empty)) b{display:none}body.touch #radio p{
 .ev-card .best.tt{color:#8fd8ff}
 .tt-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.tt-goals span{padding:8px 6px;border-radius:10px;background:rgba(255,255,255,.06);text-align:center;opacity:.6;white-space:nowrap}.tt-goals .on{opacity:1;background:rgba(255,180,90,.18)}.tt-goals b{margin-left:4px;font-variant-numeric:tabular-nums}
 @media (max-height:520px){#pause .panel{padding-top:10px}#result .panel{padding-top:12px;padding-bottom:12px}#result p{margin:4px 0}}
+
+/* ---- 车损 ---- */
+#btn-fix{position:absolute;right:calc(20px + var(--sr));bottom:calc(218px + var(--sb));display:none;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(20,12,34,.66);border:1px solid rgba(255,255,255,.2);color:#fff;font:600 13px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+#btn-fix.show{display:flex}#btn-fix b{color:#ffd23a;font-variant-numeric:tabular-nums}#btn-fix.bad b{color:#ff6a6a}#btn-fix span{padding-left:7px;border-left:1px solid rgba(255,255,255,.22)}#btn-fix kbd{margin-left:3px}
+body.touch #btn-fix{right:auto;left:calc(14px + var(--sl));bottom:calc(92px + var(--sb));padding:6px 10px;font-size:12px}body.touch #btn-fix kbd{display:none}
+@media (orientation:portrait){body.touch #btn-fix{left:calc(12px + var(--sl));bottom:auto;top:calc(338px + var(--st))}}

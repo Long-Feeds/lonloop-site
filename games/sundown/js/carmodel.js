@@ -1,6 +1,7 @@
 // 落日狂飙 — 真实造型车模：加载 scripts/sundown 生成的二进制网格并组装（半车网格镜像成整车）
 import * as THREE from '../vendor/three.module.min.js';
-import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=05abdf7a';
+import { wreckMats } from './damage.js?v=97aeb338';
+import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=97aeb338';
 
 const cache = new Map();
 export const cabin = {}; // 坐进车里时要调亮的几种内饰材质
@@ -116,7 +117,7 @@ function plateMat(text) {
 }
 
 // 先返回空骨架，网格到货后自动装上；接口（wheels / body / tailMat / headMat / paint）从一开始就可用
-export function buildModelCar(spec, { color, lod = 0, quality = 'high', blob = true, plate } = {}) {
+export function buildModelCar(spec, { color, lod = 0, quality = 'high', blob = true, plate, wreck = false } = {}) {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const wheels = [0, 1, 2, 3].map(() => { const steer = new THREE.Group(), spin = new THREE.Group(); steer.add(spin); root.add(steer); return { steer, spin }; });
   const hi = quality !== 'low';
@@ -126,6 +127,7 @@ export function buildModelCar(spec, { color, lod = 0, quality = 'high', blob = t
     paint: hi ? PH({ clearcoat: 1, clearcoatRoughness: 0.03 }) : S({}),
     sirenA: new THREE.MeshBasicMaterial({ color: 0x2a0204 }), sirenB: new THREE.MeshBasicMaterial({ color: 0x03082a }),
   };
+  if (wreck) { own.glass = mats(quality).glass.clone(); root.userData.wreckU = wreckMats(own); } // 玩家自己的车：掉漆、裂纹、碎灯画在材质上
   Object.assign(root.userData, { wheels, body, tailMat: own.tail, headMat: own.drl, paint: own.paint, siren: spec.police ? { red: own.sirenA, blue: own.sirenB } : undefined, detailed: true });
   const fill = (m) => { install(root, m, own, { color, quality, blob, plate: plate ?? spec.plate }); root.userData.ready = true; };
   const have = modelReady(spec.model, lod);

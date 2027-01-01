@@ -1,11 +1,12 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=05abdf7a';
-import { carContact } from './traffic.js?v=05abdf7a';
-import { createMissions } from './missions.js?v=05abdf7a';
-import { createGhosts } from './ghost.js?v=05abdf7a';
-import { splinePoints, DESERT, TOWN, M } from './world.js?v=05abdf7a';
-import { clamp, wrapAngle } from './noise.js?v=05abdf7a';
+import { CARS, buildCar } from './cars.js?v=97aeb338';
+import { dentOther } from './damage.js?v=97aeb338';
+import { carContact } from './traffic.js?v=97aeb338';
+import { createMissions } from './missions.js?v=97aeb338';
+import { createGhosts } from './ghost.js?v=97aeb338';
+import { splinePoints, DESERT, TOWN, M } from './world.js?v=97aeb338';
+import { clamp, wrapAngle } from './noise.js?v=97aeb338';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];
@@ -415,7 +416,7 @@ export function createEvents(scene, world, game, rec) {
         if (Math.hypot(player.x - r.x, player.z - r.z) < 6 && carContact(player, r.x, r.z, r.h, ct)) {
           player.x += ct.nx * ct.pen; player.z += ct.nz * ct.pen;
           const rvx = player.vx - Math.sin(r.h) * r.v, rvz = player.vz - Math.cos(r.h) * r.v, vn = rvx * ct.nx + rvz * ct.nz;
-          if (vn < 0) { player.vx -= 1.2 * vn * ct.nx * 0.6; player.vz -= 1.2 * vn * ct.nz * 0.6; r.v *= 0.9; r.slow = 0.6; if (-vn > 5) game.onCarHit(-vn, 'racer'); }
+          if (vn < 0) { player.vx -= 1.2 * vn * ct.nx * 0.6; player.vz -= 1.2 * vn * ct.nz * 0.6; r.v *= 0.9; r.slow = 0.6; if (-vn > 5) { if (r.mesh) dentOther(r.mesh, r.h, -ct.nx, -ct.nz, ct.ob, -vn); game.onCarHit(-vn, 'racer', false, ct); } }
         }
       }
       // standings

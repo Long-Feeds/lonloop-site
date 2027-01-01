@@ -1,8 +1,9 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=05abdf7a';
-import { createPolice } from './police.js?v=05abdf7a';
-import { clamp } from './noise.js?v=05abdf7a';
+import { buildFarCar, CARS } from './cars.js?v=97aeb338';
+import { createPolice } from './police.js?v=97aeb338';
+import { dentOther, healOther } from './damage.js?v=97aeb338';
+import { clamp } from './noise.js?v=97aeb338';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -25,10 +26,11 @@ export function carContact(a, bx, bz, bh, out) {
   for (const oa of [la, -la]) for (const ob of [lb, -lb]) {
     const ax = a.x + fa[0] * oa, az = a.z + fa[1] * oa, cx = bx + fb[0] * ob, cz = bz + fb[1] * ob;
     const dx = ax - cx, dz = az - cz, d = Math.hypot(dx, dz);
-    if (d < 2.3 && (!best || d < best.d)) best = { d, nx: dx / (d || 1), nz: dz / (d || 1) };
+    if (d < 2.3 && (!best || d < best.d)) best = { d, nx: dx / (d || 1), nz: dz / (d || 1), oa, ob };
   }
   if (!best) return null;
-  out.nx = best.nx; out.nz = best.nz; out.pen = 2.3 - best.d;
+  out.nx = best.nx; out.nz = best.nz; out.oa = best.oa; out.ob = best.ob; // oa / ob：撞在两台车中心前后多少米
+  out.pen = 2.3 - best.d;
   return out;
 }
 
@@ -91,7 +93,7 @@ export function createTraffic(scene, world, game, quality) {
       c.lane = city ? laneOf(road) * c.dir : (road.kind === 'expwy' ? (R() < 0.6 ? 8.6 : 5.2) : road.width >= 16 ? 4 : road.width < 8 ? 1.7 : 3.2) * c.dir;
       c.base = road.def.base ? road.def.base * (0.85 + R() * 0.3) : road.kind === 'town' ? 11 + R() * 4 : road.kind === 'pass' ? 13 + R() * 4 : 18 + R() * 7;
       c.speed = c.base; c.state = 'drive'; c.lastJ = null; if (city) { roadPoint(road, u, c.lane, tmp); c.x = tmp.x; c.z = tmp.z; c.h = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir); } c.minD = 99; c.hit = false;
-      c.mesh.visible = true; c.landed = false; if (c.L) c.mesh.rotation.set(0, 0, 0);
+      c.mesh.visible = true; healOther(c.mesh); c.landed = false; if (c.L) c.mesh.rotation.set(0, 0, 0);
       return true;
     }
     return false;
@@ -186,7 +188,7 @@ export function createTraffic(scene, world, game, quality) {
             const flip = !was && hard > (side > 0.55 ? 8.5 : 13); if (flip || (was && c.rest && hard > 9)) startFlip(c, -ct.nx, -ct.nz, hard); else if (!was && c.state !== 'knocked') { c.state = 'knocked'; c.t = 0; }
             c.x -= ct.nx * ct.pen * 0.3; c.z -= ct.nz * ct.pen * 0.3;
             c.hit = true;
-            if (-vn > 3 && !(was && !flip)) game.onCarHit(-vn, 'traffic', flip);
+            if (-vn > 3 && !(was && !flip)) { dentOther(c.mesh, c.h, -ct.nx, -ct.nz, ct.ob, -vn); game.onCarHit(-vn, 'traffic', flip, ct); }
           }
         }
         // near-miss tracking

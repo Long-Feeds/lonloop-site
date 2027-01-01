@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://lonloop.com/games/sundown/cover.jpg" />
 <meta property="og:locale" content="zh_CN" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="./style.css?v=33366e76" />
+<link rel="stylesheet" href="./style.css?v=fccfc1b6" />
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -66,6 +66,7 @@
   <div id="wanted"><div id="stars"></div><div class="bar"><i id="evade"></i></div><div id="wanted-why"></div><div id="wanted-tip"></div></div>
   <div id="crime"><div class="cr-top"><b>罪证</b><span id="crime-n">0%</span></div><div class="bar"><i id="crime-bar"></i></div><div id="crime-last"></div></div>
   <div id="cruise"></div>
+  <button id="btn-fix" type="button" aria-label="修车">车况 <b id="fix-hp">100%</b><span>修车 <kbd>K</kbd></span></button>
   <div id="race">
     <div id="race-name"></div>
     <div class="race-row"><div id="race-pos"></div><div id="race-sub"></div></div>
@@ -128,6 +129,7 @@
       <button class="btn ghost" data-act="feel" type="button" id="btn-feel">手感：真实</button>
       <button class="btn ghost" data-act="time" type="button" id="btn-time">时段：白天</button>
       <button class="btn ghost" data-act="weather" type="button" id="btn-wx">天气：多变</button>
+      <button class="btn ghost" data-act="dmg" type="button" id="btn-dmg">车损：开</button>
       <button class="btn ghost" data-act="photo" type="button">拍照模式</button>
       <button class="btn ghost fs-btn" type="button"><span class="fs-t">全屏</span></button>
       <button class="btn ghost" data-act="music" type="button" id="btn-music">电台：开</button>
@@ -188,6 +190,7 @@
     <p><b>影子计时</b>：四条赛道都能单独刷时间，路上没有车流和对手。蓝色半透明的车是你最好的那一趟，金、银、铜色的是奖牌配速，屏幕上方一直显示你比影子快还是慢。每台车的成绩和奖牌门槛分开算，五菱宏光也能拿金牌。开坏了按<b>退格键</b>或右上角「重来」，马上从起点再跑。光柱里按 <b>J</b>，或在「任务与赛事」里点<b>影子计时</b>。</p>
     <p><b>技巧连击</b>：漂移、和车流擦身而过（险过）、飞坡、高速狂飙、撞飞路边护栏、逆行，都会累积技巧分，连续做技巧倍率会涨。停手 3.5 秒自动入账换成金币；中途撞车，这一串就没了。</p>
     <p><b>倒带</b>：开坏了就按住<b>退格键</b>或右上角「倒带」，最多退回十来秒，比赛和任务的进度一起退；被通缉时不能用。</p>
+    <p><b>车损</b>：撞哪儿凹哪儿，会掉漆、裂玻璃、碎车灯，撞得太狠发动机舱会冒烟；大灯碎了晚上看不远，别的性能不受影响。按 <b>K</b> 或点「修车」马上修好，进车库、开始任务和比赛也会自动修好，倒带会退回撞之前的样子。不喜欢就在暂停菜单关掉。</p>
     <p><b>路上约车</b>：和前面的车靠近、同方向时按 <b>H</b>，就能当场约一把，往前跑一公里多。</p>
     <p><b>等级</b>：技巧、任务、比赛都涨经验。每张地图藏着 25 块粉色<b>奖励牌</b>，开过去撞碎；每条路第一次开上去也算发现。小地图上靠近时会显示粉色方块。</p>
     <p><b>拍照</b>：按 <b>F</b> 定住画面，自由摆镜头，调焦段、时段和滤镜，存成图片。<b>天气</b>：按 Y 切换晴、雨或自己变，下雨路滑，刹车距离会变长。</p>
@@ -220,6 +223,6 @@ addEventListener('error', function (e) {
   Promise.all(u.map(function (x) { return fetch(x, { cache: 'reload' }).catch(function () {}); })).then(function () { location.reload(); });
 });
 </script>
-<script type="module" src="./js/main.js?v=05abdf7a"></script>
+<script type="module" src="./js/main.js?v=97aeb338"></script>
 </body>
 </html>

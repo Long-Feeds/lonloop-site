@@ -1,6 +1,6 @@
 // 落日狂飙 — 车辆物理。两套手感：真实（轮胎侧偏 + 摩擦圆 + 载荷转移 + 按实车功率）与爽快（街机）；警车与对手用街机那套
-import { VGEARS } from './engine.js?v=05abdf7a';
-import { clamp, lerp } from './noise.js?v=05abdf7a';
+import { VGEARS } from './engine.js?v=97aeb338';
+import { clamp, lerp } from './noise.js?v=97aeb338';
 
 export const G = 24;
 const H = 1 / 120;
@@ -169,7 +169,7 @@ export class Vehicle {
       for (const c of contacts) {
         if (c.o.kind === 'rock' && this.y > W.terrainH(c.o.x, c.o.z) + c.o.r * 0.6) continue;
         // 树、路灯、路边桩：够快就撞飞，车只是掉点速度
-        const F = c.o.f; if (F && this.speed > F.min) { const v = this.speed; W.fell(F, this.vx, this.vz); const k = Math.max(0.7, 1 - F.loss / Math.sqrt(s.mass || 1)); this.vx *= k; this.vz *= k; this.yawRate += (Math.random() - 0.5) * F.loss * 2; if (this.onEvent) this.onEvent('fell', { kind: F.kind, v, x: F.x, y: F.y, z: F.z }); continue; }
+        const F = c.o.f; if (F && this.speed > F.min) { const v = this.speed; W.fell(F, this.vx, this.vz); const k = Math.max(0.7, 1 - F.loss / Math.sqrt(s.mass || 1)); this.vx *= k; this.vz *= k; this.yawRate += (Math.random() - 0.5) * F.loss * 2; if (this.onEvent) this.onEvent('fell', { kind: F.kind, v, nx: c.nx, nz: c.nz, off, x: F.x, y: F.y, z: F.z }); continue; }
         this.x += c.nx * c.pen; this.z += c.nz * c.pen;
         const vn = this.vx * c.nx + this.vz * c.nz;
         if (vn < 0) {
@@ -180,7 +180,7 @@ export class Vehicle {
           this.vx -= tx * vt * 0.25; this.vz -= tz * vt * 0.25;
           this.yawRate += (off > 0 ? 1 : -1) * vt * 0.01;
           const impact = -vn;
-          if (impact > 3 && this.onEvent) this.onEvent('crash', { impact, kind: c.o.kind });
+          if (impact > 3 && this.onEvent) this.onEvent('crash', { impact, kind: c.o.kind, nx: c.nx, nz: c.nz, off });
         }
       }
     }

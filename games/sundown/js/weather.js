@@ -1,6 +1,6 @@
 // 落日狂飙 — 天气：晴 / 雨。雨丝绕着镜头走，路面变湿反光，天色压低，偶尔打雷
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp } from './noise.js?v=05abdf7a';
+import { clamp } from './noise.js?v=97aeb338';
 
 export function createWeather({ scene, world, env, quality, audio }) {
   const N = quality === 'low' ? 700 : 2200, BX = 34, BY = 18, P = new Float32Array(N * 6), T = new Float32Array(N * 2);

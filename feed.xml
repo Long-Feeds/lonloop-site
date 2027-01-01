@@ -5,8 +5,16 @@
     <link>https://lonloop.com/</link>
     <description>lonloop.com 的更新：文章与笔记、雷达收藏、新板块。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 +0800</lastBuildDate>
     <atom:link href="https://lonloop.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>羊年春节倒计时</title>
+      <link>https://lonloop.com/cny/</link>
+      <guid isPermaLink="true">https://lonloop.com/cny/</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 +0800</pubDate>
+      <category>本站</category>
+      <description>&lt;p&gt;离 2 月 6 日大年初一还有几天，今天是腊月廿几，下一个日子是腊八、小年还是除夕，都写在一页上。零点放烟花、下红包，正月里每天换成初几给你拜年，点一下屏幕收一句吉祥话。手机横过来可以投屏。&lt;/p&gt;</description>
+    </item>
     <item>
       <title>2027 倒计时</title>
       <link>https://lonloop.com/2027/</link>

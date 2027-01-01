@@ -1,5 +1,6 @@
 {
   "/": {"title": "主页", "en": "Home", "en_desc": "Selected projects, writing and recent work: AI agents, LLM applications and backend systems."},
+  "/cny/": {"title": "羊年春节倒计时", "en": "Lunar New Year countdown", "en_desc": "Countdown to the Year of the Goat on 6 February 2027, with lanterns, fireworks and red envelopes. Tap the screen for a New Year wish."},
   "/2027/": {"title": "2027 进度", "en": "2027 progress", "en_desc": "How much of 2027 has passed and how much is left, updated live. Tap the screen for fireworks."},
   "/collection/": {"en": "Collection", "en_desc": "Chinese digests and archived copies of articles worth reading, credited to their authors, plus original reading notes."},
   "/collection/scaling-book-notes/": {"en": "Reading notes: How to Scale Your Model", "en_desc": "Original notes in Chinese, not a translation: roofline, collective communication, Transformer budgets, sharding, and why inference is a different world. Seven hand-drawn diagrams."},

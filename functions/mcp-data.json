@@ -1,5 +1,5 @@
 {
- "revision": "4aea5e398b18",
+ "revision": "5418e17c70d7",
  "profile": {
   "name": "lonX",
   "role": "AI Application & Backend Engineer",
@@ -694,9 +694,9 @@
   },
   {
    "id": "2027",
-   "title": "2027 倒计时",
+   "title": "2027 进度",
    "url": "https://lonloop.com/2027/",
-   "description": "2027 年新年倒计时：零点放烟花，之后显示 2027 年的进度和剩余时间。",
+   "description": "2027 年已经过去百分之几、还剩多少时间，实时更新；点一下屏幕可以放烟花。",
    "pages": []
   },
   {

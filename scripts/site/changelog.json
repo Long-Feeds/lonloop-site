@@ -1,4 +1,7 @@
 [
+  {"date": "2027-01-01", "kind": "update", "url": "/cny/",
+   "zh": ["春节倒计时换了新画面", "背景换成除夕的夜空：水边亮着灯的飞檐城楼，天上有孔明灯，枝头有梅花，烟花会映在水里。零点时金粉在空中拼出「新年快乐」和「羊年大吉」。等不及的话，点右下角的「彩排零点」先看一遍。"],
+   "en": ["A new scene for the Lunar New Year countdown", "The page now shows New Year's Eve by the water: lit rooftops and a pagoda, drifting sky lanterns, plum blossom, and fireworks reflected in the lake. At midnight gold dust spells out New Year wishes in the sky. Tap 彩排零点 in the corner for a rehearsal."]},
   {"date": "2027-01-01", "kind": "new", "url": "/cny/", "feed": true,
    "zh": ["羊年春节倒计时", "离 2 月 6 日大年初一还有几天，今天是腊月廿几，下一个日子是腊八、小年还是除夕，都写在一页上。零点放烟花、下红包，正月里每天换成初几给你拜年，点一下屏幕收一句吉祥话。手机横过来可以投屏。"],
    "en": ["Lunar New Year countdown", "How many days are left until 6 February 2027, the first day of the Year of the Goat, with today's lunar date and the next festival on the way. Fireworks and red envelopes at midnight, and a New Year wish whenever you tap the screen. Turn your phone sideways to cast it."]},

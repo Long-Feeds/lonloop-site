@@ -1,5 +1,5 @@
 {
- "revision": "5418e17c70d7",
+ "revision": "1cdf5ba27b5c",
  "profile": {
   "name": "lonX",
   "role": "AI Application & Backend Engineer",
@@ -697,6 +697,13 @@
    "title": "2027 进度",
    "url": "https://lonloop.com/2027/",
    "description": "2027 年已经过去百分之几、还剩多少时间，实时更新；点一下屏幕可以放烟花。",
+   "pages": []
+  },
+  {
+   "id": "cny",
+   "title": "2027 羊年春节倒计时",
+   "url": "https://lonloop.com/cny/",
+   "description": "2027 年春节是 2 月 6 日（周六），丁未羊年。看看离过年还有几天，零点放烟花、下红包，过年期间给你拜年。",
    "pages": []
   },
   {

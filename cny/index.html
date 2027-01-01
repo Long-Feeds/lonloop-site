@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>2027 羊年春节倒计时 · lonX</title>
+<meta name="description" content="2027 年春节是 2 月 6 日（周六），丁未羊年。看看离过年还有几天，零点放烟花、下红包，过年期间给你拜年。" />
+<link rel="canonical" href="https://lonloop.com/cny/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:title" content="羊年春节倒计时" />
+<meta property="og:description" content="2027 年 2 月 6 日，丁未羊年正月初一。看看离过年还有几天。" />
+<meta property="og:url" content="https://lonloop.com/cny/" />
+<meta property="og:image" content="https://lonloop.com/cny/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#4a060c" />
+<style>
+:root{--gold:#ffcf70;--cream:#fff1d6;--soft:#f0bfa6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(95% 75% at 50% 46%,#a3141a 0,#7c0d14 48%,#47050b 100%) fixed #47050b;color:var(--cream);font-family:"Songti SC","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",STSong,SimSun,serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1}
+a.home,.fs{position:fixed;z-index:3;bottom:max(14px,env(safe-area-inset-bottom));color:var(--cream);font-family:-apple-system,"PingFang SC",sans-serif}
+.home{left:max(20px,env(safe-area-inset-left));font-weight:800;font-size:20px;text-decoration:none;padding:6px 0}
+.home b{color:var(--gold)}
+.fs{right:max(16px,env(safe-area-inset-right));font-size:15px;font-weight:600;line-height:1;background:#0003;border:0;border-radius:99px;padding:12px 18px;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+:fullscreen .fs{display:none}
+.lan{position:fixed;top:0;z-index:0;width:clamp(50px,13vmin,120px);transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+.lan svg{display:block;width:100%}
+.lan.l{left:7vw}.lan.r{right:7vw;animation-delay:-2.3s;animation-duration:5.8s}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+main{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 16px 72px;pointer-events:none}
+.ram{width:clamp(110px,34vw,200px);color:var(--gold);margin-bottom:22px}
+h1{font-size:clamp(21px,5.6vw,34px);font-weight:700;letter-spacing:.04em}
+.big{color:var(--gold);font-weight:900;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;margin:.04em 0 .06em;font-size:42vw}
+.big small{font-size:.24em;color:var(--cream);font-weight:700;margin-left:.15em}
+.d3 .big{font-size:33vw}
+.clock{display:flex;gap:6vw}
+.clock b{display:block;font-size:12vw;line-height:1.1;font-weight:900;font-variant-numeric:lining-nums tabular-nums}
+.clock span{font-size:15px;color:var(--soft)}
+.wish{display:none;font-size:clamp(28px,9vw,60px);font-weight:900;letter-spacing:.14em;margin-right:-.14em;transition:opacity .5s}
+#note{margin-top:22px;font-size:17px;line-height:1.6;color:var(--cream)}
+.days{list-style:none;padding:0;margin-top:24px;display:flex;gap:clamp(10px,3.6vw,34px);font-size:16px;line-height:1.45}
+.days li{color:var(--soft)}
+.days b{display:block;font-size:clamp(17px,4.6vw,22px);color:inherit}
+.days .past{opacity:.62}
+.days .next{color:var(--gold)}
+/* 最后一天：天数没了，时钟放大 */
+.nod .big{display:none}.nod .clock{gap:5vw;margin:3vh 0}.nod .clock b{font-size:23vw}
+/* 最后十秒：只留一个数 */
+.final .ram,.final .clock,.final .days,.final #note{display:none}
+.final .big{display:block;font-size:72vw}
+main.final{height:100vh;height:100svh;overflow:hidden}
+/* 正月里：初几 + 吉祥话 */
+.fest .clock{display:none}.fest .wish{display:block}.fest .big{font-size:38vw;letter-spacing:.02em}
+@media (orientation:landscape){
+  main{padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+  .ram{position:absolute;width:auto;height:96vh;top:2vh;left:50%;transform:translateX(-50%);opacity:.13;margin:0;z-index:-1}
+  h1{font-size:clamp(20px,6.6vh,58px)}
+  .big,.d3 .big{font-size:min(36vw,45vh)}
+  .clock{gap:4vw}.clock b{font-size:min(10vw,15vh)}.clock span{font-size:clamp(14px,3.2vh,24px)}
+  #note{margin-top:1.6vh;font-size:clamp(14px,3.4vh,24px)}
+  .days{margin-top:2.4vh;font-size:clamp(14px,2.4vh,20px)}.days b{font-size:clamp(17px,3vh,26px)}
+  .nod .clock{gap:5vw;margin:1vh 0}.nod .clock b{font-size:min(21.5vw,56vh)}
+  .nod~.lan{display:none}
+  .final h1{display:none}.final .big{font-size:min(60vw,80vh)}
+  .fest .big{font-size:min(36vw,46vh)}.wish{font-size:min(9vw,13vh)}
+}
+@media (orientation:landscape) and (min-height:521px){.big,.d3 .big{font-size:min(34vw,38vh)}.fest .big{font-size:min(34vw,40vh)}}
+@media (orientation:landscape) and (max-height:520px){.days{display:none}}
+@media (orientation:portrait) and (max-height:700px){main{padding:44px 14px 62px}.ram{width:92px;margin-bottom:12px}.big{font-size:35vw}#note{margin-top:14px;font-size:16px}.days{margin-top:16px;font-size:15px}}
+@media (orientation:portrait) and (max-height:600px){.ram{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .final .big.beat{animation:beat .9s cubic-bezier(.16,1,.3,1)}
+  .fest .big.beat{animation:pop 1.4s cubic-bezier(.16,1,.3,1)}
+}
+@keyframes beat{from{transform:scale(1.3);opacity:.2}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.say{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-50%);font-size:clamp(26px,8vmin,64px);font-weight:900;letter-spacing:.06em;white-space:nowrap;color:var(--cream);background:#c5161b;border:2px solid var(--gold);border-radius:10px;padding:.18em .5em .24em;animation:say 1.7s ease-out forwards}
+@keyframes say{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}12%,65%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-120%)}}
+@media (prefers-reduced-motion:reduce){.lan{animation:none}.say{animation-name:fade}@keyframes fade{0%,65%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main id="m">
+  <!-- 剪纸羊：挖空处用 mask 透出底色 -->
+  <svg class="ram" id="ram" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <mask id="cut"><rect width="200" height="200" fill="#fff"/>
+        <g fill="#000"><path d="M75 88q8-5 14 5q-10 4-14-5zM125 88q-8-5-14 5q10 4 14-5z"/>
+        <path d="M100 62q5 7 0 15q-5-8 0-15zM89 68q7 3 8 11q-8-3-8-11zM111 68q-7 3-8 11q8-3 8-11z"/>
+        <path d="M88 126q12 6 24 0q-3 9-12 11q-9-2-12-11z"/></g>
+        <g fill="none" stroke="#000" stroke-width="2.600" stroke-linecap="round"><path d="M100 136v9M93 104l3 12M107 104l-3 12"/></g>
+      </mask>
+      <g id="horn"><path d="M90 60C72 34 32 38 25 74C20 106 50 122 64 102C73 87 57 74 47 85" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+        <g stroke="#8f1117" stroke-width="2.600" stroke-linecap="round"><path d="M76 41l-5 12M58 38l1 13M41 45l8 10M27 61l13 5M21 81l13-1M27 99l11-6M43 110l4-12M61 106l-6-11"/></g></g>
+    </defs>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="2.500"/>
+    <circle cx="100" cy="100" r="89" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 11.184"/>
+    <use href="#horn"/><use href="#horn" transform="matrix(-1 0 0 1 200 0)"/>
+    <path d="M73 96C60 94 50 101 45 113C58 118 71 113 77 104zM127 96C140 94 150 101 155 113C142 118 129 113 123 104z" fill="currentColor"/>
+    <g mask="url(#cut)" fill="currentColor"><path d="M100 52C121 50 132 66 129 90C127 118 118 148 100 151C82 148 73 118 71 90C68 66 79 50 100 52z"/></g>
+    <path d="M89 153q11 5 22 0q-2 15-11 25q-9-10-11-25z" fill="currentColor"/>
+  </svg>
+  <h1 id="title">离羊年春节还有</h1>
+  <div class="big" id="big"></div>
+  <div class="clock" role="timer">
+    <div><b id="h">00</b><span>时</span></div><div><b id="i">00</b><span>分</span></div><div><b id="s">00</b><span>秒</span></div>
+  </div>
+  <div class="wish" id="wish"></div>
+  <p id="note"></p>
+  <ul class="days" id="days"></ul>
+</main>
+<div class="lan l" aria-hidden="true"><svg viewBox="0 0 100 210"><g id="lantern"><path d="M50 0V42" stroke="#ffcf70" stroke-width="2"/><rect x="32" y="40" width="36" height="9" rx="3" fill="#ffcf70"/><ellipse cx="50" cy="86" rx="46" ry="38" fill="#e3261f"/><g fill="none" stroke="#ff8a5c" stroke-width="1.800"><ellipse cx="50" cy="86" rx="29" ry="38"/><ellipse cx="50" cy="86" rx="11" ry="38"/></g><rect x="32" y="122" width="36" height="9" rx="3" fill="#ffcf70"/><path d="M50 131v14M50 150v52M44 150v44M56 150v44M38 150v34M62 150v34" stroke="#ffcf70" stroke-width="2.600" stroke-linecap="round"/><circle cx="50" cy="147" r="6" fill="#ffcf70"/></g></svg></div>
+<div class="lan r" aria-hidden="true"><svg viewBox="0 0 100 210"><use href="#lantern"/></svg></div>
+<a class="home" href="/">lonX<b>.</b></a>
+<button class="fs" id="fs" type="button" hidden>全屏</button>
+<script>
+(function(){
+  var $=function(x){return document.getElementById(x)}, D=864e5, day=function(y,m,d){return +new Date(y,m-1,d)};
+  // 日期照香港天文台《公历与农历日期对照表》写死。别换成 Intl 的 chinese 历：
+  // 2027 年这次新月在北京时间 2 月 6 日 23:56，ICU 把初一错算成 2 月 7 日。
+  var NY=day(2027,2,6), LANTERN=day(2027,2,20), OVER=day(2027,2,21), NEXT=day(2028,1,26);
+  var MONTHS=[[day(2026,12,9),'冬月'],[day(2027,1,8),'腊月'],[NY,'正月'],[day(2027,3,8),null]];
+  var FEST=[['腊八',day(2027,1,15),'1月15日'],['小年',day(2027,1,30),'1月30日'],['除夕',day(2027,2,5),'2月5日'],['春节',NY,'2月6日'],['元宵',LANTERN,'2月20日']];
+  var WISH=['羊年大吉','三阳开泰','恭喜发财','喜气洋洋','身体健康','万事如意','阖家幸福','岁岁平安','心想事成','财源广进'];
+  // ?left=8 预览：假装离零点还有 8 秒；负数是过了零点
+  var q=new URLSearchParams(location.search).get('left'), off=q!==null&&isFinite(+q)?NY-q*1000-Date.now():0;
+  var now=function(){return Date.now()+off}, p2=function(n){return(n<10?'0':'')+n};
+  function set(id,v){var e=$(id);if(e.textContent!==String(v))e.textContent=v}
+  function num(n){return n<=10?'初'+'一二三四五六七八九十'[n-1]:n<20?'十'+'一二三四五六七八九'[n-11]:n===20?'二十':n<30?'廿'+'一二三四五六七八九'[n-21]:'三十'}
+  function gap(a,b){return Math.round((b-a)/D)}
+  function lunar(t0){for(var n=MONTHS.length-2;n>=0;n--)if(t0>=MONTHS[n][0])return t0<MONTHS[n+1][0]?MONTHS[n][1]+num(gap(MONTHS[n][0],t0)+1):'';return ''}
+  var drawn='';
+  function tick(){
+    var t=now(), d=new Date(t), t0=+new Date(d.getFullYear(),d.getMonth(),d.getDate()), fest=t>=NY&&t<OVER, to=t<NY?NY:NEXT;
+    var r=Math.max(0,Math.ceil((to-t)/1000)), n=Math.floor(r/86400), fin=!fest&&t<to&&r<=10, c=[];
+    if(fest)c.push('fest');else{if(r<86400)c.push('nod');if(fin)c.push('final');if(n>99)c.push('d3')}
+    $('m').className=c.join(' ');
+    set('h',p2(Math.floor(r/3600)%24));set('i',p2(Math.floor(r/60)%60));set('s',p2(r%60));
+    if(fest){var k=gap(NY,t0)+1;set('title',k===1?'新年快乐':k===15?'元宵快乐':'正月里，给你拜年');set('big',k===15?'元宵':num(k));
+      set('note',k===15?'年过完啦，愿你这一年都顺顺当当':'离元宵还有 '+(15-k)+' 天，点一下屏幕收吉祥话')}
+    else if(fin){set('title','准备好了吗');set('big',r)}
+    else if(t>=NEXT){set('title','猴年已经到啦');$('m').className='nod';set('note','谢谢你一路看到这里')}
+    else{set('title',(to===NY?'离羊年春节':'离 2028 猴年春节')+'还有');
+      if($('big').dataset.n!==String(n)||!$('big').querySelector('small')){$('big').innerHTML=n+'<small>天</small>';$('big').dataset.n=n}
+      var nx=FEST.filter(function(f){return f[1]>t0})[0], td=FEST.filter(function(f){return f[1]===t0})[0], l=lunar(t0);
+      set('note',to===NEXT?'2028 年 1 月 26 日，戊申猴年':t0===day(2027,1,31)?'今天'+l+'，南方小年快乐':td?'今天'+l+'，'+(td[0]==='小年'?'北方小年':td[0])+'快乐':'今天'+l+'，'+(nx[0]==='春节'?'马上过年啦':'离'+nx[0]+'还有 '+gap(t0,nx[1])+' 天'))}
+    $('ram').style.display=to===NEXT&&!fest?'none':'';
+    var key=t>=OVER?'none':String(t0);
+    if(key!==drawn){drawn=key;var hit=false;$('days').innerHTML=key==='none'?'':FEST.map(function(f){var s=f[1]<t0?'past':!hit?(hit=true,'next'):'';return '<li class="'+s+'"><b>'+f[0]+'</b>'+f[2]+'</li>'}).join('')}
+  }
+  var w=0;function nextWish(){var e=$('wish');e.style.opacity=0;setTimeout(function(){e.textContent=WISH[w++%WISH.length];e.style.opacity=1},500)}
+  $('wish').textContent=WISH[w++];setInterval(nextWish,4200);
+  var lastBeat='';
+  function beat(){var r=Math.ceil((NY-now())/1000),k=r>10?'':r>0?'s'+r:'ny';if(k===lastBeat)return;var first=lastBeat==='';lastBeat=k;
+    if(!k||(k==='ny'&&first))return;var y=$('big');y.classList.remove('beat');void y.offsetWidth;y.classList.add('beat');
+    if(k==='ny')finale();else ring()}
+  tick();setInterval(function(){tick();beat()},100);
+  // 全屏（iPhone 不支持网页全屏，按钮不出现）；投屏时别让手机自己息屏
+  var E=document.documentElement;
+  if(E.requestFullscreen){$('fs').hidden=false;$('fs').onclick=function(){E.requestFullscreen().then(function(){return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}).catch(function(){})}}
+  function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(function(){})}
+  awake();document.addEventListener('visibilitychange',awake);addEventListener('pointerdown',awake);
+
+  var c=$('sky'),g=c.getContext('2d'),W,H,dust=[],rk=[],sp=[],glow=[],rings=[],env=[],flash=0,MAX=1500,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){var k=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*k;c.height=H*k;g.setTransform(k,0,0,k,0,0);
+    dust=[];for(var n=0;n<Math.min(90,W*H/11000);n++)dust.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.7,v:Math.random()*.3+.12,a:Math.random()*6})}
+  addEventListener('resize',size);size();
+  var col=['#ffcf70','#ffe9b8','#ff9d5c','#ffb3a0','#ffd23f','#ff6f61'];
+  function add(x,y,vx,vy,cc,o){o=o||{};if(sp.length<MAX)sp.push({x:x,y:y,px:x,py:y,vx:vx,vy:vy,l:1,c:cc,f:o.f||.013,g:o.g||.035,w:o.w||2.2,k:o.k})}
+  function boom(x,y,kind){var a=col[Math.random()*col.length|0],b=col[Math.random()*col.length|0],j,th,q,z=Math.min(1.5,Math.max(.8,Math.min(W,H)/520)),v=(2.6+Math.random()*2.2)*z;
+    kind=kind===undefined?Math.random()*4|0:kind;glow.push({x:x,y:y,l:1,c:a,r:130*z});
+    if(kind===0){for(j=0;j<70;j++){th=j/70*6.283;add(x,y,Math.cos(th)*v,Math.sin(th)*v,a)}for(j=0;j<30;j++){th=j/30*6.283;add(x,y,Math.cos(th)*v*.5,Math.sin(th)*v*.5,b)}}
+    else if(kind===1){for(j=0;j<75;j++){th=Math.random()*6.283;q=v*.78*Math.sqrt(Math.random());add(x,y,Math.cos(th)*q,Math.sin(th)*q,'#ffd98f',{f:.007,g:.05,w:1.8})}}
+    else if(kind===2){for(j=0;j<14;j++){th=j/14*6.283;add(x,y,Math.cos(th)*v,Math.sin(th)*v,a,{f:.03,w:3,k:b})}}
+    else for(j=0;j<95;j++){th=Math.random()*6.283;q=v*Math.sqrt(Math.random());add(x,y,Math.cos(th)*q,Math.sin(th)*q,Math.random()<.25?'#fff':a)}}
+  function launch(){rk.push({x:W*(.1+Math.random()*.8),y:H,ty:H*(.1+Math.random()*.38)})}
+  function ring(){if(!calm)rings.push({r:Math.min(W,H)*.2,l:1})}
+  function drop(n){for(var j=0;j<n;j++)env.push({x:Math.random()*W,y:-40-Math.random()*H*1.6,v:1.6+Math.random()*1.9,a:Math.random()*6,s:.7+Math.random()*.6})}
+  function finale(){if(calm)return;flash=1;rings.push({r:20,l:1.4});drop(Math.min(70,W/9));
+    [[.2,.28,0],[.8,.28,0],[.5,.2,1],[.34,.5,2],[.66,.5,2]].forEach(function(e,n){setTimeout(function(){boom(W*e[0],H*e[1],e[2])},n*180)})}
+  var sn=0;
+  addEventListener('pointerdown',function(e){if(e.target.closest('a,button'))return;boom(e.clientX,e.clientY);
+    var el=document.createElement('div'),h=Math.max(26,Math.min(64,Math.min(W,H)*.08));el.className='say';el.textContent=WISH[sn++%WISH.length];
+    el.style.left=Math.max(h*2.9,Math.min(W-h*2.9,e.clientX))+'px';el.style.top=Math.max(h*2,e.clientY-h)+'px';el.onanimationend=function(){el.remove()};document.body.appendChild(el);
+    var old=document.querySelectorAll('.say');if(old.length>5)old[0].remove()});
+  var last=0,next=0;
+  function frame(ts){requestAnimationFrame(frame);var f=Math.min(3,(ts-last)/16.7||1);last=ts;g.clearRect(0,0,W,H);
+    g.fillStyle='#ffcf70';dust.forEach(function(s){if(!calm){s.y+=s.v*f;s.x+=Math.sin(ts/1700+s.a)*.15*f;if(s.y>H+4){s.y=-4;s.x=Math.random()*W}}g.globalAlpha=.3+.25*Math.sin(ts/1100+s.a);g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill()});
+    var since=now()-NY, big=since>=0&&since<D||now()>=LANTERN&&now()<OVER;
+    if(!calm&&since>=0&&now()<OVER&&ts>next){launch();if(since<6e4)launch();next=ts+(since<6e4?340:big?1300:3200)*(.6+Math.random()*.8)}
+    rk=rk.filter(function(r){r.y-=(3+(r.y-r.ty)*.035)*f;g.globalAlpha=.9;g.fillStyle='#ffe2ad';g.fillRect(r.x,r.y,2,12);if(r.y<=r.ty){boom(r.x,r.y);return false}return true});
+    env=env.filter(function(o){o.y+=o.v*f;o.a+=.03*f;if(o.y>H+50)return false;if(o.y<-45)return true;g.save();g.globalAlpha=.95;g.translate(o.x+Math.sin(o.a)*14,o.y);g.rotate(Math.sin(o.a)*.35);g.scale(o.s,o.s);
+      g.fillStyle='#ee2f26';g.fillRect(-14,-20,28,40);g.strokeStyle='#ffcf70';g.lineWidth=1.5;g.strokeRect(-14,-20,28,40);g.beginPath();g.moveTo(-14,-20);g.quadraticCurveTo(0,-2,14,-20);g.stroke();g.fillStyle='#ffcf70';g.beginPath();g.arc(0,-7,5,0,6.283);g.fill();g.restore();return true});
+    g.globalCompositeOperation='lighter';
+    glow=glow.filter(function(o){o.l-=.045*f;if(o.l<=0)return false;var gr=g.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);gr.addColorStop(0,o.c);gr.addColorStop(1,'transparent');g.globalAlpha=o.l*.4;g.fillStyle=gr;g.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2);return true});
+    var kids=[];g.lineCap='round';
+    sp=sp.filter(function(p){var dr=Math.pow(.975,f);p.vx*=dr;p.vy=p.vy*dr+p.g*f;p.px+=(p.x-p.px)*.3*f;p.py+=(p.y-p.py)*.3*f;p.x+=p.vx*f;p.y+=p.vy*f;p.l-=p.f*f;
+      if(p.l<=0){if(p.k)kids.push(p);return false}
+      g.globalAlpha=!calm&&p.l<.35&&Math.random()<.4?p.l*.3:Math.min(1,p.l*1.2);g.strokeStyle=p.c;g.lineWidth=p.w;g.beginPath();g.moveTo(p.px,p.py);g.lineTo(p.x,p.y+.1);g.stroke();return true});
+    kids.forEach(function(p){for(var j=0;j<12;j++){var th=j/12*6.283;add(p.x,p.y,Math.cos(th)*1.5,Math.sin(th)*1.5,p.k,{f:.028})}});
+    g.globalCompositeOperation='source-over';
+    rings=rings.filter(function(o){o.l-=.022*f;o.r+=Math.max(W,H)*.011*f;if(o.l<=0)return false;g.globalAlpha=Math.min(1,o.l)*.55;g.strokeStyle='#ffcf70';g.lineWidth=2+o.l*3;g.beginPath();g.arc(W/2,H/2,o.r,0,6.283);g.stroke();return true});
+    if(flash>0){g.globalAlpha=flash*.6;g.fillStyle='#fff3d6';g.fillRect(0,0,W,H);flash-=.03*f}
+    g.globalAlpha=1}
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

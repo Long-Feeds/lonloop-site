@@ -1,9 +1,10 @@
 // 落日狂飙 — 民用车流（警察逻辑在 police.js）
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, CARS } from './cars.js?v=97aeb338';
-import { createPolice } from './police.js?v=97aeb338';
-import { dentOther, healOther } from './damage.js?v=97aeb338';
-import { clamp } from './noise.js?v=97aeb338';
+import { buildFarCar, CARS } from './cars.js?v=d11dac6a';
+import { createPolice } from './police.js?v=d11dac6a';
+import { createHalos } from './halos.js?v=d11dac6a';
+import { dentOther, healOther } from './damage.js?v=d11dac6a';
+import { clamp } from './noise.js?v=d11dac6a';
 
 function roadPoint(road, u, lane, out) {
   const n = road.n;
@@ -112,7 +113,9 @@ export function createTraffic(scene, world, game, quality) {
   const police = createPolice(scene, world, game, quality, { spawn, roadPoint, cars, inView });
   const W = police.wanted;
 
+  const halos = createHalos(scene, cars, quality);
   const api = {
+    halos, calm: 1, // calm：坏天气里车流放慢
     cars, police, units: police.units, wanted: W,
     init(px, pz) { for (const c of cars) spawn(c, px, pz, 40, 500); police.init(px, pz); },
     clearAll: police.clearAll, addStar: police.addStar, setStars: police.setStars, keepStars: police.keepStars,
@@ -130,7 +133,7 @@ export function createTraffic(scene, world, game, quality) {
         if (c.state === 'off' && !spawn(c, px, pz, 80, 480, inView)) continue;
         if (c.state === 'drive') {
           // follow car ahead / player ahead
-          let target = c.base;
+          let target = c.base * api.calm;
           const lane = c.lane + c.dir * (c.pull || 0) * 2.6;
           roadPoint(c.road, c.u, lane, tmp);
           const fx = tmp.dx * c.dir, fz = tmp.dz * c.dir;

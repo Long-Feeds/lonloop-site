@@ -1,8 +1,8 @@
 // 落日狂飙 — 自然景物：地表材质、树（叶片贴图 + 远近两级 + 随风摆）、车边的草
 import * as THREE from '../vendor/three.module.min.js';
-import { rng, clamp } from './noise.js?v=97aeb338';
+import { rng, clamp } from './noise.js?v=d11dac6a';
 
-export const wind = { value: 0 };
+export const wind = { value: 0 }, gust = { value: 1 }; // gust：风大时树摇得更厉害
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
 const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
@@ -83,10 +83,10 @@ export function foliageMaterial() {
   if (leafMat) return leafMat;
   leafMat = new THREE.MeshLambertMaterial({ map: treeAtlas(), vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide });
   leafMat.onBeforeCompile = (s) => {
-    s.uniforms.wind = wind;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wind;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.wind = wind; s.uniforms.gust = gust;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wind, gust;').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
-        float ph = instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.17, sw = max(0.0, position.y - 1.5) * 0.012;
+        float ph = instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.17, sw = max(0.0, position.y - 1.5) * 0.012 * gust;
         transformed.x += sin(wind * 1.5 + ph) * sw; transformed.z += cos(wind * 1.1 + ph * 1.7) * sw; transformed.y += sin(wind * 3.1 + ph + position.x * 2.0) * sw * 0.35;
       #endif`);
     // 叶子两面都按树冠朝外的方向受光，并带一点透光
@@ -112,7 +112,7 @@ export function createForest(scene, quality, half, cell = 150) {
       }
       cells.clear(); this.update(1, 0, 0, true);
     },
-    update(dt, x, z, now) { wind.value += dt; if (!now && ++tick < 8) return; tick = 0; for (const L of list) { const d = Math.max(0, Math.hypot(L.x - x, L.z - z) - cell * 0.6); L.near.visible = d < nearD; L.far.visible = d >= nearD && d < maxD; } },
+    update(dt, x, z, now) { wind.value += dt * (0.7 + 0.3 * gust.value); if (!now && ++tick < 8) return; tick = 0; for (const L of list) { const d = Math.max(0, Math.hypot(L.x - x, L.z - z) - cell * 0.6); L.near.visible = d < nearD; L.far.visible = d >= nearD && d < maxD; } },
   };
 }
 

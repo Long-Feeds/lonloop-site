@@ -1,12 +1,12 @@
 // 落日狂飙 — 赛事（公路赛 / 环道赛 / 山道赛 / 越野赛 / 警网突围）+ 测速区 / 危险标志 / 漂移区
 import * as THREE from '../vendor/three.module.min.js';
-import { CARS, buildCar } from './cars.js?v=97aeb338';
-import { dentOther } from './damage.js?v=97aeb338';
-import { carContact } from './traffic.js?v=97aeb338';
-import { createMissions } from './missions.js?v=97aeb338';
-import { createGhosts } from './ghost.js?v=97aeb338';
-import { splinePoints, DESERT, TOWN, M } from './world.js?v=97aeb338';
-import { clamp, wrapAngle } from './noise.js?v=97aeb338';
+import { CARS, buildCar } from './cars.js?v=d11dac6a';
+import { dentOther } from './damage.js?v=d11dac6a';
+import { carContact } from './traffic.js?v=d11dac6a';
+import { createMissions } from './missions.js?v=d11dac6a';
+import { createGhosts } from './ghost.js?v=d11dac6a';
+import { splinePoints, DESERT, TOWN, M } from './world.js?v=d11dac6a';
+import { clamp, wrapAngle } from './noise.js?v=d11dac6a';
 
 // 对手：从真实车型里挑性能最接近玩家的三台；越野赛老周固定开坦克 300
 const DRIVERS = [{ name: '阿乔', skill: 0.9 }, { name: 'Mika', skill: 0.87 }, { name: '老周', skill: 0.91 }];

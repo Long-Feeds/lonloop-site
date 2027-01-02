@@ -1,11 +1,11 @@
 // 落日狂飙 — 警察：巡逻、分工追捕、路障与阻胎钉、直升机、视线搜捕、无线电
 import * as THREE from '../vendor/three.module.min.js';
-import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=97aeb338';
-import { Vehicle } from './physics.js?v=97aeb338';
-import { carContact } from './traffic.js?v=97aeb338';
-import { dentOther, healOther } from './damage.js?v=97aeb338';
-import { clamp, wrapAngle } from './noise.js?v=97aeb338';
-import { compose } from './radio.js?v=97aeb338';
+import { buildFarCar, POLICE, POLICE_SUV } from './cars.js?v=d11dac6a';
+import { Vehicle } from './physics.js?v=d11dac6a';
+import { carContact } from './traffic.js?v=d11dac6a';
+import { dentOther, healOther } from './damage.js?v=d11dac6a';
+import { clamp, wrapAngle } from './noise.js?v=d11dac6a';
+import { compose } from './radio.js?v=d11dac6a';
 
 const R = Math.random;
 const CAP = [0, 60, 66, 74, 82, 88]; // 各星级警车极速（m/s）
@@ -336,7 +336,7 @@ export function createPolice(scene, world, game, quality, T) {
     H.vx += ax * dt; H.vz += az * dt; H.x += H.vx * dt; H.z += H.vz * dt; H.y += (ty - H.y) * Math.min(1, dt * 1.1);
     const sp = Math.hypot(H.vx, H.vz); if (sp > 3) H.h += wrapAngle(Math.atan2(H.vx, H.vz) - H.h) * Math.min(1, dt * 2.5);
     H.g.position.set(H.x, H.y, H.z); H.g.rotation.order = 'YXZ'; H.g.rotation.set(clamp(sp * 0.006, 0, 0.35), H.h, clamp(-(ax * Math.cos(H.h) - az * Math.sin(H.h)) * 0.008, -0.3, 0.3)); H.rotor.rotation.y += dt * 38; H.tail.rotation.x += dt * 50;
-    const d = Math.hypot(H.x - P.x, H.z - P.z); W.heliNear = clamp(1 - d / 240, 0, 1); H.sees = !out && d < 95;
+    const d = Math.hypot(H.x - P.x, H.z - P.z); W.heliNear = clamp(1 - d / 240, 0, 1); H.sees = !out && d < 95 * (world.sight ?? 1);
     H.lx += (P.x + P.vx * 0.12 - H.lx) * Math.min(1, dt * 5); H.lz += (P.z + P.vz * 0.12 - H.lz) * Math.min(1, dt * 5);
     const gy = world.groundY(H.lx, H.lz), show = !out && d < 130; H.cone.visible = H.pool.visible = show;
     if (show) { H.cone.position.set(H.x, H.y - 1.4, H.z); const dv = _v.set(H.lx - H.x, gy - H.y + 1.4, H.lz - H.z), len = dv.length(); H.cone.quaternion.setFromUnitVectors(_down, dv.divideScalar(len)); H.cone.scale.set(6.2, len, 6.2); H.cone.material.uniforms.a.value = 0.02 + night * 0.12; H.pool.position.set(H.lx, gy + 0.2, H.lz); H.pool.scale.setScalar(19); H.pool.material.opacity = 0.05 + night * 0.16; }
@@ -401,7 +401,7 @@ export function createPolice(scene, world, game, quality, T) {
           roadPoint(c.road, c.u, c.lane, tmp); c.x = tmp.x; c.z = tmp.z; c.y = tmp.y; c.h = Math.atan2(tmp.dx * c.dir, tmp.dz * c.dir);
           u.mesh.position.set(c.x, c.y + 0.045, c.z); u.mesh.rotation.set(0, c.h, 0); u.spin = (u.spin || 0) + c.speed * dt / 0.34; for (const w of u.mesh.userData.wheels) w.spin.rotation.x = u.spin;
           const d = Math.hypot(c.x - px, c.z - pz);
-          if (W.enabled && d < 75 && P.speed > 44 && W.stars === 0) game.crime('speed', 45 * dt);
+          if (W.enabled && d < 75 * (world.sight ?? 1) && P.speed > 44 && W.stars === 0) game.crime('speed', 45 * dt);
           if (d < 7 && carContact(P, c.x, c.z, c.h, ct)) { P.x += ct.nx * ct.pen; P.z += ct.nz * ct.pen; const vn = P.vx * ct.nx + P.vz * ct.nz; if (vn < 0) { P.vx -= 1.3 * vn * ct.nx; P.vz -= 1.3 * vn * ct.nz; } if (W.enabled) api.addStar('ram'); game.onCarHit(Math.abs(vn), 'police', false, ct); }
           u.lights = false;
         } else if ((u.mode === 'chase' || u.mode === 'wreck') && u.veh) {
@@ -409,7 +409,7 @@ export function createPolice(scene, world, game, quality, T) {
           if (u.mode === 'chase') {
             drive(u, P, dt); const d = Math.hypot(P.x - v.x, P.z - v.z);
             if ((u.losT -= dt) <= 0) { u.losT = 0.25; u.los = d < 40 || (d < 210 && los(v.x, v.z, P.x, P.z)); }
-            if (u.los && d < (W.search ? 95 : 190)) seen = true;
+            if (u.los && d < (W.search ? 95 : 190) * (world.sight ?? 1)) seen = true;
             if (d < nearest) { nearest = d; near = u; }
             if (v.inWater > 1.5 || d > (W.search ? 420 : 300)) { u.farT = (u.farT || 0) + dt; if (u.farT > 1.2 && !inView(v.x, v.z)) { u.farT = 0; if (W.search && d > 420) idle(u); else if (!W.search && W.unseenT < 0.3) { placeUnit(u, P, false); v.place(u.x, u.z, u.h, u.v0); } } } else u.farT = 0;
             // 撞开挡路的民车

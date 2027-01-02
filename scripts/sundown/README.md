@@ -31,8 +31,10 @@
 - `play.js`：等级经验、发现道路、奖励牌（位置由种子随机，改生成条件会让老存档的编号对不上）、倒带、街头约车。
 - `ghost.js`：影子计时赛。成绩在存档的 `tt`（键是 `赛道/车`，爽快手感加 `@a`），轨迹单独存 localStorage `sundown-ghost:*`，只留最近 24 条；奖牌门槛由 `pace()` 按走线和车的动力抓地推算，赛道长度变了旧成绩自动作废。`events.js` 的 `unfold()` 去掉路中心线在拐角处的折返。
 - `damage.js`：车损，只影响外观（大灯碎了会变暗）。凹陷是「原始顶点位置」的函数，所以零件之间不会裂缝；第一次挨撞才复制网格，分几帧算完（`pumpCrush`）。掉漆、裂纹、碎灯只写在玩家车的材质里（`buildCar` 的 `wreck: true`）。`state` 不可变，倒带直接换回旧的。
-- `weather.js`：雨丝、水花、湿路面。水洼直接写在路面材质的着色器里，`world.grip` 控制抓地。
+- `weather.js`：晴 / 大雾 / 下雨 / 雷雨（`KINDS`）。`wet` 是雨，`road` 是路面湿度（雨停后约一分钟才干），`mist`、`storm` 各管各的；`world.grip` 控制抓地，`world.sight` 是警察视距倍数，`bonus` 是技巧分加成。计时赛用 `dry()` 马上变干。
+- 湿路倒影：路面材质把湿度写进画面的透明度通道（1 是干的），`post.js` 的 `ssr` 半分辨率在深度图里找倒影。**画在路面上的叠加特效不要改透明度通道**（照 `halos.js` 的混合设置），不然那一块没有倒影。只有高画质有。
+- `lightning.js`：闪电；`halos.js`：车流的灯光光晕。
 - 声浪：`engine.js` 播放 `sounds/*.bin`（真车录音音库，制作方法见 `sound/README.md`，署名见 `games/sundown/sounds/CREDITS.md`），没下载好时用合成声。
 - 坡度：`physics.js` 的 `grade` / `bank`，正数是上坡；变速箱、镜头、仪表都读它。
 - `life.js`：村民、水牛、白鹭和海鸥，都是实例化绘制。`photo.js`：拍照模式。
-- 测试用网址参数：`?wx=rain|clear|auto`、`?autoplay&speed=4`、`?map=taihe|isle|county`。
+- 测试用网址参数：`?wx=clear|fog|rain|storm|auto`、`?autoplay&speed=4`、`?map=taihe|isle|county`。

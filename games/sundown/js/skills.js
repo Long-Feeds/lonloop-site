@@ -1,11 +1,12 @@
 // 落日狂飙 — 技巧连击链（漂移 / 险过 / 飞跃 / 狂飙 / 破坏 / 逆行）
 export function createSkills(game) {
+  const bonus = () => 1 + (game.weather?.bonus || 0);
   const S = {
     points: 0, count: 0, mult: 1, timer: 0, active: false,
     last: '', lastPts: 0, lastT: 0,
     drift: 0, driftShown: 0, speedT: 0, wrongT: 0, totalBanked: 0,
-    add(name, pts) {
-      pts = Math.round(pts);
+    add(name, pts, done = false) { // done：坏天气加成已经算过
+      pts = Math.round(done ? pts : pts * bonus()); // 坏天气里开得漂亮，多给分
       if (pts <= 0) return;
       S.count++;
       S.mult = Math.min(9, 1 + Math.floor(S.count / 3));
@@ -22,10 +23,10 @@ export function createSkills(game) {
       S.lastT += dt;
       // drift scoring is continuous; commit when the drift ends
       if (car.drifting && car.speed > 9 && car.contact) {
-        S.drift += car.speed * Math.min(1, Math.abs(car.slip) * 1.6) * dt * 12;
+        S.drift += car.speed * Math.min(1, Math.abs(car.slip) * 1.6) * dt * 12 * bonus();
         S.timer = 0; S.active = true;
       } else if (S.drift > 0) {
-        if (S.drift > 120) S.add('漂移', S.drift);
+        if (S.drift > 120) S.add('漂移', S.drift, true);
         S.drift = 0;
       }
       // speed

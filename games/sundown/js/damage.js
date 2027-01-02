@@ -1,6 +1,6 @@
 // 落日狂飙 — 车损：撞哪儿凹哪儿、掉漆露底、玻璃蛛网裂、车灯碎、掉碎片、冒烟；只影响外观（大灯碎了会变暗），不影响性能
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp } from './noise.js?v=97aeb338';
+import { clamp } from './noise.js?v=d11dac6a';
 
 const ND = 10, NC = 3; // 最多记几处凹痕 / 几处裂纹
 const FRESH = Object.freeze({ dents: [], cracks: [], lights: [1, 1, 1, 1], hp: 100 }); // lights：左前 右前 左后 右后（+x 是左）

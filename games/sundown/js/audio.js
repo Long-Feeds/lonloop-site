@@ -1,6 +1,6 @@
 // 落日狂飙 — WebAudio 合成：引擎、胎噪、风噪、警笛、音效、电台
-import { ENGINES, REAL, EngineSim } from './engine.js?v=97aeb338';
-import { createVoice } from './radio.js?v=97aeb338';
+import { ENGINES, REAL, EngineSim } from './engine.js?v=d11dac6a';
+import { createVoice } from './radio.js?v=d11dac6a';
 
 const ENGINE_VOL = 0.3;
 export function createAudio() {
@@ -143,7 +143,7 @@ export function createAudio() {
       case 'radio': noiseHit(0.07, 0.1, 2400, 'bandpass'); tone(1250, 'square', 0.05, 0.025, 0.06); break;
       case 'shutter': noiseHit(0.05, 0.3, 4200, 'highpass'); setTimeout(() => noiseHit(0.06, 0.22, 3000, 'highpass'), 90); break;
       case 'rewind': tone(300, 'sawtooth', 0.5, 0.05, 0, 1400); noiseHit(0.5, 0.12, 1800, 'bandpass'); break;
-      case 'thunder': noiseHit(2.6, 0.5 * v, 160); noiseHit(1.1, 0.25 * v, 420); setTimeout(() => noiseHit(2.2, 0.3 * v, 110), 350); break;
+      case 'thunder': if (v > 0.7) { noiseHit(0.18, 0.5 * v, 2600); noiseHit(0.5, 0.45 * v, 900); } noiseHit(2.8, 0.55 * v, 110 + 130 * v); for (let i = 1; i < 5; i++) setTimeout(() => noiseHit(1.3 + Math.random() * 1.6, (0.4 - i * 0.06) * v * (0.6 + Math.random() * 0.6), 80 + Math.random() * 110), i * 420 + Math.random() * 380); break;
       case 'hey': { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime, p = 170 + Math.random() * 130; o.type = 'sawtooth'; o.frequency.setValueAtTime(p, t); o.frequency.linearRampToValueAtTime(p * 1.35, t + 0.09); o.frequency.linearRampToValueAtTime(p * 0.9, t + 0.3); f.type = 'bandpass'; f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1300, t + 0.14); f.Q.value = 3; env(g, t, 0.03, 0.28, 0.22 * v); o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4); break; }
       case 'flap': for (let i = 0; i < 7; i++) setTimeout(() => noiseHit(0.06, 0.09 * v, 900, 'bandpass'), i * 70 + Math.random() * 40); break;
       case 'tick': noiseHit(0.07, 0.16, 1500, 'bandpass'); break;

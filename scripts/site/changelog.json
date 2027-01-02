@@ -1,4 +1,7 @@
 [
+  {"date": "2027-01-02", "kind": "update", "url": "/games/sundown/",
+   "zh": ["落日狂飙：大雾和雷雨来了，湿路面能照出街灯", "天气多了大雾和雷雨：雾里只看得见一百多米，警察也看不远，更容易甩掉；雷雨天闪电会劈到远处地面，雷声隔一会儿才到。路面湿了会映出楼房、车灯和招牌，雨停后还要湿一会儿。夜里和坏天气里，路上的车会亮灯。坏天气里开车，技巧分多给 20% 到 50%。按 Y 换天气；手机上没有倒影，其他都有。"],
+   "en": ["Sundown Rush: fog, thunderstorms and reflections on wet roads", "Two new kinds of weather. In fog you can only see a little over a hundred metres, but neither can the police, so they are easier to lose. In a thunderstorm, lightning strikes the ground in the distance and the thunder arrives a moment later. Wet roads now mirror buildings, signs and car lights, and stay wet for a while after the rain stops. Traffic turns its lights on at night and in bad weather, and skill points are worth 20% to 50% more in it. Press Y to change the weather. Phones get everything except the reflections."]},
   {"date": "2027-01-01", "kind": "update", "url": "/games/sundown/",
    "zh": ["落日狂飙：撞车会留下痕迹了", "撞哪儿凹哪儿：车身会凹陷、掉漆，玻璃裂成蛛网，车灯会碎，撞得太狠发动机舱会冒烟。15 台车都有，被你撞到的车和警车也会凹。按 K 或点「修车」马上修好，倒带会退回撞之前的样子，不喜欢可以在暂停菜单关掉。"],
    "en": ["Sundown Rush: crashes now leave a mark", "Your car dents where it was hit. Paint scrapes off, glass cracks, lights break, and a badly wrecked engine bay starts to smoke. It works on all 15 cars, and traffic and police cars you hit get dented too. Press K or tap the repair button to fix your car instantly, rewind to undo the damage, or turn it off in the pause menu."]},

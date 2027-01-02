@@ -1,29 +1,29 @@
 // 落日狂飙 SUNDOWN RUSH — 入口：渲染循环、相机、菜单、存档
 import * as THREE from '../vendor/three.module.min.js';
-import { buildWorld, HALF, M, MAPS } from './world.js?v=97aeb338';
-import { createPost } from './post.js?v=97aeb338';
-import { createEnv } from './env.js?v=97aeb338';
-import { CARS, buildCar, paintsOf } from './cars.js?v=97aeb338';
-import { Vehicle } from './physics.js?v=97aeb338';
-import { createInput } from './input.js?v=97aeb338';
-import { createAudio } from './audio.js?v=97aeb338';
-import { createTraffic } from './traffic.js?v=97aeb338';
-import { createEvents, routeAt } from './events.js?v=97aeb338';
-import { createSkills } from './skills.js?v=97aeb338';
-import { createHUD, fmtTime } from './hud.js?v=97aeb338';
-import { createCamera, VIEWS } from './camera.js?v=97aeb338';
-import { MATCH } from './engine.js?v=97aeb338';
-import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=97aeb338';
-import { createPlay } from './play.js?v=97aeb338';
-import { createPhoto } from './photo.js?v=97aeb338';
-import { createWeather } from './weather.js?v=97aeb338';
-import { createLife } from './life.js?v=97aeb338';
-import { loadModel } from './carmodel.js?v=97aeb338';
-import { clamp, wrapAngle } from './noise.js?v=97aeb338';
-import { createDamage, pumpCrush } from './damage.js?v=97aeb338';
-import { MEDALS } from './ghost.js?v=97aeb338';
-import { captions } from './radio.js?v=97aeb338';
-import { createFullscreen } from './fullscreen.js?v=97aeb338';
+import { buildWorld, HALF, M, MAPS } from './world.js?v=d11dac6a';
+import { createPost } from './post.js?v=d11dac6a';
+import { createEnv } from './env.js?v=d11dac6a';
+import { CARS, buildCar, paintsOf } from './cars.js?v=d11dac6a';
+import { Vehicle } from './physics.js?v=d11dac6a';
+import { createInput } from './input.js?v=d11dac6a';
+import { createAudio } from './audio.js?v=d11dac6a';
+import { createTraffic } from './traffic.js?v=d11dac6a';
+import { createEvents, routeAt } from './events.js?v=d11dac6a';
+import { createSkills } from './skills.js?v=d11dac6a';
+import { createHUD, fmtTime } from './hud.js?v=d11dac6a';
+import { createCamera, VIEWS } from './camera.js?v=d11dac6a';
+import { MATCH } from './engine.js?v=d11dac6a';
+import { createGarage, paintUI, soundUI, soundsOf, soundInfo, stockSound } from './garage.js?v=d11dac6a';
+import { createPlay } from './play.js?v=d11dac6a';
+import { createPhoto } from './photo.js?v=d11dac6a';
+import { createWeather, KINDS } from './weather.js?v=d11dac6a';
+import { createLife } from './life.js?v=d11dac6a';
+import { loadModel } from './carmodel.js?v=d11dac6a';
+import { clamp, wrapAngle } from './noise.js?v=d11dac6a';
+import { createDamage, pumpCrush } from './damage.js?v=d11dac6a';
+import { MEDALS } from './ghost.js?v=d11dac6a';
+import { captions } from './radio.js?v=d11dac6a';
+import { createFullscreen } from './fullscreen.js?v=d11dac6a';
 
 const $ = (id) => document.getElementById(id);
 const speedFx = document.getElementById('speedfx');
@@ -64,8 +64,10 @@ addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 350));
 
 const post = quality !== 'low' && !params.has('nopost') ? createPost(renderer) : null;
-const draw = () => { const e = G.env; if (post) post.render(scene, camera, e ? e.night : 0, e ? Math.max(0, 1 - Math.abs(e.sunDir.y - 0.12) / 0.22) : 0); else renderer.render(scene, camera); };
+const draw = () => { const e = G.env; if (post) post.render(scene, camera, e ? e.night : 0, e ? Math.max(0, 1 - Math.abs(e.sunDir.y - 0.12) / 0.22) : 0, G.wetView()); else renderer.render(scene, camera); };
 const G = { state: 'loading', save, scene, camera, renderer, quality };
+// 湿路面倒影要的东西：路有多湿、雨多大、雾多浓、模拟时间（拍照时停住）
+const wetS = { road: 0, rain: 0, mist: 0, time: 0 }; G.wetView = () => { const W = G.weather; if (W) { wetS.road = W.road; wetS.rain = W.wet; wetS.mist = W.mist; wetS.time = W.time; } return wetS; };
 window.SD = { game: G }; G.draw = draw;
 
 async function boot() {
@@ -155,12 +157,20 @@ async function boot() {
   const events = createEvents(scene, world, G, rec); G.events = events;
   const play = (G.play = createPlay({ G, scene, world, player, traffic, events, hud, audio, skills, save, rec, persist }));
   const life = (G.life = createLife({ G, scene, world, quality }));
-  // 天气：晴 / 雨 / 自己变
-  const weather = (G.weather = createWeather({ scene, world, env, quality, audio })), WX = { auto: '多变', clear: '晴', rain: '下雨' }; let wxT = 200 + Math.random() * 120;
-  function setWeather(k) { if (!WX[k]) k = 'auto'; save.weather = k; if (k !== 'auto') weather.target = k === 'rain' ? 1 : 0; else { weather.target = 0; wxT = 200 + Math.random() * 120; } persist(); }
+  // 天气：晴 / 大雾 / 雨 / 雷雨 / 自己变
+  const weather = (G.weather = createWeather({ scene, world, env, quality, audio })), WX = { auto: '多变', clear: '晴', fog: '大雾', rain: '下雨', storm: '雷雨' }; let wxT = 110 + Math.random() * 90;
+  const WXTIP = { fog: '大雾起来了，看不远 · 警察也看不远', rain: '下雨了，路面变滑', storm: '雷雨来了，路很滑，刹车要更早' }, wxBonus = (k) => `技巧分 <b>+${Math.round(KINDS[k].bonus * 100)}%</b>`;
+  function setWeather(k) { if (!WX[k]) k = 'auto'; save.weather = k; weather.set(k === 'auto' ? 'clear' : k); if (k === 'auto') wxT = 110 + Math.random() * 90; persist(); }
   setWeather(params.get('wx') || save.weather || 'auto');
-  function nextWeather() { const K = Object.keys(WX); setWeather(K[(K.indexOf(save.weather) + 1) % K.length]); hud.toast(`天气：<b>${WX[save.weather]}</b>${save.weather === 'rain' ? ' · 路滑，刹车要更早' : ''}`); }
-  function weatherStep(dt) { if (save.weather === 'auto' && !events.active?.tt && (wxT -= dt) < 0) { weather.target = weather.target ? 0 : Math.random() < 0.6 ? 0.6 + Math.random() * 0.4 : 0; wxT = weather.target ? 100 + Math.random() * 80 : 180 + Math.random() * 160; if (weather.target) hud.toast('下雨了，路面变滑'); } weather.update(dt, camera); }
+  function nextWeather() { const K = Object.keys(WX); setWeather(K[(K.indexOf(save.weather) + 1) % K.length]); hud.toast(`天气：<b>${WX[save.weather]}</b>`); if (WXTIP[save.weather]) hud.toast(`${WXTIP[save.weather]} · ${wxBonus(save.weather)}`); }
+  function weatherStep(dt) { if (save.weather === 'auto' && !events.active?.tt && (wxT -= dt) < 0) {
+      // 晴 → 雨 / 雷雨 / 雾；雷雨多半先转小雨再放晴
+      const r = Math.random(), was = weather.kind, k = was === 'storm' && r < 0.6 ? 'rain' : was !== 'clear' ? 'clear' : r < 0.4 ? 'rain' : r < 0.68 ? 'storm' : r < 0.9 ? 'fog' : 'clear';
+      weather.set(k, k === 'rain' || k === 'fog' ? 0.75 + Math.random() * 0.25 : 1); wxT = k === 'clear' ? 150 + Math.random() * 130 : 90 + Math.random() * 80;
+      if (k !== was) hud.toast(WXTIP[k] ? `${WXTIP[k]} · ${wxBonus(k)}` : was === 'fog' ? '雾散了' : '雨停了，路面还要湿一会儿');
+    }
+    weather.update(dt, camera); traffic.calm = 1 - 0.3 * weather.mist - 0.12 * weather.wet - 0.12 * weather.storm;
+  }
 
   // smoke particles（往镜头方向挪一点深度，免得被地面切出一条直边）
   const softSprite = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'vec4 sfp = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + scale.y * 0.42, -0.3), 1.0); gl_Position.z = sfp.z / sfp.w * gl_Position.w;\n#include <logdepthbuf_vertex>'); };
@@ -199,7 +209,7 @@ async function boot() {
   G.crime = (k, pts = CRIMES[k][1]) => {
     const W = traffic.wanted; if (!W.enabled) return; const now = performance.now(), again = k === 'speed' && now - (CR.t[k] || -1e9) < 4000; CR.t[k] = now;
     if (!again) CR.log.set(k, (CR.log.get(k) || 0) + 1);
-    const seen = k !== 'speed' && W.stars === 0 && traffic.units.some((u) => u.mode === 'patrol' && Math.hypot(u.x - player.x, u.z - player.z) < 100);
+    const seen = k !== 'speed' && W.stars === 0 && traffic.units.some((u) => u.mode === 'patrol' && Math.hypot(u.x - player.x, u.z - player.z) < 100 * (world.sight ?? 1));
     CR.last = CRIMES[k][0] + (seen ? '（警察看到了）' : ''); CR.v = Math.min(100, CR.v + pts * (W.stars ? 0.6 : seen ? 2 : 1)); CR.clean = 0; CR.key = k;
   };
   function updateCrime(dt) { const W = traffic.wanted; CR.clean += dt; if (CR.v >= 100) { if (traffic.addStar(CR.key)) CR.v = 0; } else if (CR.clean > 12 && !W.stars) { CR.v = Math.max(0, CR.v - 2.5 * dt); if (!CR.v) CR.log.clear(); } }
@@ -397,7 +407,7 @@ async function boot() {
     skills.crash();
     if (!CALM.includes(def.id) && player.box === 'D') { player.box = 'S'; $('btn-box').textContent = 'S 挡'; G.boxBack = true; }
     events.start(def, player, tt);
-    if (tt && save.weather === 'auto') weather.target = 0;
+    if (tt && save.weather === 'auto') weather.dry();
     cam.snap();
     G.state = 'play';
     hud.big(tt ? '影子计时' : def.name);
@@ -610,7 +620,7 @@ async function boot() {
       const col = player.onRoad ? (night > 0.5 ? 0x8890a0 : 0xe8e8e8) : weather.wet > 0.5 ? 0x7a6a54 : 0xc8a878;
       for (const s of [-1, 1]) puff(player.x - fx * 1.6 + rx * s * 0.8, player.y + 0.4, player.z - fz * 1.6 + rz * s * 0.8, col, player.onRoad ? 2.2 : 1.9, player.onRoad ? 1.3 : 0.9, player.onRoad ? 0.4 : 0.26);
     }
-    if (weather.wet > 0.35 && player.onRoad && player.contact && player.speed > 14 && Math.random() < 0.8) { const s = Math.random() < 0.5 ? -1 : 1; puff(player.x - fx * 2 + rx * s * 0.75, player.y + 0.35, player.z - fz * 2 + rz * s * 0.75, night > 0.5 ? 0x5a626c : 0xb9c2ca, 0.7 + player.speed * 0.022, 0.6, 0.22); }
+    if (weather.road > 0.35 && player.onRoad && player.contact && player.speed > 14 && Math.random() < 0.8) { const s = Math.random() < 0.5 ? -1 : 1; puff(player.x - fx * 2 + rx * s * 0.75, player.y + 0.35, player.z - fz * 2 + rz * s * 0.75, night > 0.5 ? 0x5a626c : 0xb9c2ca, 0.7 + player.speed * 0.022, 0.6, 0.22); }
     void tmpV;
   }
 
@@ -700,7 +710,7 @@ async function boot() {
       player.applyTo(mesh);
       mesh.userData.flames.visible = player.nitroOn;
       if (player.nitroOn) mesh.userData.flames.scale.set(1, 1, 0.75 + Math.random() * 0.5);
-      mesh.userData.tailMat.emissiveIntensity = G.lastInput.brake > 0 && player.forwardSpeed > 0.5 ? 3 : 0.35 + env.night * 0.8;
+      mesh.userData.tailMat.emissiveIntensity = G.lastInput.brake > 0 && player.forwardSpeed > 0.5 ? 3 : 0.35 + Math.max(env.night, weather.mist, weather.wet * 0.6) * 0.8;
       cam.update(Math.min(0.1, rawDt * timeScale), back); world.updateNature(rawDt, camera.position.x, camera.position.z);
       speedFx.style.opacity = clamp((player.speed - 30) / 45, 0, 1) * (player.nitroOn ? 1 : 0.7);
       const tl = G.trail[G.trail.length - 1], td = tl ? Math.hypot(tl[0] - player.x, tl[1] - player.z) : 99;
@@ -728,11 +738,13 @@ async function boot() {
   }
   const bulbOff = new THREE.Color(0x777777), bulbOn = new THREE.Color(0xffe2a8);
   function applyNight(n) {
+    const dim = Math.max(n, weather.mist * 0.55, weather.storm * 0.6, weather.wet * 0.3); // 雾里雨里也开灯
+    traffic.halos.update(Math.min(1, Math.max(n, weather.mist * 0.8, weather.storm * 0.7, weather.wet * 0.4)), weather.mist, camera, renderer);
     world.windowMat.emissiveIntensity = n * 1.1;
     for (const m of world.lampMats) m.color.copy(bulbOff).lerp(bulbOn, n);
     world.poolMat.opacity = n * 0.6; if (world.poolMat2) world.poolMat2.opacity = n * 0.75;
-    head.intensity = n * 420 * damage.beam; head.position.x = damage.side;
-    mesh.userData.headMat.emissiveIntensity = 0.5 + n * 3;
+    head.intensity = Math.max(n, dim * 0.22) * 420 * damage.beam; head.position.x = damage.side;
+    mesh.userData.headMat.emissiveIntensity = 0.5 + dim * 3;
     renderer.toneMappingExposure = 1.0 + n * 0.25;
   }
 

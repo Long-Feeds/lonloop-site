@@ -1,6 +1,6 @@
 // 落日狂飙 — 天空、太阳、昼夜循环
 import * as THREE from '../vendor/three.module.min.js';
-import { clamp, smoothstep } from './noise.js?v=97aeb338';
+import { clamp, smoothstep } from './noise.js?v=d11dac6a';
 
 const C = (h) => new THREE.Color(h);
 // keyframes by sun elevation (sin)
@@ -16,12 +16,12 @@ const KEYS = [
 export function createEnv(scene, renderer, quality) {
   const uniforms = {
     top: { value: new THREE.Color() }, hor: { value: new THREE.Color() },
-    sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, night: { value: 0 }, time: { value: 0 }, wet: { value: 0 },
+    sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, night: { value: 0 }, time: { value: 0 }, wet: { value: 0 }, mist: { value: 0 }, storm: { value: 0 }, flash: { value: 0 }, bolt: { value: new THREE.Vector3(0, 1, 0) },
   };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), new THREE.ShaderMaterial({
     uniforms, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*p; gl_Position.z = gl_Position.w; }`,
-    fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; uniform float time; uniform float wet; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float night; uniform float time; uniform float wet, mist, storm, flash; uniform vec3 bolt; varying vec3 vDir;
       float hs(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
       float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
       float fbm(vec2 p){ float a = 0.5, s = 0.; for (int i = 0; i < ${quality === 'low' ? 3 : 5}; i++) { s += a*ns(p); p = p*2.03+7.1; a *= 0.5; } return s; }
@@ -32,9 +32,13 @@ export function createEnv(scene, renderer, quality) {
         // 云：白天蓬松的积云，傍晚被太阳染色
         if (h > 0.02) { vec2 u = vDir.xz/(h+0.16)*1.15 + time*vec2(0.004, 0.0016); float n = fbm(u), k = smoothstep(0.50 - wet*0.42, 0.74 - wet*0.3, n) * smoothstep(0.02, 0.16, h);
           float lit = clamp(0.62 + (n - fbm(u + sunDir.xz*0.16))*2.6, 0.35, 1.15); vec3 cl = mix(hor*0.75 + 0.1, vec3(1.0 - wet*0.42) * (0.55 + sunCol*0.5), clamp(sunDir.y*3., 0., 1.)) * lit; c = mix(c, cl, k * 0.86 * (1. - night*0.85)); }
+        // 雷雨：云底一团团发黑；闪电把附近的云照亮
+        if (storm > 0. && h > 0.) { vec2 u = vDir.xz/(h+0.22)*0.8 + time*0.012; c *= 1. - storm * 0.5 * smoothstep(0.35, 0.7, fbm(u)) * smoothstep(0., 0.2, h); }
+        if (flash > 0.) c += vec3(0.62,0.7,1.) * flash * (0.1 + 1.1*pow(max(dot(normalize(vDir), bolt), 0.), 9.));
         // moon
         float m = max(dot(normalize(vDir), -sunDir), 0.);
         c += vec3(0.85,0.9,1.0) * pow(m, 1400.) * 2. * night;
+        c = mix(c, hor*1.04, mist * (1. - 0.3*smoothstep(0.35, 1., h)));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -56,7 +60,7 @@ export function createEnv(scene, renderer, quality) {
         gl_FragColor = vec4(c, 1.); }`;
   const envSky = new THREE.Mesh(sky.geometry, envMat); envSky.frustumCulled = false; envScene.add(envSky);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  let envRT = null, envTimer = 99, bakeE = 9, bakeW = 0;
+  let envRT = null, envTimer = 99, bakeE = 9, bakeW = 0, bakeM = 0;
   scene.environmentIntensity = 0.85;
 
   // stars
@@ -88,7 +92,7 @@ export function createEnv(scene, renderer, quality) {
 
   const tmp = new THREE.Color();
   const env = {
-    tod: 0.72, night: 0, wet: 0, flash: 0, sunDir: new THREE.Vector3(), sun, hemi, cycle: 1440,
+    tod: 0.72, night: 0, wet: 0, mist: 0, storm: 0, flash: 0, boltDir: new THREE.Vector3(0, 1, 0), sunDir: new THREE.Vector3(), sun, hemi, cycle: 1440,
     hold: false, // 固定时段时不走时间
     update(dt, focus) {
       uniforms.time.value += dt;
@@ -110,13 +114,16 @@ export function createEnv(scene, renderer, quality) {
       uniforms.sunDir.value.copy(this.sunDir);
       this.night = smoothstep(0.02, -0.16, e); const w = this.wet, dk = 1 - this.night * 0.92; uniforms.wet.value = w;
       if (w > 0) { uniforms.top.value.lerp(tmp.setRGB(0.2 * dk, 0.235 * dk, 0.28 * dk), w * 0.9); uniforms.hor.value.lerp(tmp.setRGB(0.42 * dk, 0.46 * dk, 0.5 * dk), w * 0.88); uniforms.sunCol.value.multiplyScalar(1 - 0.8 * w); }
+      const fm = this.mist, st = this.storm; uniforms.mist.value = fm; uniforms.storm.value = st; uniforms.flash.value = this.flash; uniforms.bolt.value.copy(this.boltDir);
+      if (st > 0) { uniforms.top.value.multiplyScalar(1 - 0.5 * st); uniforms.hor.value.multiplyScalar(1 - 0.42 * st); }
+      if (fm > 0) { const l = 0.075 + 0.925 * smoothstep(-0.14, 0.3, e); tmp.setRGB(0.5 * l, 0.545 * l, 0.58 * l + 0.008).lerp(uniforms.hor.value, 0.22); uniforms.hor.value.lerp(tmp, fm); uniforms.top.value.lerp(tmp, fm * 0.85); uniforms.sunCol.value.multiplyScalar(1 - 0.72 * fm); }
       uniforms.night.value = this.night;
-      starMat.opacity = this.night * 0.9 * (1 - w);
+      starMat.opacity = this.night * 0.9 * Math.pow(1 - w, 4) * (1 - this.mist);
       hemi.color.copy(a.hemiS).lerp(b.hemiS, t);
       hemi.groundColor.copy(a.hemiG).lerp(b.hemiG, t);
       hemi.intensity = a.hemiI + (b.hemiI - a.hemiI) * t;
       // sun or moon as key light
-      const sunI = (a.sunI + (b.sunI - a.sunI) * t) * (1 - 0.35 * w); hemi.intensity = hemi.intensity * (1 + w * (0.3 + 0.35 * this.night)) + this.flash * 5; scene.fog.near = 300 - 240 * w; scene.fog.far = 2600 - 1500 * w;
+      const sunI = (a.sunI + (b.sunI - a.sunI) * t) * (1 - 0.35 * w) * (1 - 0.55 * fm) * (1 - 0.35 * st); hemi.intensity = hemi.intensity * (1 + w * (0.3 + 0.35 * this.night)) + this.flash * 5; { const k = Math.pow(1 - fm, 2.2); scene.fog.near = 4 + (296 - 240 * w) * k; scene.fog.far = 155 + (2445 - 1500 * w - 250 * st) * k; }
       uniforms.ground.value.copy(hemi.groundColor).multiplyScalar(0.55 + sunI * 0.3).lerp(uniforms.hor.value, 0.18);
       if (e > -0.02) { sun.color.copy(uniforms.sunCol.value); sun.intensity = sunI; sun.position.copy(this.sunDir); }
       else { sun.color.setRGB(0.55, 0.65, 1.0); sun.intensity = 0.2 + 0.5 * this.night; sun.position.copy(this.sunDir).multiplyScalar(-1); }
@@ -124,11 +131,11 @@ export function createEnv(scene, renderer, quality) {
       sun.position.normalize().multiplyScalar(400).add(focus);
       sun.target.position.copy(focus);
       tmp.copy(uniforms.hor.value);
-      scene.fog.color.copy(tmp);
+      if (this.flash > 0) { const f = this.flash * 0.16; tmp.r += f * 0.8; tmp.g += f * 0.88; tmp.b += f * 1.1; } scene.fog.color.copy(tmp);
       renderer.setClearColor(tmp);
       sky.position.copy(focus); stars.position.copy(focus);
       envTimer += dt;
-      if (envTimer > 4 || (envTimer > 0.35 && Math.abs(e - bakeE) + Math.abs(w - bakeW) > 0.07)) { envTimer = 0; bakeE = e; bakeW = w; const old = envRT; envRT = pmrem.fromScene(envScene, 0, 1, 20000); scene.environment = envRT.texture; if (old) old.dispose(); }
+      if (envTimer > 4 || (envTimer > 0.35 && Math.abs(e - bakeE) + Math.abs(w + st * 0.5 - bakeW) + Math.abs(fm - bakeM) > 0.07)) { envTimer = 0; bakeE = e; bakeW = w + st * 0.5; bakeM = fm; const old = envRT; envRT = pmrem.fromScene(envScene, 0, 1, 20000); scene.environment = envRT.texture; if (old) old.dispose(); }
       return this.night;
     },
     clock() { const m = Math.floor(this.tod * 24 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; },

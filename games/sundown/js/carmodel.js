@@ -1,7 +1,7 @@
 // 落日狂飙 — 真实造型车模：加载 scripts/sundown 生成的二进制网格并组装（半车网格镜像成整车）
 import * as THREE from '../vendor/three.module.min.js';
-import { wreckMats } from './damage.js?v=97aeb338';
-import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=97aeb338';
+import { wreckMats } from './damage.js?v=d11dac6a';
+import { badgeSet, badgeGeometry, capGeometry } from './badges.js?v=d11dac6a';
 
 const cache = new Map();
 export const cabin = {}; // 坐进车里时要调亮的几种内饰材质

@@ -1,8 +1,8 @@
 // 落日狂飙 — 县城：楼房、人行道、路口（斑马线 / 红绿灯）、路灯、行道树、泰和大桥、水渠、操场、路名牌
 import * as THREE from '../vendor/three.module.min.js';
-import { POI } from './county-data.js?v=97aeb338';
-import { PARK } from './county.js?v=97aeb338';
-import { rng, clamp, lerp, smoothstep } from './noise.js?v=97aeb338';
+import { POI } from './county-data.js?v=d11dac6a';
+import { PARK } from './county.js?v=d11dac6a';
+import { rng, clamp, lerp, smoothstep } from './noise.js?v=d11dac6a';
 
 export const WALK = { city4: 4, lane2: 3.4, town: 2.8 };
 const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };

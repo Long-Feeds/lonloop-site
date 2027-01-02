@@ -1,8 +1,8 @@
 // 落日狂飙 — 影子计时赛：单人刷圈，跟自己最好的一趟和奖牌配速的影子车比
 import * as THREE from '../vendor/three.module.min.js';
-import { addFar } from './carmodel.js?v=97aeb338';
-import { M } from './world.js?v=97aeb338';
-import { clamp, wrapAngle } from './noise.js?v=97aeb338';
+import { addFar } from './carmodel.js?v=d11dac6a';
+import { M } from './world.js?v=d11dac6a';
+import { clamp, wrapAngle } from './noise.js?v=d11dac6a';
 
 export const MEDALS = [['金牌', '🥇', 0xffc531], ['银牌', '🥈', 0xd5e2ef], ['铜牌', '🥉', 0xe08a4a]];
 const STEP = 0.2, PACE = [1.07, 1.17, 1.32], KEEP = 24, Q = [9, 9, 20, 10000, 2]; // 每 0.2 秒记一次 x z y 朝向 里程，压成 16 位整数

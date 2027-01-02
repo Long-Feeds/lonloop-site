@@ -51,7 +51,8 @@ SPEED = 0.9  # the Microsoft single-kana clips are synthesized at rate -10%
 # Voice codes continue the site's one-letter scheme (h = human, n/k = Microsoft).
 # speaker_uuid pins the character; the style id is looked up by name at run time.
 # credit = the exact notation each character's terms ask for (speaker_info.policy
-# in the engine + the terms page linked from it, read 2026-11-01).
+# in the engine + the terms page linked from it, read 2026-11-01;
+# VirVox terms re-read 2027-01-02 after their 2027-01-01 revision).
 VOICES = {
     "v": {"character": "WhiteCUL", "style": "ノーマル", "gender": "女声",
           "speaker_uuid": "67d5d8da-acd7-4207-bb10-b5542d3a663b",
@@ -61,10 +62,9 @@ VOICES = {
     "w": {"character": "雀松朱司", "style": "ノーマル", "gender": "男声",
           "speaker_uuid": "0acebdee-a4a5-4e12-a695-e19609728e30",
           "credit": "VOICEVOX:雀松朱司",
-          "terms": "https://web.archive.org/web/20261008172306/https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84",
-          "terms_link_note": "（VirVox Project 官网自 2026 年 11 月起无法访问，链接为 Internet Archive 2026-10-08 存档）",
-          "terms_note": "VirVox Project 制定。商用・非商用均可；须署名（VOICEVOX:雀松朱司）并注明由 VOICEVOX 合成，"
-                        "未经 VirVox Project 许可不得省略；禁止冒充出处、用输出训练语音模型等"},
+          "terms": "https://virvoxproject.com/guideline/voicevox",
+          "terms_note": "VirVox Project 制定（2027-01-01 修订版）。商用・非商用均可；须署名（VOICEVOX:雀松朱司）并注明由 VOICEVOX 合成，"
+                        "未经 VirVox Project 许可不得省略；禁止冒充出处、把音源或输出用于训练 AI 或复制声音等"},
 }
 # Chosen by `screen` (2026-11-01), after excluding No.7 and 青山龍星 on their terms:
 # most of the 8 phrases + 4 non-target kana passed; tie → more kana passed, then
